@@ -61,6 +61,9 @@ public class Usuario {
     @Column(name = "credenciales_cambiadas")
     private Instant credencialesCambiadas;
 
+    @Column(name = "terminos_aceptados")
+    private Instant terminosAceptados;
+
     @ElementCollection
     @CollectionTable(name = "usuario_dia_protegido", joinColumns = @JoinColumn(name = "idusuario"))
     @Column(name = "fecha")

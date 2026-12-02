@@ -12,6 +12,9 @@ const Login = lazy(() => import('./pages/Login'))
 const Registro = lazy(() => import('./pages/Registro'))
 const RecuperarPassword = lazy(() => import('./pages/RecuperarPassword'))
 const RestablecerPassword = lazy(() => import('./pages/RestablecerPassword'))
+const Privacidad = lazy(() => import('./pages/Privacidad'))
+const Terminos = lazy(() => import('./pages/Terminos'))
+const AvisoLegal = lazy(() => import('./pages/AvisoLegal'))
 const Catalogo = lazy(() => import('./pages/Catalogo'))
 const LibroDetalle = lazy(() => import('./pages/LibroDetalle'))
 const Perfil = lazy(() => import('./pages/Perfil'))
@@ -59,6 +62,9 @@ function App() {
                             <Route path="/registro" element={<Registro/>}/>
                             <Route path="/recuperar" element={<RecuperarPassword/>}/>
                             <Route path="/restablecer" element={<RestablecerPassword/>}/>
+                            <Route path="/privacidad" element={<Privacidad/>}/>
+                            <Route path="/terminos" element={<Terminos/>}/>
+                            <Route path="/aviso-legal" element={<AvisoLegal/>}/>
                             <Route path="/catalogo" element={<Catalogo/>}/>
                             <Route path="/catalogo/categoria/:slug" element={<CategoriaCatalogo/>}/>
                             <Route path="/libro/:id" element={<LibroDetalle/>}/>

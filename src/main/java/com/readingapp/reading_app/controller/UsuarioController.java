@@ -7,6 +7,8 @@ import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,6 +52,14 @@ public class UsuarioController {
         Usuario usuario = usuarioService.buscarPorId(id);
         return ResponseEntity.ok(Map.of("token",
                 jwtUtil.generateToken(id, usuario.getEmail(), usuario.getRol().name())));
+    }
+
+    @GetMapping("/yo/datos")
+    public ResponseEntity<String> exportarDatos() {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"bookmark-mis-datos.json\"")
+                .body(usuarioService.exportarDatos(SecurityUtils.getUsuarioAutenticadoId()));
     }
 
     @PostMapping("/yo/eliminar-cuenta")

@@ -65,10 +65,42 @@ export default function Ajustes() {
                 </button>
             </Seccion>
 
+            <Seccion titulo="Tus datos" descripcion="Descarga una copia de todo lo que Bookmark guarda sobre ti, en un archivo JSON.">
+                <DescargarDatos />
+            </Seccion>
+
             <Seccion titulo="Eliminar cuenta" peligro
                      descripcion="Se borrarán para siempre tu perfil, tus reseñas, anotaciones, listas, estanterías, retos y recomendaciones. No se puede deshacer.">
                 <EliminarCuenta />
             </Seccion>
+        </div>
+    )
+}
+
+function DescargarDatos() {
+    const [descargando, setDescargando] = useState(false)
+    const [error, setError] = useState('')
+
+    const descargar = async () => {
+        setDescargando(true); setError('')
+        try {
+            const res = await api.get('/usuarios/yo/datos', { responseType: 'blob' })
+            const url = URL.createObjectURL(res.data)
+            const enlace = document.createElement('a')
+            enlace.href = url
+            enlace.download = 'bookmark-mis-datos.json'
+            enlace.click()
+            URL.revokeObjectURL(url)
+        } catch { setError('No se han podido descargar tus datos. Inténtalo de nuevo.') }
+        finally { setDescargando(false) }
+    }
+
+    return (
+        <div>
+            <button onClick={descargar} disabled={descargando} className="btn-secundario">
+                {descargando ? 'Preparando…' : 'Descargar mis datos'}
+            </button>
+            {error && <p className="text-error text-sm mt-2">{error}</p>}
         </div>
     )
 }

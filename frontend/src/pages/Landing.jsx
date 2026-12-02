@@ -71,7 +71,11 @@ export default function Landing() {
             <footer className="border-t border-linea py-8 px-6">
                 <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
                     <span className="font-serif text-xl text-texto">Bookmark</span>
-                    <p className="text-texto-ter text-sm">© 2026 · Trabajo de Fin de Grado · UDC</p>
+                    <nav className="flex flex-wrap gap-x-5 gap-y-2 text-texto-ter text-sm">
+                    <Link to="/privacidad" className="hover:text-texto">Privacidad</Link>
+                    <Link to="/terminos" className="hover:text-texto">Términos de uso</Link>
+                    <Link to="/aviso-legal" className="hover:text-texto">Aviso legal</Link>
+                    </nav>
                 </div>
             </footer>
         </div>

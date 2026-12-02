@@ -7,6 +7,7 @@ import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.model.enums.EstadoLectura;
 import com.readingapp.reading_app.repository.ListaRepository;
 import com.readingapp.reading_app.repository.BorradoCuentaRepository;
+import com.readingapp.reading_app.repository.ExportacionDatosRepository;
 import com.readingapp.reading_app.repository.ResenaRepository;
 import com.readingapp.reading_app.repository.SeguimientoRepository;
 import com.readingapp.reading_app.repository.UsuarioRepository;
@@ -31,6 +32,7 @@ public class UsuarioService {
     private final SeguimientoRepository seguimientoRepository;
     private final ResenaRepository resenaRepository;
     private final BorradoCuentaRepository borradoCuentaRepository;
+    private final ExportacionDatosRepository exportacionDatosRepository;
 
     @Transactional
     public UsuarioDTO.Response registrar(UsuarioDTO.RegistroRequest request) {
@@ -52,6 +54,7 @@ public class UsuarioService {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .fechaAlta(LocalDate.now())
+                .terminosAceptados(Instant.now())
                 .build();
 
         usuario = usuarioRepository.save(usuario);
@@ -177,6 +180,14 @@ public class UsuarioService {
 
     public static String normalizarEmail(String email) {
         return email == null ? null : email.trim().toLowerCase();
+    }
+
+    @Transactional(readOnly = true)
+    public String exportarDatos(Long id) {
+        if (!usuarioRepository.existsById(id)) {
+            throw new EntityNotFoundException("Usuario no encontrado");
+        }
+        return exportacionDatosRepository.exportar(id);
     }
 
     @Transactional

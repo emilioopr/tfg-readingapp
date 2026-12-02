@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
+import CampoPassword from '../components/CampoPassword'
 
 export default function Registro() {
     const { login } = useAuth()
@@ -9,11 +10,13 @@ export default function Registro() {
     const [nombre, setNombre] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [repetida, setRepetida] = useState('')
     const [error, setError] = useState('')
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
+        if (password !== repetida) { setError('Las contraseñas no coinciden'); return }
         try {
             const res = await api.post('/auth/registro', { nombre, email, password })
             login(res.data)
@@ -30,20 +33,28 @@ export default function Registro() {
                 <p className="text-texto-sec text-sm text-center mt-3 mb-10">Lleva la cuenta de lo que lees y lo que te dejan los libros.</p>
                 {error && <p className="text-error text-sm mb-5 text-center">{error}</p>}
                 <div className="mb-5">
-                    <label className="etiqueta block mb-2">Nombre</label>
-                    <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)}
+                    <label htmlFor="nombre" className="etiqueta block mb-2">Nombre</label>
+                    <input id="nombre" type="text" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)}
                            className="campo" required />
                 </div>
                 <div className="mb-5">
-                    <label className="etiqueta block mb-2">Email</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                    <label htmlFor="email" className="etiqueta block mb-2">Email</label>
+                    <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
                            className="campo" required />
                 </div>
-                <div className="mb-8">
-                    <label className="etiqueta block mb-2">Contraseña</label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8}
-                           className="campo" required />
+                <div className="mb-5">
+                    <label htmlFor="password" className="etiqueta block mb-2">Contraseña</label>
+                    <CampoPassword id="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8}
+                                   autoComplete="new-password" required />
                     <p className="text-texto-ter text-xs mt-1.5">Mínimo 8 caracteres</p>
+                </div>
+                <div className="mb-8">
+                    <label htmlFor="repetida" className="etiqueta block mb-2">Repite la contraseña</label>
+                    <CampoPassword id="repetida" value={repetida} onChange={(e) => setRepetida(e.target.value)}
+                                   autoComplete="new-password" required aria-invalid={repetida !== '' && repetida !== password} />
+                    {repetida !== '' && repetida !== password && (
+                        <p className="text-error text-xs mt-1.5">Las contraseñas no coinciden</p>
+                    )}
                 </div>
                 <button type="submit" className="btn-acento w-full py-2.5">Registrarse</button>
                 <p className="text-texto-sec text-sm mt-6 text-center">

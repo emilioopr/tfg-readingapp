@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
+import CampoPassword from '../components/CampoPassword'
 
 const estiloInput = 'campo'
 
@@ -101,11 +102,11 @@ function CambiarPassword() {
 
     return (
         <form onSubmit={cambiar} className="space-y-3 max-w-sm">
-            <input type="password" placeholder="Contraseña actual" aria-label="Contraseña actual" value={actual} onChange={(e) => setActual(e.target.value)}
+            <CampoPassword placeholder="Contraseña actual" aria-label="Contraseña actual" value={actual} onChange={(e) => setActual(e.target.value)}
                    autoComplete="current-password" required className={estiloInput} />
-            <input type="password" placeholder="Nueva contraseña (mínimo 8 caracteres)" aria-label="Nueva contraseña" value={nueva} onChange={(e) => setNueva(e.target.value)}
+            <CampoPassword placeholder="Nueva contraseña (mínimo 8 caracteres)" aria-label="Nueva contraseña" value={nueva} onChange={(e) => setNueva(e.target.value)}
                    autoComplete="new-password" required className={estiloInput} />
-            <input type="password" placeholder="Repite la nueva contraseña" aria-label="Repite la nueva contraseña" value={repetida} onChange={(e) => setRepetida(e.target.value)}
+            <CampoPassword placeholder="Repite la nueva contraseña" aria-label="Repite la nueva contraseña" value={repetida} onChange={(e) => setRepetida(e.target.value)}
                    autoComplete="new-password" required className={estiloInput} />
             {error && <p className="text-error text-sm">{error}</p>}
             {exito && <p className="text-exito text-sm">{exito}</p>}
@@ -147,7 +148,7 @@ function EliminarCuenta() {
     return (
         <form onSubmit={eliminar} className="border border-error/40 rounded p-4 space-y-3 max-w-sm">
             <label className="block text-texto text-sm">Escribe tu contraseña para confirmar</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required
+            <CampoPassword value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required
                    autoComplete="current-password"
                    className="campo focus:border-error" />
             {error && <p className="text-error text-sm">{error}</p>}

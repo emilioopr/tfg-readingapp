@@ -16,8 +16,8 @@
     --color-exito: #7E9A58;
     --color-error: #D9646E;
 
-    --font-serif: "Newsreader", ui-serif, Georgia, serif;
-    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+    --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

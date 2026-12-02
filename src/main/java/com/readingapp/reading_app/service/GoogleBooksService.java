@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -44,6 +45,7 @@ public class GoogleBooksService {
     private final OpenLibraryService openLibraryService;
     private final NotificacionService notificacionService;
     private final EdicionRepository edicionRepository;
+    private final TransactionTemplate transaccion;
 
     @Value("${google.books.api.key}")
     private String apiKey;
@@ -86,7 +88,7 @@ public class GoogleBooksService {
 
                 for (Map<String, Object> item : items) {
                     try {
-                        if (guardarLibro(item)) {
+                        if (Boolean.TRUE.equals(transaccion.execute(estado -> guardarLibro(item)))) {
                             importados++;
                         }
                     } catch (Exception e) {
@@ -223,8 +225,10 @@ public class GoogleBooksService {
         if ((paginas == null || paginas.intValue() <= 0) && paginasOtraEdicion != null) info.put("pageCount", paginasOtraEdicion);
         if (Categoria.de(entrada.genero()).isPresent()) info.put("categories", List.of(entrada.genero()));
 
-        if (buscarLocalEquivalente(mejor).isPresent()) return ResultadoCurado.EXISTENTE;
-        return guardarLibro(mejor) ? ResultadoCurado.IMPORTADO : ResultadoCurado.EXISTENTE;
+        Map<String, Object> elegido = mejor;
+        boolean guardado = Boolean.TRUE.equals(transaccion.execute(estado ->
+                buscarLocalEquivalente(elegido).isEmpty() && guardarLibro(elegido)));
+        return guardado ? ResultadoCurado.IMPORTADO : ResultadoCurado.EXISTENTE;
     }
 
     private Map<String, Object> consultarConReintentos(String consulta) throws InterruptedException {

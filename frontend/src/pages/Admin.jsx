@@ -11,6 +11,15 @@ const GENEROS = [
     'technology', 'nature', 'religion', 'education', 'comics'
 ]
 
+async function esperarCarga() {
+    let estado
+    do {
+        await new Promise(r => setTimeout(r, 3000))
+        estado = (await api.get('/carga/masiva/estado')).data
+    } while (estado.enCurso)
+    return estado
+}
+
 export default function Admin() {
     const { usuario } = useAuth()
     const [cantidad, setCantidad] = useState(20)
@@ -23,6 +32,9 @@ export default function Admin() {
     const [enriqueciendo, setEnriqueciendo] = useState(false)
     const [resultadoAutores, setResultadoAutores] = useState('')
     const [errorAutores, setErrorAutores] = useState('')
+    const [cargandoInicial, setCargandoInicial] = useState(false)
+    const [resultadoInicial, setResultadoInicial] = useState(null)
+    const [errorInicial, setErrorInicial] = useState('')
 
     if (!usuario || usuario.rol !== 'ADMIN') return <p className="text-error">No tienes permisos de administrador</p>
 
@@ -42,15 +54,23 @@ export default function Admin() {
         setCargando(true)
         try {
             await api.post(`/carga/masiva?cantidad=${cantidad}&idioma=${idioma}`, generosSeleccionados)
-            let estado
-            do {
-                await new Promise(r => setTimeout(r, 3000))
-                estado = (await api.get('/carga/masiva/estado')).data
-            } while (estado.enCurso)
+            const estado = await esperarCarga()
             if (estado.error) setError(estado.error)
             else setResultado(estado.importados === 1 ? 'Carga completada: 1 libro importado.' : `Carga completada: ${estado.importados} libros importados.`)
         } catch (err) { setError(err.response?.data?.mensaje || 'Error en la carga') }
         finally { setCargando(false) }
+    }
+
+    const handleCatalogoInicial = async () => {
+        setErrorInicial(''); setResultadoInicial(null)
+        setCargandoInicial(true)
+        try {
+            await api.post('/carga/inicial')
+            const estado = await esperarCarga()
+            if (estado.error) setErrorInicial(estado.error)
+            else setResultadoInicial(estado)
+        } catch (err) { setErrorInicial(err.response?.data?.mensaje || 'Error en la carga') }
+        finally { setCargandoInicial(false) }
     }
 
     const handleEnriquecerAutores = async () => {
@@ -67,6 +87,31 @@ export default function Admin() {
     return (
         <div className="max-w-2xl mx-auto">
             <h1 className="font-serif text-4xl leading-none text-texto mb-6">Panel de administración</h1>
+            <div className="border border-linea rounded p-6 mb-6">
+                <h2 className="text-lg font-semibold text-acento mb-4">Catálogo inicial</h2>
+                <p className="text-texto-sec text-sm mb-4">
+                    Importa la lista curada de libros conocidos, cada uno en su mejor edición en español con portada y sinopsis.
+                    Los que ya están en el catálogo se saltan. Tarda unos minutos.
+                </p>
+                {errorInicial && <p className="text-error text-sm mb-4">{errorInicial}</p>}
+                {resultadoInicial && (
+                    <div className="text-sm mb-4">
+                        <p className="text-exito">
+                            {resultadoInicial.importados} importados, {resultadoInicial.existentes} ya estaban y {resultadoInicial.noEncontrados.length} sin edición válida en español.
+                        </p>
+                        {resultadoInicial.noEncontrados.length > 0 && (
+                            <details className="mt-2 text-texto-sec">
+                                <summary className="cursor-pointer">Ver los no encontrados</summary>
+                                <ul className="mt-2 list-disc pl-5">
+                                    {resultadoInicial.noEncontrados.map(l => <li key={l}>{l}</li>)}
+                                </ul>
+                            </details>
+                        )}
+                    </div>
+                )}
+                <button type="button" onClick={handleCatalogoInicial} disabled={cargandoInicial || cargando} className="btn-acento">
+                    {cargandoInicial ? 'Importando…' : 'Importar catálogo inicial'}</button>
+            </div>
             <div className="border border-linea rounded p-6">
                 <h2 className="text-lg font-semibold text-acento mb-4">Carga masiva de libros</h2>
                 <p className="text-texto-sec text-sm mb-4">Importa libros desde Google Books por género e idioma.</p>

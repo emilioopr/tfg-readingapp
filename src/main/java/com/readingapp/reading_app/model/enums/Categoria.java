@@ -10,7 +10,7 @@ public enum Categoria {
     JUVENIL("Juvenil", "juvenil", "juvenile", "young adult", "children", "infantil"),
     COMIC("Cómic y novela gráfica", "comic", "comics", "graphic novel", "novela grafica", "manga"),
     FANTASIA("Fantasía y ciencia ficción", "fantasy", "fantasia", "science fiction", "ciencia ficcion",
-            "dragon", "magic", "alien", "imaginary", "sobrenatural", "vampire", "dune"),
+            "dragon", "magic", "alien", "imaginary", "sobrenatural", "vampire", "dune", "terror", "horror"),
     MISTERIO("Misterio y thriller", "mystery", "misterio", "thriller", "suspense", "crime", "detective",
             "murder", "policiaca", "delitos"),
     BIOGRAFIA("Biografías y memorias", "biography", "biografia", "autobiography", "memoir", "authors", "composers"),

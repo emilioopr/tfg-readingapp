@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 @RestController
 @RequestMapping("/api/carga")
@@ -39,17 +40,30 @@ public class CargaDatosController {
             @RequestParam(defaultValue = "es") String idioma) {
 
         SecurityUtils.validarAdmin();
+        return lanzarEnSegundoPlano(() -> {
+            Map<String, Integer> resultado = googleBooksService.importarMultiplesCategorias(categorias, cantidad, idioma);
+            return Map.of("resultado", resultado,
+                    "importados", resultado.values().stream().mapToInt(Integer::intValue).sum());
+        });
+    }
+
+    @PostMapping("/inicial")
+    public synchronized ResponseEntity<Map<String, Object>> importarCatalogoInicial() {
+        SecurityUtils.validarAdmin();
+        List<GoogleBooksService.EntradaCatalogo> libros = googleBooksService.leerCatalogoInicial();
+        return lanzarEnSegundoPlano(() -> googleBooksService.importarCatalogo(libros));
+    }
+
+    private ResponseEntity<Map<String, Object>> lanzarEnSegundoPlano(Supplier<Map<String, Object>> carga) {
         if (Boolean.TRUE.equals(estadoCarga.get("enCurso"))) {
-            throw new IllegalArgumentException("Ya hay una carga masiva en marcha");
+            throw new IllegalArgumentException("Ya hay una carga en marcha");
         }
-        estadoCarga = Map.of("enCurso", true, "categorias", categorias.size());
+        estadoCarga = Map.of("enCurso", true);
         Thread.ofVirtual().start(() -> {
             Map<String, Object> fin = new LinkedHashMap<>();
             fin.put("enCurso", false);
             try {
-                Map<String, Integer> resultado = googleBooksService.importarMultiplesCategorias(categorias, cantidad, idioma);
-                fin.put("resultado", resultado);
-                fin.put("importados", resultado.values().stream().mapToInt(Integer::intValue).sum());
+                fin.putAll(carga.get());
             } catch (Exception e) {
                 fin.put("error", "La carga se ha interrumpido: " + e.getMessage());
             }

@@ -4,20 +4,28 @@ import com.readingapp.reading_app.dto.LibroDTO;
 import com.readingapp.reading_app.model.Autor;
 import com.readingapp.reading_app.model.Libro;
 import com.readingapp.reading_app.model.Usuario;
+import com.readingapp.reading_app.model.enums.Categoria;
 import com.readingapp.reading_app.repository.AutorRepository;
 import com.readingapp.reading_app.repository.LibroRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.Year;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +51,8 @@ public class GoogleBooksService {
             "https://www.googleapis.com/books/v1/volumes?q={query}&startIndex={startIndex}&maxResults={maxResults}&langRestrict={lang}&key={key}";
     private static final String GOOGLE_SEARCH_URL =
             "https://www.googleapis.com/books/v1/volumes?q={query}&startIndex={startIndex}&maxResults=40&printType=books&key={key}";
+    private static final String GOOGLE_CURADO_URL =
+            "https://www.googleapis.com/books/v1/volumes?q={query}&maxResults=20&langRestrict=es&printType=books&key={key}";
     private static final String GOOGLE_VOLUME_URL =
             "https://www.googleapis.com/books/v1/volumes/{id}?key={key}";
 
@@ -99,6 +109,115 @@ public class GoogleBooksService {
         }
 
         return resultado;
+    }
+
+    public record EntradaCatalogo(String titulo, String autor, String genero) {}
+
+    public List<EntradaCatalogo> leerCatalogoInicial() {
+        try (var lector = new BufferedReader(new InputStreamReader(
+                new ClassPathResource("catalogo/inicial.txt").getInputStream(), StandardCharsets.UTF_8))) {
+            List<EntradaCatalogo> entradas = new ArrayList<>();
+            String seccion = null;
+            for (String linea : lector.lines().map(String::trim).toList()) {
+                if (linea.startsWith("#")) {
+                    seccion = linea.substring(1).trim();
+                    continue;
+                }
+                String[] partes = linea.split("\\s*\\|\\s*", 2);
+                if (partes.length == 2) entradas.add(new EntradaCatalogo(partes[0], partes[1], seccion));
+            }
+            return entradas;
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo leer el catálogo inicial", e);
+        }
+    }
+
+    public Map<String, Object> importarCatalogo(List<EntradaCatalogo> libros) {
+        int importados = 0, existentes = 0;
+        List<String> noEncontrados = new ArrayList<>();
+        for (EntradaCatalogo libro : libros) {
+            String nombre = libro.titulo() + " (" + libro.autor() + ")";
+            try {
+                switch (importarCurado(libro)) {
+                    case IMPORTADO -> importados++;
+                    case EXISTENTE -> existentes++;
+                    case NO_ENCONTRADO -> noEncontrados.add(nombre);
+                }
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (Exception e) {
+                log.warn("Error al importar '{}': {}", nombre, e.getMessage());
+                noEncontrados.add(nombre);
+            }
+        }
+        log.info("Catálogo: {} importados, {} ya existían, {} no encontrados: {}", importados, existentes, noEncontrados.size(), noEncontrados);
+        Map<String, Object> resultado = new LinkedHashMap<>();
+        resultado.put("importados", importados);
+        resultado.put("existentes", existentes);
+        resultado.put("noEncontrados", noEncontrados);
+        return resultado;
+    }
+
+    public enum ResultadoCurado { IMPORTADO, EXISTENTE, NO_ENCONTRADO }
+
+    private static final Pattern NO_ES_LIBRO_COMPLETO =
+            Pattern.compile("(?i)cap[ií]tulo|fragmento|muestra|extracto|avance|sample|preview");
+
+    public ResultadoCurado importarCurado(EntradaCatalogo entrada) {
+        String titulo = entrada.titulo(), autor = entrada.autor();
+        if (libroRepository.existsByTituloYAutorNormalizado(titulo, autor)) return ResultadoCurado.EXISTENTE;
+        String consulta = "intitle:\"" + titulo.replace("\"", "") + "\" inauthor:\"" + autor.replace("\"", "") + "\"";
+        Map<String, Object> response = restTemplate.getForObject(GOOGLE_CURADO_URL, Map.class, consulta, apiKey);
+        if (response == null || !response.containsKey("items")) return ResultadoCurado.NO_ENCONTRADO;
+
+        Map<String, Object> mejor = null;
+        double mejorPuntos = Double.NEGATIVE_INFINITY;
+        Integer primerAnio = null;
+        Integer paginasOtraEdicion = null;
+        for (Map<String, Object> item : (List<Map<String, Object>>) response.get("items")) {
+            LibroDTO.BusquedaResponse dto = toBusquedaDTO(item);
+            if (dto == null || !RelevanciaBusqueda.mismaObra(titulo, autor, dto.getTitulo(), dto.getNombreAutor())) continue;
+            Map<String, Object> info = (Map<String, Object>) item.get("volumeInfo");
+
+            Integer anio = extraerAnio((String) info.get("publishedDate"));
+            if (anio != null && anio >= 1450 && anio <= Year.now().getValue() && (primerAnio == null || anio < primerAnio)) {
+                primerAnio = anio;
+            }
+            if (paginasOtraEdicion == null && dto.getNumPaginas() != null && dto.getNumPaginas() >= 40
+                    && "es".equals(info.get("language")) && !NO_ES_LIBRO_COMPLETO.matcher(dto.getTitulo()).find()) {
+                paginasOtraEdicion = dto.getNumPaginas();
+            }
+
+            if (dto.getPortada() == null || dto.getSinopsis() == null || dto.getSinopsis().length() < 80
+                    || !"es".equals(info.get("language"))) continue;
+            if (NO_ES_LIBRO_COMPLETO.matcher(dto.getTitulo()).find()) continue;
+            if (dto.getNumPaginas() != null && dto.getNumPaginas() > 0 && dto.getNumPaginas() < 40) continue;
+
+            Number valoraciones = (Number) info.get("ratingsCount");
+            double puntos = RelevanciaBusqueda.puntuar(titulo, new RelevanciaBusqueda.Candidato(
+                    dto.getTitulo(), dto.getNombreAutor(), valoraciones != null ? valoraciones.intValue() : null,
+                    true, true, "es"));
+            if (RelevanciaBusqueda.normalizar(dto.getTitulo()).equals(RelevanciaBusqueda.normalizar(titulo))) puntos += 10;
+            if (dto.getNumPaginas() != null && dto.getNumPaginas() > 0) puntos += 2;
+            if (puntos > mejorPuntos) {
+                mejor = item;
+                mejorPuntos = puntos;
+            }
+        }
+
+        if (mejor == null) return ResultadoCurado.NO_ENCONTRADO;
+        Map<String, Object> info = (Map<String, Object>) mejor.get("volumeInfo");
+        info.put("title", titulo);
+        info.put("authors", List.of(autor));
+        if (primerAnio != null) info.put("publishedDate", String.valueOf(primerAnio));
+        Number paginas = (Number) info.get("pageCount");
+        if ((paginas == null || paginas.intValue() <= 0) && paginasOtraEdicion != null) info.put("pageCount", paginasOtraEdicion);
+        if (Categoria.de(entrada.genero()).isPresent()) info.put("categories", List.of(entrada.genero()));
+
+        if (buscarLocalEquivalente(mejor).isPresent()) return ResultadoCurado.EXISTENTE;
+        return guardarLibro(mejor) ? ResultadoCurado.IMPORTADO : ResultadoCurado.EXISTENTE;
     }
 
     @Transactional
@@ -315,7 +434,7 @@ public class GoogleBooksService {
         Autor autor = obtenerOCrearAutor(nombreAutor);
 
         String sinopsis = (String) volumeInfo.get("description");
-        Integer paginas = volumeInfo.get("pageCount") != null ? ((Number) volumeInfo.get("pageCount")).intValue() : null;
+        Integer paginas = volumeInfo.get("pageCount") instanceof Number n && n.intValue() > 0 ? n.intValue() : null;
         Integer anio = extraerAnio((String) volumeInfo.get("publishedDate"));
 
         List<String> categorias = (List<String>) volumeInfo.get("categories");

@@ -1,0 +1,541 @@
+# Catálogo inicial: un libro por línea con el formato "Título | Autor".
+# Se importa desde el panel de administración. Se busca la mejor edición en español con portada y sinopsis;
+# los libros que ya están en el catálogo se saltan, así que se puede ampliar y volver a lanzar.
+
+# Novela española
+La sombra del viento | Carlos Ruiz Zafón
+El juego del ángel | Carlos Ruiz Zafón
+El prisionero del cielo | Carlos Ruiz Zafón
+El laberinto de los espíritus | Carlos Ruiz Zafón
+Marina | Carlos Ruiz Zafón
+El príncipe de la niebla | Carlos Ruiz Zafón
+Patria | Fernando Aramburu
+El tiempo entre costuras | María Dueñas
+La catedral del mar | Ildefonso Falcones
+Los herederos de la tierra | Ildefonso Falcones
+La mano de Fátima | Ildefonso Falcones
+Africanus: el hijo del cónsul | Santiago Posteguillo
+Yo, Julia | Santiago Posteguillo
+Y Julia retó a los dioses | Santiago Posteguillo
+Roma soy yo | Santiago Posteguillo
+Los asesinos del emperador | Santiago Posteguillo
+Nada | Carmen Laforet
+El hereje | Miguel Delibes
+Los santos inocentes | Miguel Delibes
+Cinco horas con Mario | Miguel Delibes
+El camino | Miguel Delibes
+La colmena | Camilo José Cela
+La familia de Pascual Duarte | Camilo José Cela
+Tiempo de silencio | Luis Martín-Santos
+Los girasoles ciegos | Alberto Méndez
+Soldados de Salamina | Javier Cercas
+Corazón tan blanco | Javier Marías
+Mañana en la batalla piensa en mí | Javier Marías
+Tomás Nevinson | Javier Marías
+El capitán Alatriste | Arturo Pérez-Reverte
+La tabla de Flandes | Arturo Pérez-Reverte
+El club Dumas | Arturo Pérez-Reverte
+La reina del sur | Arturo Pérez-Reverte
+El italiano | Arturo Pérez-Reverte
+Línea de fuego | Arturo Pérez-Reverte
+La verdad sobre el caso Savolta | Eduardo Mendoza
+Sin noticias de Gurb | Eduardo Mendoza
+La ciudad de los prodigios | Eduardo Mendoza
+El misterio de la cripta embrujada | Eduardo Mendoza
+Inés y la alegría | Almudena Grandes
+El corazón helado | Almudena Grandes
+La ridícula idea de no volver a verte | Rosa Montero
+La loca de la casa | Rosa Montero
+El jinete polaco | Antonio Muñoz Molina
+Plenilunio | Antonio Muñoz Molina
+Ordesa | Manuel Vilas
+Un amor | Sara Mesa
+Lectura fácil | Cristina Morales
+Crematorio | Rafael Chirbes
+Obabakoak | Bernardo Atxaga
+El lápiz del carpintero | Manuel Rivas
+Juegos de la edad tardía | Luis Landero
+Primera memoria | Ana María Matute
+Entre visillos | Carmen Martín Gaite
+El cuarto de atrás | Carmen Martín Gaite
+
+# Novela latinoamericana
+Cien años de soledad | Gabriel García Márquez
+El amor en los tiempos del cólera | Gabriel García Márquez
+Crónica de una muerte anunciada | Gabriel García Márquez
+El coronel no tiene quien le escriba | Gabriel García Márquez
+Del amor y otros demonios | Gabriel García Márquez
+En agosto nos vemos | Gabriel García Márquez
+La ciudad y los perros | Mario Vargas Llosa
+La fiesta del Chivo | Mario Vargas Llosa
+Conversación en La Catedral | Mario Vargas Llosa
+Travesuras de la niña mala | Mario Vargas Llosa
+Pantaleón y las visitadoras | Mario Vargas Llosa
+Rayuela | Julio Cortázar
+Bestiario | Julio Cortázar
+Historias de cronopios y de famas | Julio Cortázar
+Ficciones | Jorge Luis Borges
+El Aleph | Jorge Luis Borges
+Pedro Páramo | Juan Rulfo
+El llano en llamas | Juan Rulfo
+La casa de los espíritus | Isabel Allende
+Eva Luna | Isabel Allende
+Paula | Isabel Allende
+De amor y de sombra | Isabel Allende
+Largo pétalo de mar | Isabel Allende
+Violeta | Isabel Allende
+Como agua para chocolate | Laura Esquivel
+El túnel | Ernesto Sabato
+Sobre héroes y tumbas | Ernesto Sabato
+La muerte de Artemio Cruz | Carlos Fuentes
+La tregua | Mario Benedetti
+Los detectives salvajes | Roberto Bolaño
+2666 | Roberto Bolaño
+Los recuerdos del porvenir | Elena Garro
+Nuestra parte de noche | Mariana Enríquez
+Las cosas que perdimos en el fuego | Mariana Enríquez
+Distancia de rescate | Samanta Schweblin
+Temporada de huracanes | Fernanda Melchor
+La hija única | Guadalupe Nettel
+Gótico | Silvia Moreno-Garcia
+
+# Literatura clásica española
+Don Quijote de la Mancha | Miguel de Cervantes
+Novelas ejemplares | Miguel de Cervantes
+La Celestina | Fernando de Rojas
+Fortunata y Jacinta | Benito Pérez Galdós
+Misericordia | Benito Pérez Galdós
+Marianela | Benito Pérez Galdós
+Trafalgar | Benito Pérez Galdós
+La Regenta | Leopoldo Alas Clarín
+La casa de Bernarda Alba | Federico García Lorca
+Bodas de sangre | Federico García Lorca
+Yerma | Federico García Lorca
+Romancero gitano | Federico García Lorca
+Poeta en Nueva York | Federico García Lorca
+Campos de Castilla | Antonio Machado
+Rimas y leyendas | Gustavo Adolfo Bécquer
+Luces de bohemia | Ramón del Valle-Inclán
+Niebla | Miguel de Unamuno
+San Manuel Bueno, mártir | Miguel de Unamuno
+El árbol de la ciencia | Pío Baroja
+Veinte poemas de amor y una canción desesperada | Pablo Neruda
+
+# Literatura clásica universal
+La Odisea | Homero
+La Ilíada | Homero
+La Divina Comedia | Dante Alighieri
+Hamlet | William Shakespeare
+Romeo y Julieta | William Shakespeare
+Macbeth | William Shakespeare
+Orgullo y prejuicio | Jane Austen
+Sentido y sensibilidad | Jane Austen
+Emma | Jane Austen
+Persuasión | Jane Austen
+Jane Eyre | Charlotte Brontë
+Cumbres borrascosas | Emily Brontë
+Grandes esperanzas | Charles Dickens
+Oliver Twist | Charles Dickens
+Canción de Navidad | Charles Dickens
+Historia de dos ciudades | Charles Dickens
+Anna Karénina | León Tolstói
+Guerra y paz | León Tolstói
+Crimen y castigo | Fiódor Dostoievski
+Los hermanos Karamázov | Fiódor Dostoievski
+El idiota | Fiódor Dostoievski
+Memorias del subsuelo | Fiódor Dostoievski
+Madame Bovary | Gustave Flaubert
+Los miserables | Victor Hugo
+Nuestra Señora de París | Victor Hugo
+El conde de Montecristo | Alexandre Dumas
+Los tres mosqueteros | Alexandre Dumas
+La metamorfosis | Franz Kafka
+El proceso | Franz Kafka
+El extranjero | Albert Camus
+La peste | Albert Camus
+Moby Dick | Herman Melville
+Las aventuras de Tom Sawyer | Mark Twain
+El retrato de Dorian Gray | Oscar Wilde
+La señora Dalloway | Virginia Woolf
+Una habitación propia | Virginia Woolf
+El gran Gatsby | F. Scott Fitzgerald
+El viejo y el mar | Ernest Hemingway
+Por quién doblan las campanas | Ernest Hemingway
+De ratones y hombres | John Steinbeck
+Las uvas de la ira | John Steinbeck
+El guardián entre el centeno | J. D. Salinger
+Matar a un ruiseñor | Harper Lee
+Lolita | Vladimir Nabokov
+Siddhartha | Hermann Hesse
+El lobo estepario | Hermann Hesse
+Demian | Hermann Hesse
+La montaña mágica | Thomas Mann
+La insoportable levedad del ser | Milan Kundera
+Ensayo sobre la ceguera | José Saramago
+El evangelio según Jesucristo | José Saramago
+Las ciudades invisibles | Italo Calvino
+El maestro y Margarita | Mijaíl Bulgákov
+El perfume | Patrick Süskind
+La isla del tesoro | Robert Louis Stevenson
+El extraño caso del doctor Jekyll y míster Hyde | Robert Louis Stevenson
+Alicia en el país de las maravillas | Lewis Carroll
+Robinson Crusoe | Daniel Defoe
+Los viajes de Gulliver | Jonathan Swift
+A sangre fría | Truman Capote
+Desayuno en Tiffany's | Truman Capote
+La campana de cristal | Sylvia Plath
+Beloved | Toni Morrison
+Frankenstein | Mary Shelley
+Drácula | Bram Stoker
+El nombre de la rosa | Umberto Eco
+Novela de ajedrez | Stefan Zweig
+
+# Novela contemporánea
+Tokio blues | Haruki Murakami
+Kafka en la orilla | Haruki Murakami
+1Q84 | Haruki Murakami
+Crónica del pájaro que da cuerda al mundo | Haruki Murakami
+Kitchen | Banana Yoshimoto
+Nunca me abandones | Kazuo Ishiguro
+Klara y el Sol | Kazuo Ishiguro
+Lo que queda del día | Kazuo Ishiguro
+Cometas en el cielo | Khaled Hosseini
+Mil soles espléndidos | Khaled Hosseini
+El alquimista | Paulo Coelho
+La chica salvaje | Delia Owens
+La biblioteca de la medianoche | Matt Haig
+Un hombre llamado Ove | Fredrik Backman
+Gente normal | Sally Rooney
+Conversaciones entre amigos | Sally Rooney
+Americanah | Chimamanda Ngozi Adichie
+Los años | Annie Ernaux
+El acontecimiento | Annie Ernaux
+Manual para mujeres de la limpieza | Lucia Berlin
+El secreto | Donna Tartt
+El jilguero | Donna Tartt
+Los siete maridos de Evelyn Hugo | Taylor Jenkins Reid
+La ladrona de libros | Markus Zusak
+El niño con el pijama de rayas | John Boyne
+Nos vemos allá arriba | Pierre Lemaitre
+Circe | Madeline Miller
+La canción de Aquiles | Madeline Miller
+
+# Misterio y thriller
+El guardián invisible | Dolores Redondo
+Legado en los huesos | Dolores Redondo
+Ofrenda a la tormenta | Dolores Redondo
+Todo esto te daré | Dolores Redondo
+La cara norte del corazón | Dolores Redondo
+Reina roja | Juan Gómez-Jurado
+Loba negra | Juan Gómez-Jurado
+Rey blanco | Juan Gómez-Jurado
+Todo arde | Juan Gómez-Jurado
+Todo vuelve | Juan Gómez-Jurado
+Todo muere | Juan Gómez-Jurado
+El paciente | Juan Gómez-Jurado
+Cicatriz | Juan Gómez-Jurado
+El día que se perdió la cordura | Javier Castillo
+La chica de nieve | Javier Castillo
+El juego del alma | Javier Castillo
+El cuco de cristal | Javier Castillo
+Todo lo que sucedió con Miranda Huff | Javier Castillo
+El silencio de la ciudad blanca | Eva García Sáenz de Urturi
+Los ritos del agua | Eva García Sáenz de Urturi
+Los señores del tiempo | Eva García Sáenz de Urturi
+Aquitania | Eva García Sáenz de Urturi
+La novia gitana | Carmen Mola
+La red púrpura | Carmen Mola
+La nena | Carmen Mola
+La Bestia | Carmen Mola
+La danza de los tulipanes | Ibon Martín
+Ojos de agua | Domingo Villar
+La playa de los ahogados | Domingo Villar
+El alquimista impaciente | Lorenzo Silva
+Los mares del Sur | Manuel Vázquez Montalbán
+La tristeza del samurái | Víctor del Árbol
+Apocalipsis Z | Manel Loureiro
+Asesinato en el Orient Express | Agatha Christie
+Diez negritos | Agatha Christie
+El asesinato de Roger Ackroyd | Agatha Christie
+Muerte en el Nilo | Agatha Christie
+Estudio en escarlata | Arthur Conan Doyle
+El sabueso de los Baskerville | Arthur Conan Doyle
+Los hombres que no amaban a las mujeres | Stieg Larsson
+La chica que soñaba con una cerilla y un bidón de gasolina | Stieg Larsson
+La reina en el palacio de las corrientes de aire | Stieg Larsson
+La verdad sobre el caso Harry Quebert | Joël Dicker
+La desaparición de Stephanie Mailer | Joël Dicker
+El enigma de la habitación 622 | Joël Dicker
+El caso Alaska Sanders | Joël Dicker
+El código Da Vinci | Dan Brown
+Ángeles y demonios | Dan Brown
+Inferno | Dan Brown
+Origen | Dan Brown
+Perdida | Gillian Flynn
+Heridas abiertas | Gillian Flynn
+La chica del tren | Paula Hawkins
+La paciente silenciosa | Alex Michaelides
+La asistenta | Freida McFadden
+La princesa de hielo | Camilla Läckberg
+El muñeco de nieve | Jo Nesbø
+El talento de Mr. Ripley | Patricia Highsmith
+El sueño eterno | Raymond Chandler
+El halcón maltés | Dashiell Hammett
+La forma del agua | Andrea Camilleri
+El silencio de los corderos | Thomas Harris
+El club del crimen de los jueves | Richard Osman
+Asesinato para principiantes | Holly Jackson
+Uno de nosotros miente | Karen M. McManus
+
+# Novela romántica
+En los zapatos de Valeria | Elísabet Benavent
+Valeria en el espejo | Elísabet Benavent
+Valeria en blanco y negro | Elísabet Benavent
+Valeria al desnudo | Elísabet Benavent
+Fuimos canciones | Elísabet Benavent
+Un cuento perfecto | Elísabet Benavent
+Mi isla | Elísabet Benavent
+Nosotros en la luna | Alice Kellen
+Todo lo que nunca fuimos | Alice Kellen
+Todo lo que somos juntos | Alice Kellen
+El día que dejó de nevar en Alaska | Alice Kellen
+Pídeme lo que quieras | Megan Maxwell
+Culpa mía | Mercedes Ron
+Culpa tuya | Mercedes Ron
+Culpa nuestra | Mercedes Ron
+A través de mi ventana | Ariana Godoy
+Antes de diciembre | Joana Marcús
+Romper el círculo | Colleen Hoover
+Volver a empezar | Colleen Hoover
+Verity | Colleen Hoover
+Todas tus (im)perfecciones | Colleen Hoover
+La hipótesis del amor | Ali Hazelwood
+Bajo la misma estrella | John Green
+
+# Fantasía
+El hobbit | J. R. R. Tolkien
+La comunidad del anillo | J. R. R. Tolkien
+Las dos torres | J. R. R. Tolkien
+El retorno del rey | J. R. R. Tolkien
+El Silmarillion | J. R. R. Tolkien
+Juego de tronos | George R. R. Martin
+Choque de reyes | George R. R. Martin
+Tormenta de espadas | George R. R. Martin
+Festín de cuervos | George R. R. Martin
+Danza de dragones | George R. R. Martin
+Fuego y sangre | George R. R. Martin
+El nombre del viento | Patrick Rothfuss
+El temor de un hombre sabio | Patrick Rothfuss
+El imperio final | Brandon Sanderson
+El pozo de la ascensión | Brandon Sanderson
+El héroe de las eras | Brandon Sanderson
+El camino de los reyes | Brandon Sanderson
+Palabras radiantes | Brandon Sanderson
+Elantris | Brandon Sanderson
+Trenza del mar Esmeralda | Brandon Sanderson
+El último deseo | Andrzej Sapkowski
+La espada del destino | Andrzej Sapkowski
+La sangre de los elfos | Andrzej Sapkowski
+Un mago de Terramar | Ursula K. Le Guin
+El color de la magia | Terry Pratchett
+Buenos presagios | Terry Pratchett
+American Gods | Neil Gaiman
+Coraline | Neil Gaiman
+El océano al final del camino | Neil Gaiman
+Mitos nórdicos | Neil Gaiman
+El león, la bruja y el armario | C. S. Lewis
+Luces del norte | Philip Pullman
+La voz de las espadas | Joe Abercrombie
+Aprendiz de asesino | Robin Hobb
+Piranesi | Susanna Clarke
+La vida invisible de Addie LaRue | V. E. Schwab
+El priorato del naranjo | Samantha Shannon
+La guerra de la amapola | R. F. Kuang
+Babel | R. F. Kuang
+Alas de sangre | Rebecca Yarros
+Alas de hierro | Rebecca Yarros
+Alas de ónix | Rebecca Yarros
+Una corte de rosas y espinas | Sarah J. Maas
+Una corte de niebla y furia | Sarah J. Maas
+Una corte de alas y ruina | Sarah J. Maas
+Trono de cristal | Sarah J. Maas
+Casa de tierra y sangre | Sarah J. Maas
+El príncipe cruel | Holly Black
+El rey malvado | Holly Black
+La reina de nada | Holly Black
+Seis de cuervos | Leigh Bardugo
+Sombra y hueso | Leigh Bardugo
+Memorias de Idhún | Laura Gallego
+Donde los árboles cantan | Laura Gallego
+Finis Mundi | Laura Gallego
+
+# Ciencia ficción
+Dune | Frank Herbert
+El mesías de Dune | Frank Herbert
+Fundación | Isaac Asimov
+Fundación e Imperio | Isaac Asimov
+Segunda Fundación | Isaac Asimov
+Yo, robot | Isaac Asimov
+El fin de la eternidad | Isaac Asimov
+Fahrenheit 451 | Ray Bradbury
+Crónicas marcianas | Ray Bradbury
+1984 | George Orwell
+Rebelión en la granja | George Orwell
+Un mundo feliz | Aldous Huxley
+¿Sueñan los androides con ovejas eléctricas? | Philip K. Dick
+El hombre en el castillo | Philip K. Dick
+2001: una odisea espacial | Arthur C. Clarke
+El fin de la infancia | Arthur C. Clarke
+Cita con Rama | Arthur C. Clarke
+Guía del autoestopista galáctico | Douglas Adams
+El juego de Ender | Orson Scott Card
+El cuento de la criada | Margaret Atwood
+Los testamentos | Margaret Atwood
+La mano izquierda de la oscuridad | Ursula K. Le Guin
+Los desposeídos | Ursula K. Le Guin
+El problema de los tres cuerpos | Liu Cixin
+El bosque oscuro | Liu Cixin
+El fin de la muerte | Liu Cixin
+El marciano | Andy Weir
+Proyecto Hail Mary | Andy Weir
+La historia de tu vida | Ted Chiang
+Hyperion | Dan Simmons
+Neuromante | William Gibson
+Solaris | Stanisław Lem
+La máquina del tiempo | H. G. Wells
+La guerra de los mundos | H. G. Wells
+Veinte mil leguas de viaje submarino | Julio Verne
+La vuelta al mundo en ochenta días | Julio Verne
+Viaje al centro de la Tierra | Julio Verne
+
+# Terror
+It | Stephen King
+El resplandor | Stephen King
+Misery | Stephen King
+Carrie | Stephen King
+Cementerio de animales | Stephen King
+La milla verde | Stephen King
+22/11/63 | Stephen King
+El instituto | Stephen King
+La cúpula | Stephen King
+En las montañas de la locura | H. P. Lovecraft
+Entrevista con el vampiro | Anne Rice
+La maldición de Hill House | Shirley Jackson
+
+# Juvenil e infantil
+Harry Potter y la piedra filosofal | J. K. Rowling
+Harry Potter y la cámara secreta | J. K. Rowling
+Harry Potter y el prisionero de Azkaban | J. K. Rowling
+Harry Potter y el cáliz de fuego | J. K. Rowling
+Harry Potter y la Orden del Fénix | J. K. Rowling
+Harry Potter y el misterio del príncipe | J. K. Rowling
+Harry Potter y las Reliquias de la Muerte | J. K. Rowling
+Los juegos del hambre | Suzanne Collins
+En llamas | Suzanne Collins
+Sinsajo | Suzanne Collins
+Balada de pájaros cantores y serpientes | Suzanne Collins
+Divergente | Veronica Roth
+El corredor del laberinto | James Dashner
+Crepúsculo | Stephenie Meyer
+Luna nueva | Stephenie Meyer
+Eclipse | Stephenie Meyer
+Amanecer | Stephenie Meyer
+Ciudad de hueso | Cassandra Clare
+El ladrón del rayo | Rick Riordan
+Buscando a Alaska | John Green
+Ciudades de papel | John Green
+Eleanor y Park | Rainbow Rowell
+Aristóteles y Dante descubren los secretos del universo | Benjamin Alire Sáenz
+Por trece razones | Jay Asher
+El club de los incomprendidos | Blue Jeans
+Campos de fresas | Jordi Sierra i Fabra
+La lección de August | R. J. Palacio
+La historia interminable | Michael Ende
+Momo | Michael Ende
+Matilda | Roald Dahl
+Charlie y la fábrica de chocolate | Roald Dahl
+El principito | Antoine de Saint-Exupéry
+Manolito Gafotas | Elvira Lindo
+Diario de Ana Frank | Ana Frank
+
+# Cómic y novela gráfica
+Maus | Art Spiegelman
+Persépolis | Marjane Satrapi
+Watchmen | Alan Moore
+V de Vendetta | Alan Moore
+Arrugas | Paco Roca
+La casa | Paco Roca
+Fun Home | Alison Bechdel
+Blankets | Craig Thompson
+Toda Mafalda | Quino
+Heartstopper | Alice Oseman
+
+# Ensayo
+El infinito en un junco | Irene Vallejo
+Sapiens | Yuval Noah Harari
+Homo Deus | Yuval Noah Harari
+21 lecciones para el siglo XXI | Yuval Noah Harari
+El segundo sexo | Simone de Beauvoir
+Todos deberíamos ser feministas | Chimamanda Ngozi Adichie
+La sociedad del cansancio | Byung-Chul Han
+Dignos de ser humanos | Rutger Bregman
+Las venas abiertas de América Latina | Eduardo Galeano
+El laberinto de la soledad | Octavio Paz
+
+# Ciencia y divulgación
+Historia del tiempo | Stephen Hawking
+Cosmos | Carl Sagan
+El gen egoísta | Richard Dawkins
+Armas, gérmenes y acero | Jared Diamond
+El hombre que confundió a su mujer con un sombrero | Oliver Sacks
+Una breve historia de casi todo | Bill Bryson
+
+# Filosofía
+El arte de amar | Erich Fromm
+Así habló Zaratustra | Friedrich Nietzsche
+Meditaciones | Marco Aurelio
+Sobre la brevedad de la vida | Séneca
+El mundo de Sofía | Jostein Gaarder
+
+# Psicología y autoayuda
+Hábitos atómicos | James Clear
+Cómo hacer que te pasen cosas buenas | Marian Rojas Estapé
+Encuentra tu persona vitamina | Marian Rojas Estapé
+Cómo ganar amigos e influir sobre las personas | Dale Carnegie
+Los 7 hábitos de la gente altamente efectiva | Stephen R. Covey
+El sutil arte de que (casi todo) te importe una mierda | Mark Manson
+El poder del ahora | Eckhart Tolle
+Ikigai | Héctor García
+Inteligencia emocional | Daniel Goleman
+El arte de no amargarse la vida | Rafael Santandreu
+Céntrate | Cal Newport
+Pensar rápido, pensar despacio | Daniel Kahneman
+El hombre en busca de sentido | Viktor Frankl
+
+# Economía y empresa
+Padre rico, padre pobre | Robert T. Kiyosaki
+La psicología del dinero | Morgan Housel
+Piense y hágase rico | Napoleon Hill
+Empieza con el porqué | Simon Sinek
+El método Lean Startup | Eric Ries
+
+# Historia
+La Guerra Civil española | Paul Preston
+La Segunda Guerra Mundial | Antony Beevor
+Stalingrado | Antony Beevor
+SPQR | Mary Beard
+Momentos estelares de la humanidad | Stefan Zweig
+
+# Biografías y memorias
+Mi historia | Michelle Obama
+Una tierra prometida | Barack Obama
+Steve Jobs | Walter Isaacson
+Si esto es un hombre | Primo Levi
+La guerra no tiene rostro de mujer | Svetlana Alexiévich
+El mundo de ayer | Stefan Zweig
+Una educación | Tara Westover
+El largo camino hacia la libertad | Nelson Mandela
+Yo soy Malala | Malala Yousafzai
+Open | Andre Agassi
+Nunca te pares | Phil Knight
+De qué hablo cuando hablo de correr | Haruki Murakami

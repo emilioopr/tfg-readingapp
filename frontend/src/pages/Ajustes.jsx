@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import CampoPassword from '../components/CampoPassword'
+import ImportarExportar from '../components/ImportarExportar'
 import { useAvisos } from '../context/AvisosContext'
 
 const estiloInput = 'campo'
@@ -54,6 +55,10 @@ export default function Ajustes() {
                 <Link to="/editar-perfil" className="btn-secundario mt-5">
                     Editar perfil (nombre, biografía y foto)
                 </Link>
+            </Seccion>
+
+            <Seccion titulo="Importar y exportar" descripcion="Cámbiate a Bookmark sin perder tu historial, o llévate tus lecturas cuando quieras.">
+                <ImportarExportar />
             </Seccion>
 
             <Seccion titulo="Contraseña" descripcion="Para cambiarla necesitas la contraseña actual.">

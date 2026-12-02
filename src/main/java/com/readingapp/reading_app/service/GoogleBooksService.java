@@ -246,10 +246,68 @@ public class GoogleBooksService {
         return guardado ? ResultadoCurado.IMPORTADO : ResultadoCurado.EXISTENTE;
     }
 
+    private static final Pattern SERIE_GOODREADS = Pattern.compile("\\s*\\([^)]*#[^)]*\\)\\s*$");
+
+    public Optional<Long> resolverLibro(String isbn, String titulo, String autor) throws InterruptedException {
+        String tituloLimpio = SERIE_GOODREADS.matcher(titulo).replaceAll("").trim();
+        if (isbn != null) {
+            Optional<Libro> porIsbn = libroRepository.findFirstByIsbn(isbn);
+            if (porIsbn.isPresent()) return porIsbn.map(Libro::getIdlibro);
+        }
+        Optional<Libro> local = libroRepository.buscarPorTituloYAutorNormalizado(tituloLimpio, autor);
+        if (local.isPresent()) return local.map(Libro::getIdlibro);
+
+        Map<String, Object> elegido = null;
+        if (isbn != null) {
+            elegido = itemsDe(consultarConReintentos(GOOGLE_SEARCH_URL, "isbn:" + isbn, 0, apiKey)).stream()
+                    .filter(it -> toBusquedaDTO(it) != null).findFirst().orElse(null);
+            Thread.sleep(300);
+        }
+        if (elegido == null) {
+            String consulta = "intitle:\"" + tituloLimpio.replace("\"", "") + "\" inauthor:\"" + autor.replace("\"", "") + "\"";
+            double mejorPuntos = Double.NEGATIVE_INFINITY;
+            for (Map<String, Object> item : itemsDe(consultarConReintentos(GOOGLE_SEARCH_URL, consulta, 0, apiKey))) {
+                LibroDTO.BusquedaResponse dto = toBusquedaDTO(item);
+                if (dto == null || !RelevanciaBusqueda.mismaObra(tituloLimpio, autor, dto.getTitulo(), dto.getNombreAutor())) continue;
+                Map<String, Object> info = (Map<String, Object>) item.get("volumeInfo");
+                Number valoraciones = (Number) info.get("ratingsCount");
+                boolean conSinopsis = dto.getSinopsis() != null && dto.getSinopsis().length() >= 80;
+                double puntos = RelevanciaBusqueda.puntuar(tituloLimpio, new RelevanciaBusqueda.Candidato(
+                        dto.getTitulo(), dto.getNombreAutor(), valoraciones != null ? valoraciones.intValue() : null,
+                        dto.getPortada() != null, conSinopsis, (String) info.get("language")));
+                if (dto.getPortada() != null) puntos += 20;
+                if (conSinopsis) puntos += 20;
+                if (puntos > mejorPuntos) {
+                    elegido = item;
+                    mejorPuntos = puntos;
+                }
+            }
+            Thread.sleep(300);
+        }
+        if (elegido == null) return Optional.empty();
+
+        Map<String, Object> item = elegido;
+        return Optional.ofNullable(transaccion.execute(estado -> buscarLocalEquivalente(item)
+                .or(() -> {
+                    guardarLibro(item);
+                    return buscarLocalEquivalente(item);
+                })
+                .map(Libro::getIdlibro)
+                .orElse(null)));
+    }
+
+    private static List<Map<String, Object>> itemsDe(Map<String, Object> respuesta) {
+        return respuesta == null || !respuesta.containsKey("items") ? List.of() : (List<Map<String, Object>>) respuesta.get("items");
+    }
+
     private Map<String, Object> consultarConReintentos(String consulta) throws InterruptedException {
+        return consultarConReintentos(GOOGLE_CURADO_URL, consulta, apiKey);
+    }
+
+    private Map<String, Object> consultarConReintentos(String url, Object... variables) throws InterruptedException {
         for (int intento = 0; ; intento++) {
             try {
-                return restTemplate.getForObject(GOOGLE_CURADO_URL, Map.class, consulta, apiKey);
+                return restTemplate.getForObject(url, Map.class, variables);
             } catch (HttpClientErrorException.TooManyRequests | HttpServerErrorException | ResourceAccessException e) {
                 if (e instanceof HttpClientErrorException.TooManyRequests limite
                         && limite.getResponseBodyAsString().contains("per day")) {

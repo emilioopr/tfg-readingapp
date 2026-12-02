@@ -99,7 +99,8 @@ export default function Privacidad() {
             <h2>Tus derechos</h2>
             <p>Puedes ejercer en cualquier momento tus derechos de:</p>
             <ul>
-                <li><strong>Acceso y portabilidad:</strong> descarga todos tus datos en un archivo desde <Link to="/ajustes">Ajustes</Link>.</li>
+                <li><strong>Acceso y portabilidad:</strong> descarga todos tus datos en un archivo, o tu biblioteca en CSV para llevarla a
+                    otra app, desde <Link to="/ajustes">Ajustes</Link>.</li>
                 <li><strong>Rectificación:</strong> cambia tu perfil desde <Link to="/editar-perfil">Editar perfil</Link>.</li>
                 <li><strong>Supresión:</strong> elimina tu cuenta desde <Link to="/ajustes">Ajustes</Link>.</li>
                 <li><strong>Oposición y limitación</strong> del tratamiento.</li>

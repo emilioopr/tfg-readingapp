@@ -6,33 +6,31 @@ import java.util.List;
 import java.util.Optional;
 
 public enum Categoria {
-
-    JUVENIL("Juvenil", "juvenil", "juvenile", "young adult", "children", "infantil"),
     COMIC("Cómic y novela gráfica", "comic", "comics", "graphic novel", "novela grafica", "manga"),
-    FANTASIA("Fantasía y ciencia ficción", "fantasy", "fantasia", "science fiction", "ciencia ficcion",
-            "dragon", "magic", "alien", "imaginary", "sobrenatural", "vampire", "dune", "terror", "horror"),
-    MISTERIO("Misterio y thriller", "mystery", "misterio", "thriller", "suspense", "crime", "detective",
-            "murder", "policiaca", "delitos"),
-    BIOGRAFIA("Biografías y memorias", "biography", "biografia", "autobiography", "memoir", "authors", "composers"),
-    NOVELA("Novela", "fiction", "ficcion", "novel", "novela", "romance"),
-    LITERATURA("Clásicos y literatura", "literature", "literatura", "literary collections", "poetry", "poesia",
-            "drama", "short stories", "cuentos", "stories", "epic", "eddas", "hamlet", "oedipus", "theater", "teatro"),
-    HISTORIA("Historia", "history", "historia", "holy roman empire", "courts and courtiers", "wallachia"),
-    FILOSOFIA("Filosofía y religión", "philosophy", "filosofia", "religion", "jainism", "providence",
-            "body, mind", "aesthetics", "spirit"),
-    AUTOAYUDA("Psicología y autoayuda", "psychology", "psicologia", "self-help", "autoayuda", "conduct of life",
-            "success", "courage", "friendship", "rejection", "psychiatry"),
-    ENSAYO("Ensayo y sociedad", "literary criticism", "essay", "ensayo", "social science", "sociology",
-            "political", "international relations", "classism", "caste", "language arts", "capital punishment"),
-    NEGOCIOS("Economía y empresa", "business", "economics", "economia", "investment", "saving", "labor",
-            "brand name"),
-    CIENCIA("Ciencia y naturaleza", "science", "ciencia", "nature", "astronomy", "botany", "ecology", "medic",
-            "engineering", "nervous system", "agriculture", "cattle", "energy", "computers", "technology"),
-    ARTE("Arte y música", "art", "arte", "music", "musica", "performing arts", "dance", "photography"),
-    EDUCACION("Educación e idiomas", "education", "educacion", "study aids", "language study", "foreign language",
-            "english language", "spanish language", "reference", "encyclopedias"),
-    OCIO("Ocio y estilo de vida", "games", "chess", "card games", "crafts", "hobbies", "cooking", "cocina",
-            "house & home", "antiques", "amusements", "sports", "travel");
+    JUVENIL("Infantil y juvenil", "infantil", "juvenil", "juvenile", "young adult", "children"),
+    POESIA("Poesía y teatro", "poesia", "poetry", "poemas", "teatro", "theater", "drama"),
+    TERROR("Terror", "terror", "horror", "ghost", "vampire", "zombie"),
+    CIENCIA_FICCION("Ciencia ficción", "ciencia ficcion", "science fiction", "distopia", "dystopia", "space opera", "alien"),
+    FANTASIA("Fantasía", "fantasia", "fantasy", "dragon", "magic", "imaginary"),
+    BIOGRAFIA("Biografías y memorias", "biografia", "biography", "autobiography", "memoir", "memorias"),
+    HISTORICA("Novela histórica", "novela historica", "historical"),
+    MISTERIO("Misterio y thriller", "misterio", "mystery", "thriller", "suspense", "crime", "detective",
+            "murder", "policiaca", "novela negra", "delitos"),
+    ROMANTICA("Romántica", "romantica", "romance", "love stories"),
+    CLASICOS("Clásicos", "clasicos", "clasica", "clasico", "classics", "literary collections", "epic"),
+    NARRATIVA("Narrativa contemporánea", "narrativa", "novela", "fiction", "ficcion", "literatura", "literature",
+            "short stories", "cuentos", "stories"),
+    HISTORIA("Historia", "historia", "history", "holy roman empire", "courts and courtiers"),
+    ENSAYO("Ensayo y pensamiento", "ensayo", "essay", "filosofia", "philosophy", "pensamiento", "religion",
+            "literary criticism", "social science", "sociology", "political", "feminism", "language arts", "education"),
+    AUTOAYUDA("Psicología y desarrollo personal", "psicologia", "psychology", "self-help", "autoayuda",
+            "desarrollo personal", "body, mind", "conduct of life", "success"),
+    NEGOCIOS("Economía y empresa", "business", "economics", "economia", "empresa", "management", "finanzas",
+            "investment"),
+    CIENCIA("Ciencia y divulgación", "ciencia", "science", "divulgacion", "nature", "astronomy", "medic",
+            "mathematics", "technology", "computers", "engineering"),
+    ESTILO("Estilo de vida", "cooking", "cocina", "travel", "viajes", "art", "arte", "music", "musica", "sports",
+            "deporte", "games", "crafts", "hobbies", "house & home", "photography", "gardening", "health & fitness");
 
     private final String nombre;
     private final List<String> claves;
@@ -47,7 +45,7 @@ public enum Categoria {
     }
 
     public String getSlug() {
-        return name().toLowerCase();
+        return name().toLowerCase().replace('_', '-');
     }
 
     public static Optional<Categoria> de(String genero) {

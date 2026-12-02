@@ -122,6 +122,11 @@ public class UsuarioService {
         notificacionService.crearNotificacionSeguidor(seguido, seguidor);
     }
 
+    @Transactional(readOnly = true)
+    public List<UsuarioDTO.Response> sugeridos(Long id) {
+        return usuarioRepository.sugeridos(id).stream().map(this::toResponse).toList();
+    }
+
     public List<UsuarioDTO.Response> buscarPorNombre(String nombre) {
         return usuarioRepository.findByNombreContainingIgnoreCase(nombre).stream()
                 .map(this::toResponse)

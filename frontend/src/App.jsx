@@ -13,6 +13,7 @@ const Registro = lazy(() => import('./pages/Registro'))
 const RecuperarPassword = lazy(() => import('./pages/RecuperarPassword'))
 const RestablecerPassword = lazy(() => import('./pages/RestablecerPassword'))
 const Privacidad = lazy(() => import('./pages/Privacidad'))
+const Bienvenida = lazy(() => import('./pages/Bienvenida'))
 const Terminos = lazy(() => import('./pages/Terminos'))
 const AvisoLegal = lazy(() => import('./pages/AvisoLegal'))
 const Catalogo = lazy(() => import('./pages/Catalogo'))
@@ -63,6 +64,7 @@ function App() {
                             <Route path="/recuperar" element={<RecuperarPassword/>}/>
                             <Route path="/restablecer" element={<RestablecerPassword/>}/>
                             <Route path="/privacidad" element={<Privacidad/>}/>
+                            <Route path="/bienvenida" element={<Bienvenida/>}/>
                             <Route path="/terminos" element={<Terminos/>}/>
                             <Route path="/aviso-legal" element={<AvisoLegal/>}/>
                             <Route path="/catalogo" element={<Catalogo/>}/>

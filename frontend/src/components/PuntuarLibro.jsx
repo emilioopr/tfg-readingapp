@@ -4,7 +4,7 @@ import api from '../api/axios'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoMedia } from '../utils/notas'
 
-function Estrellas5({ valor, activas, onElegir }) {
+export function Estrellas5({ valor, activas, onElegir, tamano = 'text-3xl' }) {
     const [hover, setHover] = useState(0)
     const mostrada = (activas && hover) || valor || 0
     return (
@@ -23,7 +23,7 @@ function Estrellas5({ valor, activas, onElegir }) {
             {[1, 2, 3, 4, 5].map((estrella) => {
                 const fill = mostrada >= estrella ? 'full' : mostrada >= estrella - 0.5 ? 'half' : 'empty'
                 return (
-                    <span key={estrella} className={`relative text-3xl leading-none select-none ${activas ? 'cursor-pointer' : ''}`}>
+                    <span key={estrella} className={`relative ${tamano} leading-none select-none ${activas ? 'cursor-pointer' : ''}`}>
                         {activas && (
                             <>
                                 <span className="absolute inset-0 w-1/2 z-10" title={formatoMedia(estrella - 0.5)}

@@ -99,7 +99,9 @@ export default function Admin() {
                 {resultadoInicial && (
                     <div className="text-sm mb-4">
                         <p className="text-exito">
-                            {resultadoInicial.importados} importados, {resultadoInicial.existentes} ya estaban y {resultadoInicial.noEncontrados.length} sin edición válida en español.
+                            {resultadoInicial.importados} importados, {resultadoInicial.existentes} ya estaban
+                            {resultadoInicial.reclasificados > 0 && ` (${resultadoInicial.reclasificados} cambiados de categoría)`}
+                            {' '}y {resultadoInicial.noEncontrados.length} sin edición válida en español.
                         </p>
                         {resultadoInicial.noEncontrados.length > 0 && (
                             <details className="mt-2 text-texto-sec">

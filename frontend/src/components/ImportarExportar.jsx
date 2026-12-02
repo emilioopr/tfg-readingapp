@@ -10,7 +10,7 @@ function descargar(blob, nombre) {
     URL.revokeObjectURL(url)
 }
 
-export default function ImportarExportar() {
+export default function ImportarExportar({ soloImportar = false }) {
     const [estado, setEstado] = useState(null)
     const [error, setError] = useState('')
     const [exportando, setExportando] = useState(false)
@@ -107,13 +107,13 @@ export default function ImportarExportar() {
 
             {error && <p className="text-error text-sm">{error}</p>}
 
-            <div className="border-t border-linea pt-4">
+            {!soloImportar && <div className="border-t border-linea pt-4">
                 <p className="text-texto text-sm mb-1">Exporta tu biblioteca</p>
                 <p className="text-texto-ter text-xs mb-3">Un CSV con el formato de Goodreads, que puedes abrir con una hoja de cálculo o importar en otras apps.</p>
                 <button onClick={exportar} disabled={exportando} className="btn-secundario">
                     {exportando ? 'Preparando…' : 'Exportar CSV'}
                 </button>
-            </div>
+            </div>}
         </div>
     )
 }

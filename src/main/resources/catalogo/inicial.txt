@@ -2,7 +2,7 @@
 # Se importa desde el panel de administración. Se busca la mejor edición en español con portada y sinopsis;
 # los libros que ya están en el catálogo se saltan, así que se puede ampliar y volver a lanzar.
 
-# Novela española
+# Narrativa contemporánea
 La sombra del viento | Carlos Ruiz Zafón
 El juego del ángel | Carlos Ruiz Zafón
 El prisionero del cielo | Carlos Ruiz Zafón
@@ -10,17 +10,7 @@ El laberinto de los espíritus | Carlos Ruiz Zafón
 Marina | Carlos Ruiz Zafón
 El príncipe de la niebla | Carlos Ruiz Zafón
 Patria | Fernando Aramburu
-El tiempo entre costuras | María Dueñas
-La catedral del mar | Ildefonso Falcones
-Los herederos de la tierra | Ildefonso Falcones
-La mano de Fátima | Ildefonso Falcones
-Africanus: el hijo del cónsul | Santiago Posteguillo
-Yo, Julia | Santiago Posteguillo
-Y Julia retó a los dioses | Santiago Posteguillo
-Roma soy yo | Santiago Posteguillo
-Los asesinos del emperador | Santiago Posteguillo
 Nada | Carmen Laforet
-El hereje | Miguel Delibes
 Los santos inocentes | Miguel Delibes
 Cinco horas con Mario | Miguel Delibes
 El camino | Miguel Delibes
@@ -32,17 +22,14 @@ Soldados de Salamina | Javier Cercas
 Corazón tan blanco | Javier Marías
 Mañana en la batalla piensa en mí | Javier Marías
 Tomás Nevinson | Javier Marías
-El capitán Alatriste | Arturo Pérez-Reverte
 La tabla de Flandes | Arturo Pérez-Reverte
 El club Dumas | Arturo Pérez-Reverte
 La reina del sur | Arturo Pérez-Reverte
 El italiano | Arturo Pérez-Reverte
-Línea de fuego | Arturo Pérez-Reverte
 La verdad sobre el caso Savolta | Eduardo Mendoza
 Sin noticias de Gurb | Eduardo Mendoza
 La ciudad de los prodigios | Eduardo Mendoza
 El misterio de la cripta embrujada | Eduardo Mendoza
-Inés y la alegría | Almudena Grandes
 El corazón helado | Almudena Grandes
 La ridícula idea de no volver a verte | Rosa Montero
 La loca de la casa | Rosa Montero
@@ -58,8 +45,6 @@ Juegos de la edad tardía | Luis Landero
 Primera memoria | Ana María Matute
 Entre visillos | Carmen Martín Gaite
 El cuarto de atrás | Carmen Martín Gaite
-
-# Novela latinoamericana
 Cien años de soledad | Gabriel García Márquez
 El amor en los tiempos del cólera | Gabriel García Márquez
 Crónica de una muerte anunciada | Gabriel García Márquez
@@ -92,14 +77,36 @@ La tregua | Mario Benedetti
 Los detectives salvajes | Roberto Bolaño
 2666 | Roberto Bolaño
 Los recuerdos del porvenir | Elena Garro
-Nuestra parte de noche | Mariana Enríquez
-Las cosas que perdimos en el fuego | Mariana Enríquez
 Distancia de rescate | Samanta Schweblin
 Temporada de huracanes | Fernanda Melchor
 La hija única | Guadalupe Nettel
-Gótico | Silvia Moreno-Garcia
+Tokio blues | Haruki Murakami
+Kafka en la orilla | Haruki Murakami
+1Q84 | Haruki Murakami
+Crónica del pájaro que da cuerda al mundo | Haruki Murakami
+Kitchen | Banana Yoshimoto
+Nunca me abandones | Kazuo Ishiguro
+Klara y el Sol | Kazuo Ishiguro
+Lo que queda del día | Kazuo Ishiguro
+Cometas en el cielo | Khaled Hosseini
+Mil soles espléndidos | Khaled Hosseini
+El alquimista | Paulo Coelho
+La chica salvaje | Delia Owens
+La biblioteca de la medianoche | Matt Haig
+Un hombre llamado Ove | Fredrik Backman
+Gente normal | Sally Rooney
+Conversaciones entre amigos | Sally Rooney
+Americanah | Chimamanda Ngozi Adichie
+Los años | Annie Ernaux
+El acontecimiento | Annie Ernaux
+Manual para mujeres de la limpieza | Lucia Berlin
+El secreto | Donna Tartt
+El jilguero | Donna Tartt
+Los siete maridos de Evelyn Hugo | Taylor Jenkins Reid
+Circe | Madeline Miller
+La canción de Aquiles | Madeline Miller
 
-# Literatura clásica española
+# Clásicos
 Don Quijote de la Mancha | Miguel de Cervantes
 Novelas ejemplares | Miguel de Cervantes
 La Celestina | Fernando de Rojas
@@ -108,26 +115,11 @@ Misericordia | Benito Pérez Galdós
 Marianela | Benito Pérez Galdós
 Trafalgar | Benito Pérez Galdós
 La Regenta | Leopoldo Alas Clarín
-La casa de Bernarda Alba | Federico García Lorca
-Bodas de sangre | Federico García Lorca
-Yerma | Federico García Lorca
-Romancero gitano | Federico García Lorca
-Poeta en Nueva York | Federico García Lorca
-Campos de Castilla | Antonio Machado
-Rimas y leyendas | Gustavo Adolfo Bécquer
-Luces de bohemia | Ramón del Valle-Inclán
 Niebla | Miguel de Unamuno
 San Manuel Bueno, mártir | Miguel de Unamuno
 El árbol de la ciencia | Pío Baroja
-Veinte poemas de amor y una canción desesperada | Pablo Neruda
-
-# Literatura clásica universal
 La Odisea | Homero
 La Ilíada | Homero
-La Divina Comedia | Dante Alighieri
-Hamlet | William Shakespeare
-Romeo y Julieta | William Shakespeare
-Macbeth | William Shakespeare
 Orgullo y prejuicio | Jane Austen
 Sentido y sensibilidad | Jane Austen
 Emma | Jane Austen
@@ -157,7 +149,6 @@ Moby Dick | Herman Melville
 Las aventuras de Tom Sawyer | Mark Twain
 El retrato de Dorian Gray | Oscar Wilde
 La señora Dalloway | Virginia Woolf
-Una habitación propia | Virginia Woolf
 El gran Gatsby | F. Scott Fitzgerald
 El viejo y el mar | Ernest Hemingway
 Por quién doblan las campanas | Ernest Hemingway
@@ -186,39 +177,34 @@ Desayuno en Tiffany's | Truman Capote
 La campana de cristal | Sylvia Plath
 Beloved | Toni Morrison
 Frankenstein | Mary Shelley
-Drácula | Bram Stoker
-El nombre de la rosa | Umberto Eco
 Novela de ajedrez | Stefan Zweig
 
-# Novela contemporánea
-Tokio blues | Haruki Murakami
-Kafka en la orilla | Haruki Murakami
-1Q84 | Haruki Murakami
-Crónica del pájaro que da cuerda al mundo | Haruki Murakami
-Kitchen | Banana Yoshimoto
-Nunca me abandones | Kazuo Ishiguro
-Klara y el Sol | Kazuo Ishiguro
-Lo que queda del día | Kazuo Ishiguro
-Cometas en el cielo | Khaled Hosseini
-Mil soles espléndidos | Khaled Hosseini
-El alquimista | Paulo Coelho
-La chica salvaje | Delia Owens
-La biblioteca de la medianoche | Matt Haig
-Un hombre llamado Ove | Fredrik Backman
-Gente normal | Sally Rooney
-Conversaciones entre amigos | Sally Rooney
-Americanah | Chimamanda Ngozi Adichie
-Los años | Annie Ernaux
-El acontecimiento | Annie Ernaux
-Manual para mujeres de la limpieza | Lucia Berlin
-El secreto | Donna Tartt
-El jilguero | Donna Tartt
-Los siete maridos de Evelyn Hugo | Taylor Jenkins Reid
+# Novela histórica
+El tiempo entre costuras | María Dueñas
+La catedral del mar | Ildefonso Falcones
+Los herederos de la tierra | Ildefonso Falcones
+La mano de Fátima | Ildefonso Falcones
+Africanus: el hijo del cónsul | Santiago Posteguillo
+Yo, Julia | Santiago Posteguillo
+Y Julia retó a los dioses | Santiago Posteguillo
+Roma soy yo | Santiago Posteguillo
+Los asesinos del emperador | Santiago Posteguillo
+El hereje | Miguel Delibes
+El capitán Alatriste | Arturo Pérez-Reverte
+Línea de fuego | Arturo Pérez-Reverte
+Inés y la alegría | Almudena Grandes
+El nombre de la rosa | Umberto Eco
 La ladrona de libros | Markus Zusak
 El niño con el pijama de rayas | John Boyne
 Nos vemos allá arriba | Pierre Lemaitre
-Circe | Madeline Miller
-La canción de Aquiles | Madeline Miller
+Los pilares de la Tierra | Ken Follett
+Un mundo sin fin | Ken Follett
+La caída de los gigantes | Ken Follett
+Yo, Claudio | Robert Graves
+Memorias de Adriano | Marguerite Yourcenar
+Sinuhé, el egipcio | Mika Waltari
+El médico | Noah Gordon
+Wolf Hall | Hilary Mantel
 
 # Misterio y thriller
 El guardián invisible | Dolores Redondo
@@ -253,7 +239,6 @@ La playa de los ahogados | Domingo Villar
 El alquimista impaciente | Lorenzo Silva
 Los mares del Sur | Manuel Vázquez Montalbán
 La tristeza del samurái | Víctor del Árbol
-Apocalipsis Z | Manel Loureiro
 Asesinato en el Orient Express | Agatha Christie
 Diez negritos | Agatha Christie
 El asesinato de Roger Ackroyd | Agatha Christie
@@ -287,7 +272,7 @@ El club del crimen de los jueves | Richard Osman
 Asesinato para principiantes | Holly Jackson
 Uno de nosotros miente | Karen M. McManus
 
-# Novela romántica
+# Romántica
 En los zapatos de Valeria | Elísabet Benavent
 Valeria en el espejo | Elísabet Benavent
 Valeria en blanco y negro | Elísabet Benavent
@@ -409,6 +394,11 @@ La vuelta al mundo en ochenta días | Julio Verne
 Viaje al centro de la Tierra | Julio Verne
 
 # Terror
+Nuestra parte de noche | Mariana Enríquez
+Las cosas que perdimos en el fuego | Mariana Enríquez
+Gótico | Silvia Moreno-Garcia
+Drácula | Bram Stoker
+Apocalipsis Z | Manel Loureiro
 It | Stephen King
 El resplandor | Stephen King
 Misery | Stephen King
@@ -422,7 +412,7 @@ En las montañas de la locura | H. P. Lovecraft
 Entrevista con el vampiro | Anne Rice
 La maldición de Hill House | Shirley Jackson
 
-# Juvenil e infantil
+# Infantil y juvenil
 Harry Potter y la piedra filosofal | J. K. Rowling
 Harry Potter y la cámara secreta | J. K. Rowling
 Harry Potter y el prisionero de Azkaban | J. K. Rowling
@@ -456,7 +446,6 @@ Matilda | Roald Dahl
 Charlie y la fábrica de chocolate | Roald Dahl
 El principito | Antoine de Saint-Exupéry
 Manolito Gafotas | Elvira Lindo
-Diario de Ana Frank | Ana Frank
 
 # Cómic y novela gráfica
 Maus | Art Spiegelman
@@ -470,7 +459,28 @@ Blankets | Craig Thompson
 Toda Mafalda | Quino
 Heartstopper | Alice Oseman
 
-# Ensayo
+# Poesía y teatro
+La casa de Bernarda Alba | Federico García Lorca
+Bodas de sangre | Federico García Lorca
+Yerma | Federico García Lorca
+Romancero gitano | Federico García Lorca
+Poeta en Nueva York | Federico García Lorca
+Campos de Castilla | Antonio Machado
+Rimas y leyendas | Gustavo Adolfo Bécquer
+Luces de bohemia | Ramón del Valle-Inclán
+Veinte poemas de amor y una canción desesperada | Pablo Neruda
+La Divina Comedia | Dante Alighieri
+Hamlet | William Shakespeare
+Romeo y Julieta | William Shakespeare
+Macbeth | William Shakespeare
+La vida es sueño | Pedro Calderón de la Barca
+Don Juan Tenorio | José Zorrilla
+Fuenteovejuna | Lope de Vega
+El sí de las niñas | Leandro Fernández de Moratín
+Platero y yo | Juan Ramón Jiménez
+
+# Ensayo y pensamiento
+Una habitación propia | Virginia Woolf
 El infinito en un junco | Irene Vallejo
 Sapiens | Yuval Noah Harari
 Homo Deus | Yuval Noah Harari
@@ -481,6 +491,37 @@ La sociedad del cansancio | Byung-Chul Han
 Dignos de ser humanos | Rutger Bregman
 Las venas abiertas de América Latina | Eduardo Galeano
 El laberinto de la soledad | Octavio Paz
+El arte de amar | Erich Fromm
+Así habló Zaratustra | Friedrich Nietzsche
+Meditaciones | Marco Aurelio
+Sobre la brevedad de la vida | Séneca
+El mundo de Sofía | Jostein Gaarder
+
+# Historia
+La Guerra Civil española | Paul Preston
+La Segunda Guerra Mundial | Antony Beevor
+Stalingrado | Antony Beevor
+SPQR | Mary Beard
+Momentos estelares de la humanidad | Stefan Zweig
+Imperiofobia y leyenda negra | María Elvira Roca Barea
+Historia de Roma | Indro Montanelli
+Postguerra | Tony Judt
+Los cañones de agosto | Barbara W. Tuchman
+
+# Biografías y memorias
+Diario de Ana Frank | Ana Frank
+Mi historia | Michelle Obama
+Una tierra prometida | Barack Obama
+Steve Jobs | Walter Isaacson
+Si esto es un hombre | Primo Levi
+La guerra no tiene rostro de mujer | Svetlana Alexiévich
+El mundo de ayer | Stefan Zweig
+Una educación | Tara Westover
+El largo camino hacia la libertad | Nelson Mandela
+Yo soy Malala | Malala Yousafzai
+Open | Andre Agassi
+Nunca te pares | Phil Knight
+De qué hablo cuando hablo de correr | Haruki Murakami
 
 # Ciencia y divulgación
 Historia del tiempo | Stephen Hawking
@@ -489,15 +530,12 @@ El gen egoísta | Richard Dawkins
 Armas, gérmenes y acero | Jared Diamond
 El hombre que confundió a su mujer con un sombrero | Oliver Sacks
 Una breve historia de casi todo | Bill Bryson
+Breves respuestas a las grandes preguntas | Stephen Hawking
+El universo elegante | Brian Greene
+Por qué dormimos | Matthew Walker
+El gen | Siddhartha Mukherjee
 
-# Filosofía
-El arte de amar | Erich Fromm
-Así habló Zaratustra | Friedrich Nietzsche
-Meditaciones | Marco Aurelio
-Sobre la brevedad de la vida | Séneca
-El mundo de Sofía | Jostein Gaarder
-
-# Psicología y autoayuda
+# Psicología y desarrollo personal
 Hábitos atómicos | James Clear
 Cómo hacer que te pasen cosas buenas | Marian Rojas Estapé
 Encuentra tu persona vitamina | Marian Rojas Estapé
@@ -518,24 +556,6 @@ La psicología del dinero | Morgan Housel
 Piense y hágase rico | Napoleon Hill
 Empieza con el porqué | Simon Sinek
 El método Lean Startup | Eric Ries
-
-# Historia
-La Guerra Civil española | Paul Preston
-La Segunda Guerra Mundial | Antony Beevor
-Stalingrado | Antony Beevor
-SPQR | Mary Beard
-Momentos estelares de la humanidad | Stefan Zweig
-
-# Biografías y memorias
-Mi historia | Michelle Obama
-Una tierra prometida | Barack Obama
-Steve Jobs | Walter Isaacson
-Si esto es un hombre | Primo Levi
-La guerra no tiene rostro de mujer | Svetlana Alexiévich
-El mundo de ayer | Stefan Zweig
-Una educación | Tara Westover
-El largo camino hacia la libertad | Nelson Mandela
-Yo soy Malala | Malala Yousafzai
-Open | Andre Agassi
-Nunca te pares | Phil Knight
-De qué hablo cuando hablo de correr | Haruki Murakami
+El cisne negro | Nassim Nicholas Taleb
+Freakonomics | Steven D. Levitt
+La semana laboral de 4 horas | Timothy Ferriss

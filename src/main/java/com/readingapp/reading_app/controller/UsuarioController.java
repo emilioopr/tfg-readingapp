@@ -70,6 +70,11 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/sugeridos")
+    public ResponseEntity<List<UsuarioDTO.Response>> sugeridos() {
+        return ResponseEntity.ok(usuarioService.sugeridos(SecurityUtils.getUsuarioAutenticadoId()));
+    }
+
     @GetMapping("/buscar")
     public ResponseEntity<List<UsuarioDTO.Response>> buscarPorNombre(@RequestParam String nombre) {
         return ResponseEntity.ok(usuarioService.buscarPorNombre(nombre));

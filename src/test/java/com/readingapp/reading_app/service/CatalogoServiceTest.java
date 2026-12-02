@@ -71,7 +71,7 @@ class CatalogoServiceTest {
 
         CatalogoDTO.Response res = catalogoService.obtenerCatalogo();
 
-        assertThat(res.getFilas()).extracting(CatalogoDTO.Fila::getTitulo).contains("Novela");
+        assertThat(res.getFilas()).extracting(CatalogoDTO.Fila::getTitulo).contains("Narrativa contemporánea");
         assertThat(res.getCategorias()).singleElement()
                 .satisfies(c -> assertThat(c.getTotal()).isEqualTo(8));
     }
@@ -85,7 +85,7 @@ class CatalogoServiceTest {
         CatalogoDTO.Response res = catalogoService.obtenerCatalogo();
 
         assertThat(res.getFilas()).extracting(CatalogoDTO.Fila::getSlugCategoria)
-                .contains("historia").doesNotContain("filosofia");
+                .contains("historia").doesNotContain("ensayo");
     }
 
     @Test

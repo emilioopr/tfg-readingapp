@@ -21,7 +21,7 @@ export default function Registro() {
         try {
             const res = await api.post('/auth/registro', { nombre, email, password, aceptaTerminos: acepta })
             login(res.data)
-            navigate('/')
+            navigate('/bienvenida')
         } catch (err) {
             setError(err.response?.data?.mensaje || 'Error al registrarse')
         }

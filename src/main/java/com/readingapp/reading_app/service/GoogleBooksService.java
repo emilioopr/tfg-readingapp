@@ -142,7 +142,7 @@ public class GoogleBooksService {
     }
 
     public Map<String, Object> importarCatalogo(List<EntradaCatalogo> libros) {
-        int importados = 0, existentes = 0;
+        int importados = 0, existentes = 0, reclasificados = 0;
         List<String> noEncontrados = new ArrayList<>();
         for (EntradaCatalogo libro : libros) {
             String nombre = libro.titulo() + " (" + libro.autor() + ")";
@@ -150,6 +150,7 @@ public class GoogleBooksService {
                 switch (importarCurado(libro)) {
                     case IMPORTADO -> importados++;
                     case EXISTENTE -> existentes++;
+                    case RECLASIFICADO -> { existentes++; reclasificados++; }
                     case NO_ENCONTRADO -> noEncontrados.add(nombre);
                 }
                 Thread.sleep(1000);
@@ -167,6 +168,7 @@ public class GoogleBooksService {
         Map<String, Object> resultado = new LinkedHashMap<>();
         resultado.put("importados", importados);
         resultado.put("existentes", existentes);
+        resultado.put("reclasificados", reclasificados);
         resultado.put("noEncontrados", noEncontrados);
         return resultado;
     }
@@ -177,14 +179,22 @@ public class GoogleBooksService {
         }
     }
 
-    public enum ResultadoCurado { IMPORTADO, EXISTENTE, NO_ENCONTRADO }
+    public enum ResultadoCurado { IMPORTADO, EXISTENTE, RECLASIFICADO, NO_ENCONTRADO }
+
+    private ResultadoCurado reclasificar(Libro libro, String genero) {
+        if (genero == null || Categoria.de(genero).isEmpty() || genero.equals(libro.getGenero())) return ResultadoCurado.EXISTENTE;
+        libro.setGenero(genero);
+        libroRepository.save(libro);
+        return ResultadoCurado.RECLASIFICADO;
+    }
 
     private static final Pattern NO_ES_LIBRO_COMPLETO =
             Pattern.compile("(?i)cap[ií]tulo|fragmento|muestra|extracto|avance|sample|preview");
 
     public ResultadoCurado importarCurado(EntradaCatalogo entrada) throws InterruptedException {
         String titulo = entrada.titulo(), autor = entrada.autor();
-        if (libroRepository.existsByTituloYAutorNormalizado(titulo, autor)) return ResultadoCurado.EXISTENTE;
+        Optional<Libro> existente = libroRepository.buscarPorTituloYAutorNormalizado(titulo, autor);
+        if (existente.isPresent()) return reclasificar(existente.get(), entrada.genero());
         String consulta = "intitle:\"" + titulo.replace("\"", "") + "\" inauthor:\"" + autor.replace("\"", "") + "\"";
         Map<String, Object> response = consultarConReintentos(consulta);
         if (response == null || !response.containsKey("items")) return ResultadoCurado.NO_ENCONTRADO;

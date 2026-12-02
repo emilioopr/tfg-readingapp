@@ -8,6 +8,7 @@ public class UsuarioDTO {
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class RegistroRequest {
         @NotBlank(message = "El nombre es obligatorio")
+        @Size(max = 50, message = "El nombre no puede superar los 50 caracteres")
         private String nombre;
 
         @NotBlank(message = "El email es obligatorio")
@@ -21,8 +22,12 @@ public class UsuarioDTO {
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class UpdateRequest {
+        @Size(min = 1, max = 50, message = "El nombre debe tener entre 1 y 50 caracteres")
         private String nombre;
+        @Size(max = 500, message = "La biografía no puede superar los 500 caracteres")
         private String biografia;
+        @Size(max = 500, message = "La URL del avatar no puede superar los 500 caracteres")
+        @Pattern(regexp = "^$|^https://\\S+$", message = "El avatar debe ser una URL que empiece por https://")
         private String avatar;
     }
 

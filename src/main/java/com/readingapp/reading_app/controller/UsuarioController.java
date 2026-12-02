@@ -1,7 +1,9 @@
 package com.readingapp.reading_app.controller;
 
+import com.readingapp.reading_app.config.JwtUtil;
 import com.readingapp.reading_app.config.SecurityUtils;
 import com.readingapp.reading_app.dto.UsuarioDTO;
+import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -16,6 +19,7 @@ import java.util.List;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final JwtUtil jwtUtil;
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO.Response> obtenerPorId(@PathVariable Long id) {
@@ -28,7 +32,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/yo")
-    public ResponseEntity<UsuarioDTO.Response> actualizar(@RequestBody UsuarioDTO.UpdateRequest request) {
+    public ResponseEntity<UsuarioDTO.Response> actualizar(@Valid @RequestBody UsuarioDTO.UpdateRequest request) {
         return ResponseEntity.ok(usuarioService.actualizar(SecurityUtils.getUsuarioAutenticadoId(), request));
     }
 
@@ -40,9 +44,12 @@ public class UsuarioController {
     }
 
     @PutMapping("/yo/password")
-    public ResponseEntity<Void> cambiarPassword(@Valid @RequestBody UsuarioDTO.CambiarPasswordRequest request) {
-        usuarioService.cambiarPassword(SecurityUtils.getUsuarioAutenticadoId(), request.getActual(), request.getNueva());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Map<String, String>> cambiarPassword(@Valid @RequestBody UsuarioDTO.CambiarPasswordRequest request) {
+        Long id = SecurityUtils.getUsuarioAutenticadoId();
+        usuarioService.cambiarPassword(id, request.getActual(), request.getNueva());
+        Usuario usuario = usuarioService.buscarPorId(id);
+        return ResponseEntity.ok(Map.of("token",
+                jwtUtil.generateToken(id, usuario.getEmail(), usuario.getRol().name())));
     }
 
     @PostMapping("/yo/eliminar-cuenta")

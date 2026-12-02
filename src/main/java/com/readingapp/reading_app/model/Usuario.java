@@ -4,6 +4,7 @@ import com.readingapp.reading_app.model.enums.RolUsuario;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -56,6 +57,9 @@ public class Usuario {
 
     @Column(name = "inicio_sesion_lectura")
     private LocalDateTime inicioSesionLectura;
+
+    @Column(name = "credenciales_cambiadas")
+    private Instant credencialesCambiadas;
 
     @ElementCollection
     @CollectionTable(name = "usuario_dia_protegido", joinColumns = @JoinColumn(name = "idusuario"))

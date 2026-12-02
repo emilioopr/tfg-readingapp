@@ -16,7 +16,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -169,6 +171,7 @@ public class UsuarioService {
             throw new IllegalArgumentException("La nueva contraseña debe ser distinta de la actual");
         }
         usuario.setPassword(passwordEncoder.encode(nueva));
+        usuario.setCredencialesCambiadas(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         usuarioRepository.save(usuario);
     }
 

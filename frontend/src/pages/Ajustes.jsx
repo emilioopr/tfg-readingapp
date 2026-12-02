@@ -88,7 +88,8 @@ function CambiarPassword() {
         if (nueva !== repetida) { setError('Las contraseñas nuevas no coinciden'); return }
         setGuardando(true)
         try {
-            await api.put(`/usuarios/yo/password`, { actual, nueva })
+            const res = await api.put(`/usuarios/yo/password`, { actual, nueva })
+            localStorage.setItem('token', res.data.token)
             setExito('Contraseña cambiada')
             setActual(''); setNueva(''); setRepetida('')
         } catch (err) {

@@ -77,6 +77,9 @@ La configuración se lee de variables de entorno:
 | `PORT` | No | Puerto del servidor (por defecto 8080) |
 | `CORS_ORIGINS` | No | Orígenes del frontend permitidos, separados por comas (por defecto localhost y el dominio de producción) |
 | `SWAGGER_ENABLED` | No | `true` para publicar Swagger (por defecto desactivado) |
+| `RESEND_API_KEY` | No | Clave de [Resend](https://resend.com) para enviar los correos de recuperación de contraseña. Sin ella, el enlace se escribe en el log |
+| `MAIL_FROM` | No | Remitente de los correos (por defecto `Bookmark <onboarding@resend.dev>`, que solo envía al correo de la cuenta de Resend) |
+| `FRONTEND_URL` | No | URL del frontend para los enlaces de los correos si la petición no trae un origen permitido (por defecto el dominio de producción) |
 
 Como alternativa, se puede copiar `src/main/resources/application.properties.example` a `application-local.properties`, rellenarlo y arrancar con el perfil `local`.
 

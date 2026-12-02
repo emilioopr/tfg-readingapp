@@ -19,6 +19,7 @@ public class LimitePeticionesFilter extends OncePerRequestFilter {
     private record Limite(String nombre, int maximo, long ventanaMs) {}
 
     private static final Limite REGISTRO = new Limite("registro", 5, 60 * 60_000L);
+    private static final Limite RECUPERAR = new Limite("recuperar", 5, 60 * 60_000L);
     private static final Limite GOOGLE = new Limite("google", 30, 60_000L);
     private static final Limite GENERAL = new Limite("general", 300, 60_000L);
     private static final int MAX_CLAVES = 50_000;
@@ -44,6 +45,7 @@ public class LimitePeticionesFilter extends OncePerRequestFilter {
         String ruta = request.getRequestURI();
         if (!ruta.startsWith("/api/") || "OPTIONS".equals(request.getMethod())) return null;
         if ("POST".equals(request.getMethod()) && ruta.equals("/api/auth/registro")) return REGISTRO;
+        if ("POST".equals(request.getMethod()) && ruta.equals("/api/auth/recuperar")) return RECUPERAR;
         if (ruta.startsWith("/api/libros/buscar/google") || ruta.startsWith("/api/libros/importar/google")
                 || ruta.endsWith("/ediciones")) return GOOGLE;
         return GENERAL;

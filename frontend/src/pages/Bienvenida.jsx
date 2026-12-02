@@ -7,6 +7,7 @@ import api from '../api/axios'
 import Portada from '../components/Portada'
 import ImportarExportar from '../components/ImportarExportar'
 import { Estrellas5 } from '../components/PuntuarLibro'
+import LectoresSugeridos from '../components/LectoresSugeridos'
 
 const PASOS = ['Tus géneros', 'Tus libros', 'Otros lectores']
 
@@ -68,8 +69,6 @@ export default function Bienvenida() {
     const [libros, setLibros] = useState(null)
     const [anadidos, setAnadidos] = useState(0)
     const [importar, setImportar] = useState(false)
-    const [lectores, setLectores] = useState(null)
-    const [siguiendo, setSiguiendo] = useState(new Set())
 
     useEffect(() => {
         if (!usuario) return
@@ -94,25 +93,11 @@ export default function Bienvenida() {
             })
     }, [paso, elegidas, libros])
 
-    useEffect(() => {
-        if (paso !== 2 || lectores !== null) return
-        api.get('/usuarios/sugeridos').then(res => setLectores(res.data || [])).catch(() => setLectores([]))
-    }, [paso, lectores])
-
     if (!usuario) return <Navigate to="/login" />
 
     const alternarCategoria = (slug) => {
         setElegidas(prev => prev.includes(slug) ? prev.filter(s => s !== slug) : [...prev, slug])
         setLibros(null)
-    }
-
-    const alternarSeguir = async (id) => {
-        const sigo = siguiendo.has(id)
-        try {
-            if (sigo) await api.delete(`/usuarios/${id}/seguir`)
-            else await api.post(`/usuarios/${id}/seguir`)
-            setSiguiendo(prev => { const s = new Set(prev); if (sigo) s.delete(id); else s.add(id); return s })
-        } catch { /* el botón se queda como estaba */ }
     }
 
     const terminar = () => navigate('/')
@@ -198,35 +183,7 @@ export default function Bienvenida() {
                 <section>
                     <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto">Sigue a otros lectores</h1>
                     <p className="text-texto-sec mt-3 mb-8">Verás lo que leen y opinan en tu inicio.</p>
-                    {lectores === null ? (
-                        <p className="text-texto-sec text-sm">Cargando…</p>
-                    ) : lectores.length === 0 ? (
-                        <p className="text-texto-sec text-sm">Todavía somos pocos por aquí. Más adelante podrás buscar lectores desde el buscador.</p>
-                    ) : (
-                        <ul className="divide-y divide-linea border-y border-linea">
-                            {lectores.map(l => (
-                                <li key={l.idusuario} className="flex items-center gap-4 py-3">
-                                    {l.avatar ? (
-                                        <img src={l.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-                                    ) : (
-                                        <span className="w-10 h-10 rounded-full border border-linea flex items-center justify-center font-serif text-texto-sec shrink-0">
-                                            {l.nombre.charAt(0).toUpperCase()}
-                                        </span>
-                                    )}
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-texto truncate">{l.nombre}</p>
-                                        <p className="text-texto-sec text-xs truncate">
-                                            {l.seguidores} {l.seguidores === 1 ? 'seguidor' : 'seguidores'}{l.biografia && ` · ${l.biografia}`}
-                                        </p>
-                                    </div>
-                                    <button onClick={() => alternarSeguir(l.idusuario)}
-                                            className={siguiendo.has(l.idusuario) ? 'btn-secundario' : 'btn-acento'}>
-                                        {siguiendo.has(l.idusuario) ? 'Siguiendo' : 'Seguir'}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                    <LectoresSugeridos vacio="Todavía somos pocos por aquí. Más adelante podrás buscar lectores desde el buscador." />
                     <div className="flex items-center justify-between gap-4 mt-10">
                         <button onClick={() => setPaso(1)} className="text-sm text-texto-sec hover:text-texto">Atrás</button>
                         <button onClick={terminar} className="btn-acento">Empezar a leer</button>

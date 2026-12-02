@@ -1,0 +1,72 @@
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { UsersThree } from '@phosphor-icons/react'
+import api from '../api/axios'
+import FilaLibros from './FilaLibros'
+
+const ESTADOS = { LEIDO: 'Lo ha leído', LEYENDO: 'Lo está leyendo', PENDIENTE: 'Quiere leerlo', ABANDONADO: 'Lo dejó' }
+
+export default function LibroEnComunidad({ libro }) {
+    const [social, setSocial] = useState({ amigos: [], clubs: [] })
+    const [delAutor, setDelAutor] = useState([])
+
+    useEffect(() => {
+        api.get(`/libros/${libro.idlibro}/social`).then(res => setSocial(res.data)).catch(() => {})
+        if (libro.idautor) {
+            api.get(`/libros/autor/${libro.idautor}?size=13`)
+                .then(res => setDelAutor((res.data.content || res.data || []).filter(l => l.idlibro !== libro.idlibro)))
+                .catch(() => {})
+        }
+    }, [libro.idlibro, libro.idautor])
+
+    return (
+        <>
+            {(social.amigos.length > 0 || social.clubs.length > 0) && (
+                <section className="border-t border-linea pt-8 mb-12 grid gap-10 md:grid-cols-2">
+                    {social.amigos.length > 0 && (
+                        <div>
+                            <h2 className="etiqueta mb-4">Personas que sigues</h2>
+                            <ul className="space-y-3">
+                                {social.amigos.slice(0, 8).map(a => (
+                                    <li key={a.idusuario} className="flex items-center gap-3 text-sm">
+                                        {a.avatar ? (
+                                            <img src={a.avatar} alt="" className="w-7 h-7 rounded-full object-cover" />
+                                        ) : (
+                                            <span className="w-7 h-7 rounded-full border border-linea flex items-center justify-center font-serif text-xs text-texto-sec">
+                                                {a.nombre.charAt(0).toUpperCase()}
+                                            </span>
+                                        )}
+                                        <Link to={`/usuario/${a.idusuario}`} className="text-texto hover:text-acento">{a.nombre}</Link>
+                                        <span className="text-texto-ter">{ESTADOS[a.estado]}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            {social.amigos.length > 8 && <p className="text-texto-ter text-xs mt-3">y {social.amigos.length - 8} más</p>}
+                        </div>
+                    )}
+                    {social.clubs.length > 0 && (
+                        <div>
+                            <h2 className="etiqueta mb-4">Clubs que lo están leyendo</h2>
+                            <ul className="space-y-3">
+                                {social.clubs.map(c => (
+                                    <li key={c.idclub}>
+                                        <Link to={`/clubs/${c.idclub}`} className="flex items-center gap-3 text-sm group">
+                                            <UsersThree size={18} className="text-texto-ter" />
+                                            <span className="text-texto group-hover:text-acento">{c.nombre}</span>
+                                            <span className="text-texto-ter">
+                                                {c.numMiembros} {c.numMiembros === 1 ? 'miembro' : 'miembros'}{c.miRol && ' · Estás dentro'}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </section>
+            )}
+            {delAutor.length > 0 && (
+                <FilaLibros titulo={`Más de ${libro.nombreAutor}`} libros={delAutor} verTodo={`/autor/${libro.idautor}`} />
+            )}
+        </>
+    )
+}

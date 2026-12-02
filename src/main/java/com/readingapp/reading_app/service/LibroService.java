@@ -147,7 +147,16 @@ public class LibroService {
 
     public List<LibroDTO.Response> obtenerPopulares(Pageable pageable) {
         LocalDateTime hace30Dias = LocalDateTime.now().minusDays(30);
-        return toResumenes(libroRepository.findPopulares(hace30Dias, pageable));
+        int tamanio = pageable.getPageSize();
+        Map<Long, Libro> libros = new java.util.LinkedHashMap<>();
+        libroRepository.findPopulares(hace30Dias, pageable).forEach(l -> libros.putIfAbsent(l.getIdlibro(), l));
+        if (libros.size() < tamanio) {
+            libroRepository.findMasLeidosDesde(hace30Dias.toLocalDate(), pageable).forEach(l -> libros.putIfAbsent(l.getIdlibro(), l));
+        }
+        if (libros.size() < tamanio) {
+            libroRepository.findRecienAnadidos(pageable).forEach(l -> libros.putIfAbsent(l.getIdlibro(), l));
+        }
+        return toResumenes(libros.values().stream().limit(tamanio).toList());
     }
 
     public List<LibroDTO.Response> obtenerPopularesEntreSeguidos(Long idusuario, Pageable pageable) {

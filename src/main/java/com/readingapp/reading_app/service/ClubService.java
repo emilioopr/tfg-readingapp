@@ -86,6 +86,25 @@ public class ClubService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
+    public ClubDTO.SocialLibro socialDeLibro(Long idusuario, Long idlibro) {
+        List<ClubDTO.AmigoLector> amigos = idusuario == null ? List.of()
+                : seguimientoRepository.findUltimosDeSeguidosParaLibro(idusuario, idlibro).stream()
+                .map(s -> ClubDTO.AmigoLector.builder()
+                        .idusuario(s.getUsuario().getIdusuario())
+                        .nombre(s.getUsuario().getNombre())
+                        .avatar(s.getUsuario().getAvatar())
+                        .estado(s.getEstado().name())
+                        .build())
+                .toList();
+        List<ClubDTO.Resumen> clubs = lecturaRepository.findActualesDeLibro(idlibro).stream()
+                .map(LecturaClub::getClub)
+                .map(c -> resumen(c, miembro(c.getIdclub(), idusuario).map(MiembroClub::getRol).orElse(null)))
+                .filter(r -> r.getEsPublico() || r.getMiRol() != null)
+                .toList();
+        return ClubDTO.SocialLibro.builder().amigos(amigos).clubs(clubs).build();
+    }
+
     @Transactional
     public void editar(Long idusuario, Long idclub, ClubDTO.ClubRequest request) {
         exigirAdmin(idclub, idusuario);

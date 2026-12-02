@@ -48,6 +48,12 @@ public interface SeguimientoRepository extends JpaRepository<Seguimiento, Long> 
             "AND s2.libro.idlibro = s.libro.idlibro)")
     long countLibrosLeyendoActualmente(@Param("idusuario") Long idusuario);
 
+    @Query("SELECT s FROM Seguimiento s WHERE s.libro.idlibro = :idlibro " +
+            "AND s.usuario IN (SELECT seg FROM Usuario u JOIN u.seguidos seg WHERE u.idusuario = :idusuario) " +
+            "AND s.idseguimiento = (SELECT MAX(s2.idseguimiento) FROM Seguimiento s2 " +
+            "WHERE s2.usuario = s.usuario AND s2.libro = s.libro) ORDER BY s.idseguimiento DESC")
+    List<Seguimiento> findUltimosDeSeguidosParaLibro(@Param("idusuario") Long idusuario, @Param("idlibro") Long idlibro);
+
     Optional<Seguimiento> findTopByUsuarioIdusuarioAndLibroIdlibroOrderByIdseguimientoDesc(
             Long idusuario, Long idlibro);
 

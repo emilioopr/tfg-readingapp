@@ -268,9 +268,9 @@ export default function Perfil() {
                     {estadisticas && (
                         <dl className="flex gap-6">
                             {[
-                                { valor: estadisticas.librosLeidos, label: 'libros' },
-                                { valor: estadisticas.paginasLeidas, label: 'páginas' },
-                                { valor: estadisticas.resenasEscritas, label: 'reseñas' },
+                                { valor: estadisticas.librosLeidos, label: estadisticas.librosLeidos === 1 ? 'libro' : 'libros' },
+                                { valor: estadisticas.paginasLeidas, label: estadisticas.paginasLeidas === 1 ? 'página' : 'páginas' },
+                                { valor: estadisticas.resenasEscritas, label: estadisticas.resenasEscritas === 1 ? 'reseña' : 'reseñas' },
                             ].map((e) => (
                                 <div key={e.label} title={e.valor?.toLocaleString('es-ES')}>
                                     <dd className="font-serif text-3xl leading-none text-texto">{formatoCorto(e.valor)}</dd>
@@ -355,7 +355,9 @@ export default function Perfil() {
                                     <Link key={s.idseguimiento} to={`/libro/${s.idlibro}`} className="group snap-start min-w-0">
                                         <Portada src={s.portadaLibro} titulo={s.tituloLibro} autor={s.nombreAutor} id={s.idlibro} className="w-full" />
                                         <p className="font-serif text-xs sm:text-[15px] leading-snug text-texto mt-2 sm:mt-3 line-clamp-2 group-hover:text-acento">{s.tituloLibro}</p>
-                                        <p className="hidden sm:block text-xs text-texto-ter mt-0.5">{s.fecha}</p>
+                                        <p className="hidden sm:block text-xs text-texto-ter mt-0.5">
+                                            {new Date(s.fecha + 'T00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                        </p>
                                     </Link>
                                 ))}
                             </Carrusel>

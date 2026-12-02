@@ -12,6 +12,7 @@ import { Star, PaperPlaneTilt, ListPlus, Lightning, Check } from '@phosphor-icon
 import GuardarEnListaModal from '../components/GuardarEnListaModal'
 import EdicionesModal from '../components/EdicionesModal'
 import BotonCompartir from '../components/BotonCompartir'
+import LibroEnComunidad from '../components/LibroEnComunidad'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Pestanas from '../components/Pestanas'
 import TextoDesplegable from '../components/TextoDesplegable'
@@ -321,6 +322,7 @@ export default function LibroDetalle() {
             </section>
 
             <div className="max-w-6xl mx-auto">
+                <LibroEnComunidad libro={libro} />
                 {libro.numValoraciones > 0 && (
                     <section className="border-t border-linea pt-8 mb-12">
                         <div className="flex flex-col items-center">

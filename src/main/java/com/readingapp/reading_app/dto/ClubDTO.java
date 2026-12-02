@@ -86,6 +86,20 @@ public class ClubDTO {
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+    public static class AmigoLector {
+        private Long idusuario;
+        private String nombre;
+        private String avatar;
+        private String estado;
+    }
+
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+    public static class SocialLibro {
+        private List<AmigoLector> amigos;
+        private List<Resumen> clubs;
+    }
+
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class Mensaje {
         private Long idmensaje;
         private Long idusuario;

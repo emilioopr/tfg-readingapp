@@ -40,6 +40,11 @@ public class ClubController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/libros/{idlibro}/social")
+    public ResponseEntity<ClubDTO.SocialLibro> socialDeLibro(@PathVariable Long idlibro) {
+        return ResponseEntity.ok(clubService.socialDeLibro(SecurityUtils.usuarioActualId(), idlibro));
+    }
+
     @GetMapping("/clubs")
     public ResponseEntity<List<ClubDTO.Resumen>> publicos() {
         return ResponseEntity.ok(clubService.publicos(yo()));

@@ -48,6 +48,10 @@ public class CatalogoService {
         Long idusuario = SecurityUtils.usuarioActualId();
         LocalDate hoy = LocalDate.now(clock);
 
+        añadir(filas, "semana", "Lo que se lee esta semana", null,
+                libroRepository.findMasLeidosDesde(hoy.minusDays(7), PageRequest.of(0, LIBROS_POR_FILA))
+                        .stream().map(resumen).toList());
+
         añadir(filas, "populares", "Populares este mes", null,
                 libroRepository.findPopulares(hoy.minusDays(30).atStartOfDay(),
                         PageRequest.of(0, LIBROS_POR_FILA)).stream().map(resumen).toList());
@@ -66,6 +70,9 @@ public class CatalogoService {
                 .sorted(Comparator.comparingDouble((Libro l) -> notas.get(l.getIdlibro()).media()).reversed()
                         .thenComparing(l -> -notas.get(l.getIdlibro()).total()))
                 .limit(LIBROS_POR_FILA).map(resumen).toList());
+
+        añadir(filas, "recien-llegados", "Recién llegados al catálogo", null,
+                libroRepository.findRecienAnadidos(PageRequest.of(0, LIBROS_POR_FILA)).stream().map(resumen).toList());
 
         List<Categoria> categorias = categoriasVisibles(porCategoria);
         List<Categoria> ordenDelDia = new ArrayList<>(categorias);

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import LectoresSugeridos from './LectoresSugeridos'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import Portada from './Portada'
@@ -95,8 +96,11 @@ export default function ActividadSeguidos() {
                 <div className="py-6">
                     <p className="font-serif text-xl text-texto">Todavía no sigues a nadie que esté leyendo.</p>
                     <p className="text-texto-sec text-sm mt-1">
-                        Aquí verás qué empiezan, qué terminan y qué retos consiguen. Busca lectores en el buscador, en «Usuarios».
+                        Aquí verás qué empiezan, qué terminan y qué retos consiguen. Empieza por alguno de estos lectores:
                     </p>
+                    <div className="max-w-xl mt-5">
+                        <LectoresSugeridos limite={5} vacio="Aún no hay lectores que sugerirte. Búscalos en el buscador, en «Usuarios»." />
+                    </div>
                 </div>
             ) : (
                 <div className="divide-y divide-linea max-w-3xl">

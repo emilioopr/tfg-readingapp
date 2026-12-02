@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +45,14 @@ public interface LibroRepository extends JpaRepository<Libro, Long> {
     @Query("SELECT l FROM Resena r JOIN r.libro l WHERE r.esPublica = true AND r.fechaCreacion > :desde " +
             "GROUP BY l ORDER BY COUNT(r) DESC, l.idlibro")
     List<Libro> findPopulares(@Param("desde") LocalDateTime desde, Pageable pageable);
+
+    @Query("SELECT l FROM Seguimiento s JOIN s.libro l WHERE s.fecha >= :desde AND s.lecturaAntigua = false " +
+            "AND s.estado IN ('LEYENDO', 'LEIDO') " +
+            "GROUP BY l ORDER BY COUNT(DISTINCT s.usuario) DESC, MAX(s.idseguimiento) DESC")
+    List<Libro> findMasLeidosDesde(@Param("desde") LocalDate desde, Pageable pageable);
+
+    @Query("SELECT l FROM Libro l WHERE l.portada IS NOT NULL ORDER BY l.idlibro DESC")
+    List<Libro> findRecienAnadidos(Pageable pageable);
 
     @Query("SELECT r.libro FROM Resena r WHERE r.esPublica = true AND r.usuario IN " +
             "(SELECT s FROM Usuario u JOIN u.seguidos s WHERE u.idusuario = :idusuario) " +

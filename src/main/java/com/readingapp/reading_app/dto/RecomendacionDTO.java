@@ -7,6 +7,7 @@ public class RecomendacionDTO {
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
     public static class CreateRequest {
+        @Size(max = 1000, message = "El mensaje no puede superar los 1000 caracteres")
         private String mensaje;
         @NotNull(message = "El receptor es obligatorio")
         private Long idusuarioReceptor;

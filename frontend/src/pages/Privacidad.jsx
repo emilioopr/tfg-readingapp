@@ -25,7 +25,8 @@ export default function Privacidad() {
                 <li><strong>Tu perfil:</strong> biografía y la dirección de tu foto, si las añades.</li>
                 <li><strong>Tu actividad de lectura:</strong> estanterías, progreso, edición elegida, sesiones de lectura, racha
                     y días protegidos.</li>
-                <li><strong>Lo que escribes:</strong> reseñas, valoraciones, anotaciones y citas, listas, retos y recomendaciones.</li>
+                <li><strong>Lo que escribes:</strong> reseñas y sus comentarios, valoraciones, anotaciones y citas, listas, retos,
+                    recomendaciones, y los clubs de lectura en los que participas con sus mensajes.</li>
                 <li><strong>Tu actividad social:</strong> a quién sigues, quién te sigue, autores que sigues, lo que te gusta y
                     las citas que guardas, los usuarios que bloqueas y tus notificaciones.</li>
                 <li><strong>Denuncias:</strong> las que envías (qué denuncias, el motivo y tu comentario). La persona denunciada

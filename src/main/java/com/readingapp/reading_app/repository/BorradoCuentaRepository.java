@@ -46,6 +46,13 @@ public class BorradoCuentaRepository {
             "DELETE FROM sigue_autor WHERE idusuario = :id",
             "DELETE FROM sigue WHERE idusuario_seguidor = :id OR idusuario_seguido = :id",
             "DELETE FROM usuario_dia_protegido WHERE idusuario = :id",
+            "UPDATE miembro_club SET rol = 'ADMIN' WHERE idmiembro IN (" +
+                    "SELECT DISTINCT ON (m.idclub) m.idmiembro FROM miembro_club m " +
+                    "WHERE m.idusuario <> :id AND m.idclub IN (SELECT idclub FROM miembro_club WHERE idusuario = :id AND rol = 'ADMIN') " +
+                    "AND NOT EXISTS (SELECT 1 FROM miembro_club a WHERE a.idclub = m.idclub AND a.rol = 'ADMIN' AND a.idusuario <> :id) " +
+                    "ORDER BY m.idclub, m.fecha_union)",
+            "DELETE FROM club WHERE idclub IN (SELECT idclub FROM miembro_club WHERE idusuario = :id) " +
+                    "AND NOT EXISTS (SELECT 1 FROM miembro_club o WHERE o.idclub = club.idclub AND o.idusuario <> :id)",
             "DELETE FROM usuario WHERE idusuario = :id"
     );
 

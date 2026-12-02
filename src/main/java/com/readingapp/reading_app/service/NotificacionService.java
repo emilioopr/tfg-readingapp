@@ -133,6 +133,36 @@ public class NotificacionService {
     }
 
     @Transactional
+    public void crearNotificacionComentario(Comentario comentario, Usuario usuarioOrigen) {
+        Resena resena = comentario.getResena();
+        if (bloqueoRepository.existeEntre(resena.getUsuario().getIdusuario(), usuarioOrigen.getIdusuario())) return;
+        notificacionRepository.save(Notificacion.builder()
+                .tipo(TipoNotificacion.COMENTARIO_RESENA)
+                .mensaje(usuarioOrigen.getNombre() + " ha comentado tu reseña de " + resena.getLibro().getTitulo())
+                .usuario(resena.getUsuario())
+                .resena(resena)
+                .libro(resena.getLibro())
+                .usuarioOrigen(usuarioOrigen)
+                .fecha(LocalDateTime.now())
+                .leida(false)
+                .build());
+    }
+
+    @Transactional
+    public void crearNotificacionLecturaClub(Club club, Libro libro, Usuario miembro, Usuario usuarioOrigen) {
+        notificacionRepository.save(Notificacion.builder()
+                .tipo(TipoNotificacion.NUEVA_LECTURA_CLUB)
+                .mensaje("Nueva lectura en " + club.getNombre() + ": " + libro.getTitulo())
+                .usuario(miembro)
+                .libro(libro)
+                .club(club)
+                .usuarioOrigen(usuarioOrigen)
+                .fecha(LocalDateTime.now())
+                .leida(false)
+                .build());
+    }
+
+    @Transactional
     public void crearNotificacionRecomendacion(Recomendacion recomendacion) {
         Notificacion notificacion = Notificacion.builder()
                 .tipo(TipoNotificacion.NUEVA_RECOMENDACION)
@@ -208,6 +238,7 @@ public class NotificacionService {
                 .idanotacion(notificacion.getAnotacion() != null ? notificacion.getAnotacion().getIdanotacion() : null)
                 .idlista(notificacion.getLista() != null ? notificacion.getLista().getIdlista() : null)
                 .nombreLista(notificacion.getLista() != null ? notificacion.getLista().getNombre() : null)
+                .idclub(notificacion.getClub() != null ? notificacion.getClub().getIdclub() : null)
                 .build();
     }
 }

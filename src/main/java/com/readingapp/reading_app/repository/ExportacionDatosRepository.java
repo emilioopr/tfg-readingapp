@@ -89,6 +89,19 @@ public class ExportacionDatosRepository {
         SECCIONES.put("citas_guardadas", """
                 SELECT a.texto FROM cita_guardada c JOIN anotacion a ON a.idanotacion = c.idanotacion
                 WHERE c.idusuario = :id""");
+        SECCIONES.put("comentarios", """
+                SELECT l.titulo AS libro, u.nombre AS autor_resena, c.texto, c.fecha
+                FROM comentario c JOIN resena r ON r.idresena = c.idresena
+                JOIN libro l ON l.idlibro = r.idlibro JOIN usuario u ON u.idusuario = r.idusuario
+                WHERE c.idusuario = :id ORDER BY c.fecha""");
+        SECCIONES.put("clubs", """
+                SELECT cl.nombre, m.rol, m.fecha_union FROM miembro_club m JOIN club cl ON cl.idclub = m.idclub
+                WHERE m.idusuario = :id ORDER BY m.fecha_union""");
+        SECCIONES.put("mensajes_en_clubs", """
+                SELECT cl.nombre AS club, l.titulo AS libro, m.texto, m.tiene_spoiler, m.fecha
+                FROM mensaje_club m JOIN lectura_club lc ON lc.idlectura = m.idlectura
+                JOIN club cl ON cl.idclub = lc.idclub JOIN libro l ON l.idlibro = lc.idlibro
+                WHERE m.idusuario = :id ORDER BY m.fecha""");
         SECCIONES.put("usuarios_bloqueados", """
                 SELECT u.nombre, b.fecha FROM bloqueo b JOIN usuario u ON u.idusuario = b.idusuario_bloqueado
                 WHERE b.idusuario_bloqueador = :id ORDER BY b.fecha""");

@@ -8,6 +8,11 @@ import com.readingapp.reading_app.model.enums.MotivoDenuncia;
 import com.readingapp.reading_app.model.enums.RolUsuario;
 import com.readingapp.reading_app.model.enums.TipoDenuncia;
 import com.readingapp.reading_app.repository.AnotacionRepository;
+import com.readingapp.reading_app.repository.ClubRepository;
+import com.readingapp.reading_app.repository.ComentarioRepository;
+import com.readingapp.reading_app.repository.MensajeClubRepository;
+import com.readingapp.reading_app.repository.MiembroClubRepository;
+import com.readingapp.reading_app.model.enums.RolClub;
 import com.readingapp.reading_app.repository.DenunciaRepository;
 import com.readingapp.reading_app.repository.ListaRepository;
 import com.readingapp.reading_app.repository.ResenaRepository;
@@ -34,6 +39,10 @@ public class ModeracionService {
     private final ResenaService resenaService;
     private final AnotacionService anotacionService;
     private final ListaService listaService;
+    private final ComentarioRepository comentarioRepository;
+    private final ClubRepository clubRepository;
+    private final MiembroClubRepository miembroClubRepository;
+    private final MensajeClubRepository mensajeClubRepository;
 
     private record Contenido(Usuario autor, String texto, String enlace) {}
 
@@ -106,6 +115,9 @@ public class ModeracionService {
                 case RESENA -> resenaService.eliminar(idcontenido);
                 case ANOTACION -> anotacionService.eliminar(idcontenido);
                 case LISTA -> listaService.eliminar(idcontenido);
+                case COMENTARIO -> comentarioRepository.deleteById(idcontenido);
+                case CLUB -> clubRepository.deleteById(idcontenido);
+                case MENSAJE_CLUB -> mensajeClubRepository.deleteById(idcontenido);
                 case USUARIO -> throw new IllegalArgumentException("A un usuario no se le retira: suspende su cuenta");
             }
         }
@@ -147,6 +159,16 @@ public class ModeracionService {
                             l.getDescripcion() == null ? l.getNombre() : l.getNombre() + " — " + l.getDescripcion(), "/lista/" + id));
             case USUARIO -> usuarioRepository.findById(id)
                     .map(u -> new Contenido(u, u.getBiografia(), "/usuario/" + id));
+            case COMENTARIO -> comentarioRepository.findById(id)
+                    .map(c -> new Contenido(c.getUsuario(), c.getTexto(), "/resena/" + c.getResena().getIdresena()));
+            case MENSAJE_CLUB -> mensajeClubRepository.findById(id)
+                    .map(m -> new Contenido(m.getUsuario(), m.getTexto(), "/clubs/" + m.getLectura().getClub().getIdclub()));
+            case CLUB -> clubRepository.findById(id).flatMap(club -> miembroClubRepository
+                    .findByClubIdclubOrderByFechaUnionAsc(id).stream()
+                    .min((a, b) -> Boolean.compare(a.getRol() != RolClub.ADMIN, b.getRol() != RolClub.ADMIN))
+                    .map(admin -> new Contenido(admin.getUsuario(),
+                            club.getDescripcion() == null ? club.getNombre() : club.getNombre() + " — " + club.getDescripcion(),
+                            "/clubs/" + id)));
         };
     }
 }

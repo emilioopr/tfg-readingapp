@@ -8,6 +8,7 @@ import { Heart, Lightning } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
 import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
+import Comentarios from '../components/Comentarios'
 import { useAvisos } from '../context/AvisosContext'
 import { FRASES_RITMO } from '../utils/ritmo'
 import { nombreEtiqueta } from '../utils/etiquetas'
@@ -181,6 +182,7 @@ export default function ResenaDetalle() {
                     </div>
                 </div>
             </article>
+            <Comentarios resena={resena} />
         </div>
     )
 }

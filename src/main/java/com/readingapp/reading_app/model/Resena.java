@@ -59,6 +59,9 @@ public class Resena {
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private Set<EtiquetaResena> etiquetas = new HashSet<>();
+
+    @org.hibernate.annotations.Formula("(SELECT COUNT(*) FROM comentario c WHERE c.idresena = idresena)")
+    private Integer numComentarios;
 }
 
 

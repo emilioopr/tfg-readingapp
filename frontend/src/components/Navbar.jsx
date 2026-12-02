@@ -14,6 +14,7 @@ const PRINCIPALES = [
     { ruta: '/resenas', nombre: 'Reseñas', publica: true },
     { ruta: '/citas', nombre: 'Citas' },
     { ruta: '/listas', nombre: 'Listas' },
+    { ruta: '/clubs', nombre: 'Clubs' },
     { ruta: '/retos', nombre: 'Retos' },
     { ruta: '/calendario', nombre: 'Calendario' },
     { ruta: '/timer', nombre: 'Sesión de lectura' },

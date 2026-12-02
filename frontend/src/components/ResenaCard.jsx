@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import Estrellas from './Estrellas'
 import SpoilerOculto from './SpoilerOculto'
 import api from '../api/axios'
-import { Heart } from '@phosphor-icons/react'
+import { Heart, ChatCircle } from '@phosphor-icons/react'
 import Portada from './Portada'
 import BotonDenunciar from './BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
@@ -120,6 +120,12 @@ export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true,
                             <Heart size={15} weight={liked ? 'fill' : 'regular'} />
                             <span className="tabular-nums">{resena.numLikes || 0}</span>
                         </button>
+                        {resena.numComentarios > 0 && (
+                            <span className="flex items-center gap-1 text-texto-sec" title="Comentarios">
+                                <ChatCircle size={15} />
+                                <span className="tabular-nums">{resena.numComentarios}</span>
+                            </span>
+                        )}
                         {usuario && usuario.id === resena.idusuario && (
                             <button onClick={(e) => { e.stopPropagation(); navigate(`/libro/${resena.idlibro}/resena?editar=${resena.idresena}`) }}
                                     className="text-texto-sec hover:text-texto">

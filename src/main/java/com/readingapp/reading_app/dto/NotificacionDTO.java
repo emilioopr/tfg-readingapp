@@ -22,6 +22,7 @@ public class NotificacionDTO {
         private Long idanotacion;
         private Long idlista;
         private String nombreLista;
+        private Long idclub;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder

@@ -64,5 +64,9 @@ public class Notificacion {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "idlista")
     private Lista lista;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "idclub")
+    private Club club;
 }
 

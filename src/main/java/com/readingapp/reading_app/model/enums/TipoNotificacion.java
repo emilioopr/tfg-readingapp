@@ -8,5 +8,7 @@ public enum TipoNotificacion {
     RETO_CUMPLIDO,
     NUEVO_LIBRO_AUTOR,
     LIKE_CITA,
-    LIKE_LISTA
+    LIKE_LISTA,
+    COMENTARIO_RESENA,
+    NUEVA_LECTURA_CLUB
 }

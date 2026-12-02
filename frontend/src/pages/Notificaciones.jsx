@@ -85,6 +85,12 @@ export default function Notificaciones() {
             case 'RETO_CUMPLIDO':
                 navigate('/retos')
                 break
+            case 'COMENTARIO_RESENA':
+                if (n.idresena) navigate(`/resena/${n.idresena}`)
+                break
+            case 'NUEVA_LECTURA_CLUB':
+                if (n.idclub) navigate(`/clubs/${n.idclub}`)
+                break
             case 'NUEVO_LIBRO_AUTOR':
                 if (n.idlibro) navigate(`/libro/${n.idlibro}`)
                 break

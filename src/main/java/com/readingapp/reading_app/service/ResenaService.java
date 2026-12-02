@@ -200,6 +200,7 @@ public class ResenaService {
                 .idlibro(resena.getLibro().getIdlibro())
                 .tituloLibro(resena.getLibro().getTitulo())
                 .numLikes(resena.getLikes() != null ? resena.getLikes().size() : 0)
+                .numComentarios(resena.getNumComentarios() != null ? resena.getNumComentarios() : 0)
                 .portadaLibro(resena.getLibro().getPortada())
                 .avatarUsuario(resena.getUsuario().getAvatar())
                 .build();

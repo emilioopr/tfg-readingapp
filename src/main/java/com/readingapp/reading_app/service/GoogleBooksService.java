@@ -156,6 +156,8 @@ public class GoogleBooksService {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
+            } catch (CuotaAgotadaException e) {
+                throw e;
             } catch (Exception e) {
                 log.warn("Error al importar '{}': {}", nombre, e.getMessage());
                 noEncontrados.add(nombre);
@@ -167,6 +169,12 @@ public class GoogleBooksService {
         resultado.put("existentes", existentes);
         resultado.put("noEncontrados", noEncontrados);
         return resultado;
+    }
+
+    public static class CuotaAgotadaException extends RuntimeException {
+        public CuotaAgotadaException() {
+            super("se ha agotado la cuota diaria de Google Books. Vuelve a intentarlo mañana; los libros ya importados se conservan");
+        }
     }
 
     public enum ResultadoCurado { IMPORTADO, EXISTENTE, NO_ENCONTRADO }
@@ -185,6 +193,7 @@ public class GoogleBooksService {
         double mejorPuntos = Double.NEGATIVE_INFINITY;
         Integer primerAnio = null;
         Integer paginasOtraEdicion = null;
+        String portadaOtraEdicion = null, sinopsisOtraEdicion = null;
         for (Map<String, Object> item : (List<Map<String, Object>>) response.get("items")) {
             LibroDTO.BusquedaResponse dto = toBusquedaDTO(item);
             if (dto == null || !RelevanciaBusqueda.mismaObra(titulo, autor, dto.getTitulo(), dto.getNombreAutor())) continue;
@@ -199,15 +208,18 @@ public class GoogleBooksService {
                 paginasOtraEdicion = dto.getNumPaginas();
             }
 
-            if (dto.getPortada() == null || dto.getSinopsis() == null || dto.getSinopsis().length() < 80
-                    || !"es".equals(info.get("language"))) continue;
-            if (NO_ES_LIBRO_COMPLETO.matcher(dto.getTitulo()).find()) continue;
+            if (!"es".equals(info.get("language")) || NO_ES_LIBRO_COMPLETO.matcher(dto.getTitulo()).find()) continue;
             if (dto.getNumPaginas() != null && dto.getNumPaginas() > 0 && dto.getNumPaginas() < 40) continue;
+            boolean conSinopsis = dto.getSinopsis() != null && dto.getSinopsis().length() >= 80;
+            if (portadaOtraEdicion == null) portadaOtraEdicion = dto.getPortada();
+            if (sinopsisOtraEdicion == null && conSinopsis) sinopsisOtraEdicion = dto.getSinopsis();
 
             Number valoraciones = (Number) info.get("ratingsCount");
             double puntos = RelevanciaBusqueda.puntuar(titulo, new RelevanciaBusqueda.Candidato(
                     dto.getTitulo(), dto.getNombreAutor(), valoraciones != null ? valoraciones.intValue() : null,
-                    true, true, "es"));
+                    dto.getPortada() != null, conSinopsis, "es"));
+            if (dto.getPortada() != null) puntos += 20;
+            if (conSinopsis) puntos += 20;
             if (RelevanciaBusqueda.normalizar(dto.getTitulo()).equals(RelevanciaBusqueda.normalizar(titulo))) puntos += 10;
             if (dto.getNumPaginas() != null && dto.getNumPaginas() > 0) puntos += 2;
             if (puntos > mejorPuntos) {
@@ -216,8 +228,11 @@ public class GoogleBooksService {
             }
         }
 
-        if (mejor == null) return ResultadoCurado.NO_ENCONTRADO;
+        if (mejor == null || portadaOtraEdicion == null || sinopsisOtraEdicion == null) return ResultadoCurado.NO_ENCONTRADO;
         Map<String, Object> info = (Map<String, Object>) mejor.get("volumeInfo");
+        if (extraerPortada(info) == null) info.put("imageLinks", Map.of("thumbnail", portadaOtraEdicion));
+        String sinopsis = (String) info.get("description");
+        if (sinopsis == null || sinopsis.length() < 80) info.put("description", sinopsisOtraEdicion);
         info.put("title", titulo);
         info.put("authors", List.of(autor));
         if (primerAnio != null) info.put("publishedDate", String.valueOf(primerAnio));
@@ -236,6 +251,10 @@ public class GoogleBooksService {
             try {
                 return restTemplate.getForObject(GOOGLE_CURADO_URL, Map.class, consulta, apiKey);
             } catch (HttpClientErrorException.TooManyRequests | HttpServerErrorException | ResourceAccessException e) {
+                if (e instanceof HttpClientErrorException.TooManyRequests limite
+                        && limite.getResponseBodyAsString().contains("per day")) {
+                    throw new CuotaAgotadaException();
+                }
                 if (intento == 4) throw e;
                 log.info("Google Books no responde ({}), reintento {}", e.getMessage(), intento + 1);
                 Thread.sleep(5000L << intento);

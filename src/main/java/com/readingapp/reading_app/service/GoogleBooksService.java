@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.BufferedReader;
@@ -143,7 +146,7 @@ public class GoogleBooksService {
                     case EXISTENTE -> existentes++;
                     case NO_ENCONTRADO -> noEncontrados.add(nombre);
                 }
-                Thread.sleep(300);
+                Thread.sleep(1000);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
@@ -165,11 +168,11 @@ public class GoogleBooksService {
     private static final Pattern NO_ES_LIBRO_COMPLETO =
             Pattern.compile("(?i)cap[ií]tulo|fragmento|muestra|extracto|avance|sample|preview");
 
-    public ResultadoCurado importarCurado(EntradaCatalogo entrada) {
+    public ResultadoCurado importarCurado(EntradaCatalogo entrada) throws InterruptedException {
         String titulo = entrada.titulo(), autor = entrada.autor();
         if (libroRepository.existsByTituloYAutorNormalizado(titulo, autor)) return ResultadoCurado.EXISTENTE;
         String consulta = "intitle:\"" + titulo.replace("\"", "") + "\" inauthor:\"" + autor.replace("\"", "") + "\"";
-        Map<String, Object> response = restTemplate.getForObject(GOOGLE_CURADO_URL, Map.class, consulta, apiKey);
+        Map<String, Object> response = consultarConReintentos(consulta);
         if (response == null || !response.containsKey("items")) return ResultadoCurado.NO_ENCONTRADO;
 
         Map<String, Object> mejor = null;
@@ -218,6 +221,18 @@ public class GoogleBooksService {
 
         if (buscarLocalEquivalente(mejor).isPresent()) return ResultadoCurado.EXISTENTE;
         return guardarLibro(mejor) ? ResultadoCurado.IMPORTADO : ResultadoCurado.EXISTENTE;
+    }
+
+    private Map<String, Object> consultarConReintentos(String consulta) throws InterruptedException {
+        for (int intento = 0; ; intento++) {
+            try {
+                return restTemplate.getForObject(GOOGLE_CURADO_URL, Map.class, consulta, apiKey);
+            } catch (HttpClientErrorException.TooManyRequests | HttpServerErrorException | ResourceAccessException e) {
+                if (intento == 4) throw e;
+                log.info("Google Books no responde ({}), reintento {}", e.getMessage(), intento + 1);
+                Thread.sleep(5000L << intento);
+            }
+        }
     }
 
     @Transactional

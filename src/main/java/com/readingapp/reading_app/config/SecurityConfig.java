@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/og/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/libros/buscar/google").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/libros/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/autores/**").permitAll()

@@ -9,6 +9,7 @@ import MuralCitas from '../components/MuralCitas'
 import Pestanas from '../components/Pestanas'
 import { CaretLeft, CaretRight, X, Plus } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
+import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Balda from '../components/Balda'
 import Carrusel from '../components/Carrusel'
@@ -241,6 +242,8 @@ export default function Perfil() {
                                     </span>
                                 </>
                             )}
+                            <BotonCompartir titulo={`${perfil.nombre} en Bookmark`} ruta={`/usuario/${perfilId}`}
+                                            conTexto className="text-sm text-texto-sec hover:text-texto" />
                             {racha && racha.racha > 0 && (
                                 <span className="text-sm text-texto-sec" title={`${racha.racha} ${racha.racha === 1 ? 'día' : 'días'} de racha`}>
                                     <span className="font-serif text-lg text-acento mr-1">{racha.racha}</span>

@@ -6,6 +6,7 @@ import api from '../api/axios'
 import SpoilerOculto from '../components/SpoilerOculto'
 import { Heart, Lightning } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
+import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
 import { FRASES_RITMO } from '../utils/ritmo'
@@ -147,6 +148,9 @@ export default function ResenaDetalle() {
                                 <Heart size={18} />
                                 <span className="tabular-nums">{resena.numLikes || 0}</span>
                             </span>
+                        )}
+                        {resena.esPublica && (
+                            <BotonCompartir titulo={`Reseña de ${resena.tituloLibro}`} conTexto className="text-texto-sec hover:text-texto" />
                         )}
                         <span className="text-xs text-texto-ter">{resena.esPublica ? 'Pública' : 'Privada'}</span>
                     </div>

@@ -11,6 +11,7 @@ import Dialogo from '../components/Dialogo'
 import { Star, PaperPlaneTilt, ListPlus, Lightning, Check } from '@phosphor-icons/react'
 import GuardarEnListaModal from '../components/GuardarEnListaModal'
 import EdicionesModal from '../components/EdicionesModal'
+import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Pestanas from '../components/Pestanas'
 import TextoDesplegable from '../components/TextoDesplegable'
@@ -280,6 +281,7 @@ export default function LibroDetalle() {
                                             className="hover:text-texto">
                                         <ListPlus size={22} />
                                     </button>
+                                    <BotonCompartir titulo={`${libro.titulo}, de ${libro.nombreAutor}`} />
                                 </span>
                             </div>
                         )}

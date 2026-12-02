@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import LibroCard from '../components/LibroCard'
 import AnadirLibrosModal from '../components/AnadirLibrosModal'
+import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
 import api from '../api/axios'
 import { X, Heart, Plus, PencilSimple, Trash } from '@phosphor-icons/react'
@@ -98,6 +99,7 @@ export default function ListaDetalle() {
                         <span className="border border-linea text-texto-ter px-1.5 py-0.5 rounded">Privada</span>
                     )}
                     <span className="text-texto-sec">{libros.length} {libros.length === 1 ? 'libro' : 'libros'}</span>
+                    {lista.esPublica && <BotonCompartir titulo={lista.nombre} conTexto className="text-texto-sec hover:text-texto" />}
                     {usuario ? (
                         <button onClick={toggleLike} title={lista.likeada ? 'Quitar me gusta' : 'Me gusta'}
                                 aria-label={lista.likeada ? 'Quitar me gusta' : 'Me gusta'} aria-pressed={!!lista.likeada}

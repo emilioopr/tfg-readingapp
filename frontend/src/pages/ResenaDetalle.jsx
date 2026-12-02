@@ -6,6 +6,7 @@ import api from '../api/axios'
 import SpoilerOculto from '../components/SpoilerOculto'
 import { Heart, Lightning } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
+import BotonDenunciar from '../components/BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
 import { FRASES_RITMO } from '../utils/ritmo'
 import { nombreEtiqueta } from '../utils/etiquetas'
@@ -172,6 +173,7 @@ export default function ResenaDetalle() {
                                 Eliminar
                             </button>
                         )}
+                        <BotonDenunciar tipo="RESENA" idcontenido={resena.idresena} idautor={resena.idusuario} />
                     </div>
                 </div>
             </article>

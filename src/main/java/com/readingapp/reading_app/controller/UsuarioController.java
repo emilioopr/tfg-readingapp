@@ -4,6 +4,7 @@ import com.readingapp.reading_app.config.JwtUtil;
 import com.readingapp.reading_app.config.SecurityUtils;
 import com.readingapp.reading_app.dto.UsuarioDTO;
 import com.readingapp.reading_app.model.Usuario;
+import com.readingapp.reading_app.service.BloqueoService;
 import com.readingapp.reading_app.service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class UsuarioController {
 
     private final UsuarioService usuarioService;
     private final JwtUtil jwtUtil;
+    private final BloqueoService bloqueoService;
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO.Response> obtenerPorId(@PathVariable Long id) {
@@ -75,6 +77,7 @@ public class UsuarioController {
 
     @PostMapping("/{seguidoId}/seguir")
     public ResponseEntity<Void> seguirUsuario(@PathVariable Long seguidoId) {
+        bloqueoService.comprobarQuePuedenInteractuar(SecurityUtils.getUsuarioAutenticadoId(), seguidoId);
         usuarioService.seguirUsuario(SecurityUtils.getUsuarioAutenticadoId(), seguidoId);
         return ResponseEntity.noContent().build();
     }

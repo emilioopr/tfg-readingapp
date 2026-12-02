@@ -27,7 +27,9 @@ export default function Privacidad() {
                     y días protegidos.</li>
                 <li><strong>Lo que escribes:</strong> reseñas, valoraciones, anotaciones y citas, listas, retos y recomendaciones.</li>
                 <li><strong>Tu actividad social:</strong> a quién sigues, quién te sigue, autores que sigues, lo que te gusta y
-                    las citas que guardas, y tus notificaciones.</li>
+                    las citas que guardas, los usuarios que bloqueas y tus notificaciones.</li>
+                <li><strong>Denuncias:</strong> las que envías (qué denuncias, el motivo y tu comentario). La persona denunciada
+                    nunca sabe quién la ha denunciado.</li>
                 <li><strong>Fechas:</strong> de alta y de aceptación de estas condiciones.</li>
                 <li><strong>Datos técnicos:</strong> tu dirección IP se usa de forma temporal, solo en memoria, para limitar
                     intentos de inicio de sesión y peticiones abusivas. No la guardamos en la base de datos. Los proveedores
@@ -48,7 +50,8 @@ export default function Privacidad() {
                 <li><strong>Prestarte el servicio</strong> (tu cuenta, tus lecturas, la parte social, las recomendaciones dentro de
                     la app y los correos de recuperación de contraseña). Base legal: la ejecución del contrato que aceptas al
                     registrarte (art. 6.1.b del RGPD).</li>
-                <li><strong>Mantener la seguridad</strong> (evitar accesos indebidos, spam y abusos). Base legal: nuestro interés
+                <li><strong>Mantener la seguridad y moderar</strong> (evitar accesos indebidos, spam y abusos, y revisar las
+                    denuncias). Base legal: nuestro interés
                     legítimo en proteger el servicio y a sus usuarios (art. 6.1.f del RGPD).</li>
             </ul>
             <p>

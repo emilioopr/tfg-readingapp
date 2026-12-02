@@ -6,6 +6,7 @@ import SpoilerOculto from './SpoilerOculto'
 import api from '../api/axios'
 import { Heart } from '@phosphor-icons/react'
 import Portada from './Portada'
+import BotonDenunciar from './BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
 
 export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true, mostrarUsuario = true }) {
@@ -130,6 +131,7 @@ export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true,
                                 Eliminar
                             </button>
                         )}
+                        <BotonDenunciar tipo="RESENA" idcontenido={resena.idresena} idautor={resena.idusuario} />
                     </div>
                     <span className="text-texto-ter text-xs">
                         {new Date(resena.fechaCreacion).toLocaleDateString('es-ES')}

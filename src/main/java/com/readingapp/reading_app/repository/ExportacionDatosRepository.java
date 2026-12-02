@@ -89,6 +89,12 @@ public class ExportacionDatosRepository {
         SECCIONES.put("citas_guardadas", """
                 SELECT a.texto FROM cita_guardada c JOIN anotacion a ON a.idanotacion = c.idanotacion
                 WHERE c.idusuario = :id""");
+        SECCIONES.put("usuarios_bloqueados", """
+                SELECT u.nombre, b.fecha FROM bloqueo b JOIN usuario u ON u.idusuario = b.idusuario_bloqueado
+                WHERE b.idusuario_bloqueador = :id ORDER BY b.fecha""");
+        SECCIONES.put("denuncias_enviadas", """
+                SELECT tipo, idcontenido, motivo, comentario, fecha, estado FROM denuncia
+                WHERE idusuario_denunciante = :id ORDER BY fecha""");
         SECCIONES.put("notificaciones", """
                 SELECT tipo, mensaje, fecha, leida FROM notificacion WHERE idusuario = :id ORDER BY fecha""");
     }

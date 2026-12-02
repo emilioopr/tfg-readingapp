@@ -6,6 +6,7 @@ import com.readingapp.reading_app.dto.UsuarioDTO;
 import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,10 @@ public class AuthService {
             throw new BadCredentialsException("Email o contraseña incorrectos");
         }
         intentosLoginService.registrarExito(email);
+        if (Boolean.TRUE.equals(usuario.getSuspendido())) {
+            throw new AccessDeniedException("Tu cuenta está suspendida por incumplir los términos de uso. "
+                    + "Si crees que es un error, escríbenos al correo que aparece en el aviso legal.");
+        }
 
         String token = jwtUtil.generateToken(usuario.getIdusuario(), usuario.getEmail(), usuario.getRol().name());
 

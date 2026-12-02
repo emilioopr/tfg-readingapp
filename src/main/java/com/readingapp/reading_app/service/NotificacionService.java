@@ -5,6 +5,7 @@ import com.readingapp.reading_app.dto.NotificacionDTO;
 import com.readingapp.reading_app.model.*;
 import com.readingapp.reading_app.model.enums.ModalidadReto;
 import com.readingapp.reading_app.model.enums.TipoNotificacion;
+import com.readingapp.reading_app.repository.BloqueoRepository;
 import com.readingapp.reading_app.repository.NotificacionRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import java.util.List;
 public class NotificacionService {
 
     private final NotificacionRepository notificacionRepository;
+    private final BloqueoRepository bloqueoRepository;
 
     public List<NotificacionDTO.Response> obtenerTodas(Long idusuario, Pageable pageable) {
         return notificacionRepository.findByUsuarioIdusuarioOrderByFechaDesc(idusuario, pageable).stream()
@@ -74,6 +76,7 @@ public class NotificacionService {
 
     @Transactional
     public void crearNotificacionLike(Resena resena, Usuario usuarioOrigen) {
+        if (bloqueoRepository.existeEntre(resena.getUsuario().getIdusuario(), usuarioOrigen.getIdusuario())) return;
         if (notificacionRepository.existsByTipoAndResenaIdresenaAndUsuarioOrigenIdusuario(
                 TipoNotificacion.LIKE_RESENA, resena.getIdresena(), usuarioOrigen.getIdusuario())) {
             return;
@@ -92,6 +95,7 @@ public class NotificacionService {
 
     @Transactional
     public void crearNotificacionLikeCita(Anotacion cita, Usuario usuarioOrigen) {
+        if (bloqueoRepository.existeEntre(cita.getUsuario().getIdusuario(), usuarioOrigen.getIdusuario())) return;
         if (notificacionRepository.existsByTipoAndAnotacionIdanotacionAndUsuarioOrigenIdusuario(
                 TipoNotificacion.LIKE_CITA, cita.getIdanotacion(), usuarioOrigen.getIdusuario())) {
             return;
@@ -111,6 +115,7 @@ public class NotificacionService {
 
     @Transactional
     public void crearNotificacionLikeLista(Lista lista, Usuario usuarioOrigen) {
+        if (bloqueoRepository.existeEntre(lista.getUsuario().getIdusuario(), usuarioOrigen.getIdusuario())) return;
         if (notificacionRepository.existsByTipoAndListaIdlistaAndUsuarioOrigenIdusuario(
                 TipoNotificacion.LIKE_LISTA, lista.getIdlista(), usuarioOrigen.getIdusuario())) {
             return;

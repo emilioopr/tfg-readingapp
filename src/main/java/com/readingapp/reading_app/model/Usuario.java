@@ -64,6 +64,10 @@ public class Usuario {
     @Column(name = "terminos_aceptados")
     private Instant terminosAceptados;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private Boolean suspendido = false;
+
     @ElementCollection
     @CollectionTable(name = "usuario_dia_protegido", joinColumns = @JoinColumn(name = "idusuario"))
     @Column(name = "fecha")

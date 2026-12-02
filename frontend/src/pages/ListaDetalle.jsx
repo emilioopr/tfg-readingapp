@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import LibroCard from '../components/LibroCard'
 import AnadirLibrosModal from '../components/AnadirLibrosModal'
+import BotonDenunciar from '../components/BotonDenunciar'
 import api from '../api/axios'
 import { X, Heart, Plus, PencilSimple, Trash } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
@@ -82,6 +83,10 @@ export default function ListaDetalle() {
                             <button onClick={eliminarLista} className="btn text-error hover:bg-error/10">
                                 <Trash size={14} /> Eliminar
                             </button>
+                        )}
+                        {!esMia && (
+                            <BotonDenunciar tipo="LISTA" idcontenido={lista.idlista} idautor={lista.idusuario}
+                                            className="btn text-texto-ter hover:text-error" />
                         )}
                     </div>
                 </div>

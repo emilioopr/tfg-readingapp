@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import CampoPassword from '../components/CampoPassword'
+import { useAvisos } from '../context/AvisosContext'
 
 const estiloInput = 'campo'
 
@@ -65,6 +66,10 @@ export default function Ajustes() {
                 </button>
             </Seccion>
 
+            <Seccion titulo="Usuarios bloqueados" descripcion="No pueden seguirte ni enviarte recomendaciones, y no recibes avisos de su actividad.">
+                <Bloqueados />
+            </Seccion>
+
             <Seccion titulo="Tus datos" descripcion="Descarga una copia de todo lo que Bookmark guarda sobre ti, en un archivo JSON.">
                 <DescargarDatos />
             </Seccion>
@@ -74,6 +79,37 @@ export default function Ajustes() {
                 <EliminarCuenta />
             </Seccion>
         </div>
+    )
+}
+
+function Bloqueados() {
+    const { avisar } = useAvisos()
+    const [lista, setLista] = useState(null)
+
+    useEffect(() => {
+        api.get('/usuarios/yo/bloqueados')
+            .then(res => setLista(res.data || []))
+            .catch(() => setLista([]))
+    }, [])
+
+    const desbloquear = async (id) => {
+        try {
+            await api.delete(`/usuarios/${id}/bloquear`)
+            setLista(prev => prev.filter(b => b.idusuario !== id))
+        } catch (err) { avisar(err.response?.data?.mensaje || 'No se ha podido desbloquear') }
+    }
+
+    if (lista === null) return <p className="text-texto-sec text-sm">Cargando…</p>
+    if (lista.length === 0) return <p className="text-texto-sec text-sm">No has bloqueado a nadie.</p>
+    return (
+        <ul className="divide-y divide-linea border-y border-linea max-w-sm">
+            {lista.map(b => (
+                <li key={b.idusuario} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                    <Link to={`/usuario/${b.idusuario}`} className="text-texto hover:text-acento truncate">{b.nombre}</Link>
+                    <button onClick={() => desbloquear(b.idusuario)} className="text-texto-sec hover:text-texto shrink-0">Desbloquear</button>
+                </li>
+            ))}
+        </ul>
     )
 }
 

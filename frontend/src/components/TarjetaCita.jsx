@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import SpoilerOculto from './SpoilerOculto'
 import api from '../api/axios'
-import { Heart, BookmarkSimple } from '@phosphor-icons/react'
+import { Heart, BookmarkSimple, Flag } from '@phosphor-icons/react'
 import Portada from './Portada'
+import BotonDenunciar from './BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
 
 export default function TarjetaCita({ cita, esMia, onGuardar }) {
@@ -58,6 +59,12 @@ export default function TarjetaCita({ cita, esMia, onGuardar }) {
                         <BookmarkSimple size={16} weight={cita.guardada ? 'fill' : 'regular'} />
                         <span className="tabular-nums">{cita.vecesGuardada || 0}</span>
                     </button>
+                    {!esMia && (
+                        <BotonDenunciar tipo="ANOTACION" idcontenido={cita.idanotacion} idautor={cita.idusuario}
+                                        className="flex items-center text-texto-ter hover:text-error">
+                            <Flag size={15} aria-label="Denunciar" />
+                        </BotonDenunciar>
+                    )}
                 </div>
             </div>
         </article>

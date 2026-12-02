@@ -11,6 +11,7 @@ import Dialogo from '../components/Dialogo'
 import { Star, PaperPlaneTilt, ListPlus, Lightning, Check } from '@phosphor-icons/react'
 import GuardarEnListaModal from '../components/GuardarEnListaModal'
 import EdicionesModal from '../components/EdicionesModal'
+import BotonDenunciar from '../components/BotonDenunciar'
 import Pestanas from '../components/Pestanas'
 import TextoDesplegable from '../components/TextoDesplegable'
 import { formatoMedia } from '../utils/notas'
@@ -459,6 +460,9 @@ export default function LibroDetalle() {
                                                         Eliminar
                                                     </button>
                                                 )}
+                                                <span className="text-xs">
+                                                    <BotonDenunciar tipo="ANOTACION" idcontenido={a.idanotacion} idautor={a.idusuario} />
+                                                </span>
                                             </div>
                                             <SpoilerOculto activo={a.tieneSpoiler && usuario?.id !== a.idusuario}>
                                                 <div className="max-w-[65ch]">

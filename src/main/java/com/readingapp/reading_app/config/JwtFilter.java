@@ -40,7 +40,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 Long userId = claims.get("userId", Long.class);
                 Usuario usuario = userId == null ? null : usuarioRepository.findById(userId).orElse(null);
 
-                if (usuario != null && emitidoTrasCambioCredenciales(claims.getIssuedAt(), usuario)) {
+                if (usuario != null && !Boolean.TRUE.equals(usuario.getSuspendido())
+                        && emitidoTrasCambioCredenciales(claims.getIssuedAt(), usuario)) {
                     List<SimpleGrantedAuthority> authorities = List.of(
                             new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name())
                     );

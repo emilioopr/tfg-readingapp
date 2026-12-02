@@ -9,6 +9,7 @@ import MuralCitas from '../components/MuralCitas'
 import Pestanas from '../components/Pestanas'
 import { CaretLeft, CaretRight, X, Plus } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
+import BotonDenunciar from '../components/BotonDenunciar'
 import Balda from '../components/Balda'
 import Carrusel from '../components/Carrusel'
 import { useAvisos } from '../context/AvisosContext'
@@ -23,7 +24,7 @@ const formatoCorto = (n) => {
 }
 
 export default function Perfil() {
-    const { avisar, avisarCarga } = useAvisos()
+    const { avisar, avisarCarga, confirmar } = useAvisos()
     const { id } = useParams()
     const { usuario } = useAuth()
     const perfilId = id ? parseInt(id) : usuario?.id
@@ -34,6 +35,7 @@ export default function Perfil() {
     const [resenas, setResenas] = useState([])
     const [anotaciones, setAnotaciones] = useState([])
     const [siguiendo, setSiguiendo] = useState(false)
+    const [bloqueado, setBloqueado] = useState(false)
     const [loading, setLoading] = useState(true)
     const [listasPublicas, setListasPublicas] = useState([])
     const [searchParams, setSearchParams] = useSearchParams()
@@ -87,6 +89,28 @@ export default function Perfil() {
             setListasPublicas(res.data.content || res.data || [])
         } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
     }, [avisarCarga, perfilId])
+
+    useEffect(() => {
+        if (!usuario || esMio || !perfilId) return
+        api.get('/usuarios/yo/bloqueados')
+            .then(res => setBloqueado((res.data || []).some(b => b.idusuario === perfilId)))
+            .catch(err => console.error('Error:', err))
+    }, [usuario, esMio, perfilId])
+
+    const toggleBloqueo = async () => {
+        if (!bloqueado && !await confirmar({
+            titulo: `¿Bloquear a ${perfil.nombre}?`,
+            texto: 'Dejaréis de seguiros, no podrá volver a seguirte ni enviarte recomendaciones, y no recibirás avisos de su actividad. No se le notificará.',
+            aceptar: 'Bloquear', peligro: true,
+        })) return
+        try {
+            if (bloqueado) await api.delete(`/usuarios/${perfilId}/bloquear`)
+            else await api.post(`/usuarios/${perfilId}/bloquear`)
+            setBloqueado(!bloqueado)
+            setSiguiendo(false)
+            cargarPerfil()
+        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+    }
 
     const toggleSeguir = async () => {
         try {
@@ -202,10 +226,20 @@ export default function Perfil() {
                             {esMio ? (
                                 <Link to="/editar-perfil" className="btn-secundario">Editar perfil</Link>
                             ) : usuario && (
-                                <button onClick={toggleSeguir}
-                                        className={siguiendo ? 'btn-secundario hover:border-error hover:text-error' : 'btn-acento'}>
-                                    {siguiendo ? 'Dejar de seguir' : 'Seguir'}
-                                </button>
+                                <>
+                                    {!bloqueado && (
+                                        <button onClick={toggleSeguir}
+                                                className={siguiendo ? 'btn-secundario hover:border-error hover:text-error' : 'btn-acento'}>
+                                            {siguiendo ? 'Dejar de seguir' : 'Seguir'}
+                                        </button>
+                                    )}
+                                    <button onClick={toggleBloqueo} className="text-sm text-texto-ter hover:text-error">
+                                        {bloqueado ? 'Desbloquear' : 'Bloquear'}
+                                    </button>
+                                    <span className="text-sm">
+                                        <BotonDenunciar tipo="USUARIO" idcontenido={perfilId} idautor={perfilId} />
+                                    </span>
+                                </>
                             )}
                             {racha && racha.racha > 0 && (
                                 <span className="text-sm text-texto-sec" title={`${racha.racha} ${racha.racha === 1 ? 'día' : 'días'} de racha`}>

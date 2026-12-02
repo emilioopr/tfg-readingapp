@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
+import PanelDenuncias from '../components/PanelDenuncias'
 
 const GENEROS = [
     'fiction', 'fantasy', 'romance', 'science', 'history',
@@ -87,6 +88,7 @@ export default function Admin() {
     return (
         <div className="max-w-2xl mx-auto">
             <h1 className="font-serif text-4xl leading-none text-texto mb-6">Panel de administración</h1>
+            <PanelDenuncias />
             <div className="border border-linea rounded p-6 mb-6">
                 <h2 className="text-lg font-semibold text-acento mb-4">Catálogo inicial</h2>
                 <p className="text-texto-sec text-sm mb-4">

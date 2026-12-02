@@ -38,7 +38,7 @@ export function AvisosProvider({ children }) {
             {children}
 
             {avisos.length > 0 && (
-                <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[60] flex flex-col gap-3 w-[calc(100%-2rem)] max-w-sm" aria-live="assertive">
+                <div className="fixed bottom-20 right-4 lg:bottom-6 sm:right-6 z-[60] flex flex-col gap-3 w-[calc(100%-2rem)] max-w-sm" aria-live="assertive">
                     {avisos.map((a) => (
                         <div key={a.id} role={a.tipo === 'error' ? 'alert' : 'status'}
                              className={`animate-tira bg-superficie border border-linea border-t-2 rounded px-4 py-3 flex items-start gap-3 ${a.tipo === 'error' ? 'border-t-error' : 'border-t-texto'}`}>

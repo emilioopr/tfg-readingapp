@@ -177,11 +177,10 @@ export default function Perfil() {
     if (!perfil) return <p className="font-serif text-xl text-texto-sec">Este perfil no existe o no se ha podido cargar.</p>
 
     const libroLeyendo = leyendoLibros[leyendoIndex] ?? leyendoLibros[0]
-    const favoritosSlots = [...favoritos.slice(0, 5)]
-    while (favoritosSlots.length < 5) favoritosSlots.push(null)
+    const favoritosSlots = [...favoritos.slice(0, 5), ...(esMio && favoritos.length < 5 ? [null] : [])]
 
     const tabs = [
-        { key: 'libros', label: 'Libros' },
+        { key: 'libros', label: 'Resumen' },
         { key: 'estanteria', label: 'Estantería' },
         { key: 'resenas', label: 'Reseñas' },
         { key: 'anotaciones', label: 'Anotaciones' },
@@ -318,6 +317,13 @@ export default function Perfil() {
                 <>
                     <section className="mb-14">
                         <h2 className="etiqueta mb-6">Libros favoritos</h2>
+                        {favoritos.length === 0 ? (
+                            <p className="text-texto-sec text-sm">
+                                {esMio ? <>Todavía no has elegido tus 5 libros favoritos. Márcalos con la estrella ☆ en la página de cada libro.{' '}
+                                    <Link to="/catalogo" className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto">Explorar libros</Link></>
+                                    : 'Todavía no ha elegido sus libros favoritos.'}
+                            </p>
+                        ) : (
                         <div className="grid grid-cols-5 gap-3 sm:gap-5">
                             {favoritosSlots.map((l, i) => l ? (
                                 <div key={l.idlibro} className="relative group/fav">
@@ -341,6 +347,7 @@ export default function Perfil() {
                                 <div key={`hueco-${i}`} className="aspect-[2/3] border border-dashed border-linea/60 rounded-[2px]" />
                             ))}
                         </div>
+                        )}
                     </section>
 
                     <section className="mb-12">

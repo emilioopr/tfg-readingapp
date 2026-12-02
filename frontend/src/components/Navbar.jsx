@@ -2,22 +2,18 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
     MagnifyingGlass, EnvelopeSimple, CaretDown, List, X, User, Users, Bell, Star, Books,
-    Heart, GearSix, SignOut, ShieldCheck,
+    Heart, GearSix, SignOut, ShieldCheck, CalendarBlank, Timer,
 } from '@phosphor-icons/react'
+import { EXPLORAR } from '../utils/navegacion'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import { RachaNavbar } from './Racha'
 import { useNotificaciones } from '../context/NotificacionesContext'
 
-const PRINCIPALES = [
-    { ruta: '/catalogo', nombre: 'Explorar', publica: true },
-    { ruta: '/resenas', nombre: 'Reseñas', publica: true },
-    { ruta: '/citas', nombre: 'Citas' },
-    { ruta: '/listas', nombre: 'Listas' },
+
+const DIRECTOS = [
     { ruta: '/clubs', nombre: 'Clubs' },
     { ruta: '/retos', nombre: 'Retos' },
-    { ruta: '/calendario', nombre: 'Calendario' },
-    { ruta: '/timer', nombre: 'Sesión de lectura' },
 ]
 
 const claseEnlace = ({ isActive }) =>
@@ -60,6 +56,37 @@ function ElementoMenu({ icono: Icono, children, onClick, peligro = false, extra 
     )
 }
 
+function MenuExplorar({ secciones }) {
+    const [abierto, setAbierto] = useState(false)
+    const ref = useRef()
+    const location = useLocation()
+    useClicFuera(ref, useCallback(() => setAbierto(false), []))
+    useEffect(() => { setAbierto(false) }, [location.pathname])
+    const activo = secciones.some(s => location.pathname.startsWith(s.ruta))
+
+    return (
+        <div className="relative" ref={ref}>
+            <button onClick={() => setAbierto(v => !v)} aria-expanded={abierto} aria-haspopup="true"
+                    className={`flex items-center gap-1 text-sm transition-colors ${activo ? 'text-acento' : 'text-texto-sec hover:text-texto'}`}>
+                Explorar <CaretDown aria-hidden size={12} className={`transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
+            </button>
+            {abierto && (
+                <div className="absolute left-0 top-9 bg-superficie border border-linea rounded w-80 p-2 z-50">
+                    {secciones.map(({ ruta, nombre, descripcion, icono: Icono }) => (
+                        <Link key={ruta} to={ruta} className="flex gap-3 p-3 rounded hover:bg-superficie-alta group">
+                            <Icono size={20} className="text-texto-sec group-hover:text-acento shrink-0 mt-0.5" />
+                            <span>
+                                <span className="block text-sm text-texto">{nombre}</span>
+                                <span className="block text-xs text-texto-sec mt-0.5">{descripcion}</span>
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
 export default function Navbar() {
     const { usuario, logout } = useAuth()
     const [avatar, setAvatar] = useState(null)
@@ -98,33 +125,37 @@ export default function Navbar() {
         navigate(ruta)
     }
 
-    const principales = PRINCIPALES.filter(e => usuario || e.publica)
+    const explorar = EXPLORAR.filter(e => usuario || e.publica)
+    const directos = usuario ? DIRECTOS : []
 
     return (
         <nav className="bg-fondo border-b border-linea sticky top-0 z-50 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto h-14 flex items-center gap-6">
+            <div className="max-w-7xl mx-auto h-14 flex items-center gap-7">
                 <Link to="/" className="flex items-center gap-2 flex-shrink-0 text-texto hover:text-texto" aria-label="Bookmark, inicio">
                     <span className="font-serif text-2xl leading-none tracking-tight">Bookmark</span>
                 </Link>
 
-                <div className="hidden lg:flex items-center gap-4 xl:gap-6">
-                    {principales.map((e) => (
+                <div className="hidden lg:flex items-center gap-6">
+                    <MenuExplorar secciones={explorar} />
+                    {directos.map((e) => (
                         <NavLink key={e.ruta} to={e.ruta} className={claseEnlace}>{e.nombre}</NavLink>
                     ))}
                 </div>
 
-                <div className="ml-auto flex items-center gap-3 sm:gap-5 min-w-0">
-                    <Buscador onBuscar={buscar} className="hidden lg:block w-44 xl:w-64" />
-                    <button onClick={() => setBuscadorMovil(v => !v)} className="lg:hidden text-texto-sec hover:text-texto"
-                            aria-label="Buscar" aria-expanded={buscadorMovil}>
-                        <MagnifyingGlass size={20} />
-                    </button>
+                <div className="ml-auto flex items-center gap-4 sm:gap-5 min-w-0">
+                    <Buscador onBuscar={buscar} className="hidden lg:block w-52 xl:w-72" />
+                    {!usuario && (
+                        <button onClick={() => setBuscadorMovil(v => !v)} className="lg:hidden text-texto-sec hover:text-texto"
+                                aria-label="Buscar" aria-expanded={buscadorMovil}>
+                            <MagnifyingGlass size={20} />
+                        </button>
+                    )}
 
                     {usuario ? (
                         <>
                             <RachaNavbar />
 
-                            <Link to="/recomendaciones" className="hidden sm:block text-texto-sec hover:text-texto" title="Recomendaciones" aria-label="Recomendaciones">
+                            <Link to="/recomendaciones" className="text-texto-sec hover:text-texto" title="Recomendaciones" aria-label="Recomendaciones">
                                 <EnvelopeSimple size={20} />
                             </Link>
 
@@ -145,13 +176,12 @@ export default function Navbar() {
                                 </button>
 
                                 {menuAbierto && (
-                                    <div className="absolute right-0 top-11 bg-superficie border border-linea rounded w-60 py-1 z-50">
+                                    <div className="absolute right-0 top-11 bg-superficie border border-linea rounded w-60 py-1 z-50 max-h-[calc(100vh-5rem)] overflow-y-auto">
                                         <div className="px-4 py-3 border-b border-linea mb-1">
                                             <p className="text-texto text-sm truncate">{usuario.nombre}</p>
                                             <p className="text-texto-ter text-xs truncate">{usuario.email}</p>
                                         </div>
                                         <ElementoMenu icono={User} onClick={() => irA('/perfil')}>Perfil</ElementoMenu>
-                                        <ElementoMenu icono={Users} onClick={() => irA('/conexiones')}>Seguidores y seguidos</ElementoMenu>
                                         <ElementoMenu icono={Bell} onClick={() => irA('/notificaciones')}
                                                       extra={noLeidas > 0 && (
                                                           <span className="ml-auto min-w-5 h-5 px-1 bg-acento rounded-full flex items-center justify-center text-fondo text-xs font-medium">
@@ -160,8 +190,12 @@ export default function Navbar() {
                                                       )}>
                                             Notificaciones
                                         </ElementoMenu>
-                                        <ElementoMenu icono={Star} onClick={() => irA('/mis-resenas')}>Mis reseñas</ElementoMenu>
+                                        <ElementoMenu icono={Users} onClick={() => irA('/conexiones')}>Seguidores y seguidos</ElementoMenu>
+                                        <div className="border-t border-linea my-1" />
                                         <ElementoMenu icono={Books} onClick={() => irA('/perfil?tab=estanteria')}>Estantería</ElementoMenu>
+                                        <ElementoMenu icono={Timer} onClick={() => irA('/timer')}>Sesión de lectura</ElementoMenu>
+                                        <ElementoMenu icono={CalendarBlank} onClick={() => irA('/calendario')}>Calendario</ElementoMenu>
+                                        <ElementoMenu icono={Star} onClick={() => irA('/mis-resenas')}>Mis reseñas</ElementoMenu>
                                         <ElementoMenu icono={Heart} onClick={() => irA('/mis-likes')}>Lo que me gusta</ElementoMenu>
                                         <div className="border-t border-linea my-1" />
                                         {usuario.rol === 'ADMIN' && (
@@ -185,7 +219,7 @@ export default function Navbar() {
                     )}
 
                     <button onClick={() => setMenuMovilAbierto(v => !v)} className="lg:hidden text-texto-sec hover:text-texto"
-                            aria-label="Menú" aria-expanded={menuMovilAbierto}>
+                            aria-label="Más secciones" aria-expanded={menuMovilAbierto}>
                         {menuMovilAbierto ? <X size={22} /> : <List size={22} />}
                     </button>
                 </div>
@@ -199,14 +233,9 @@ export default function Navbar() {
 
             {menuMovilAbierto && (
                 <div className="lg:hidden max-w-7xl mx-auto pb-3 pt-2 border-t border-linea grid grid-cols-2 gap-x-4">
-                    {principales.map((e) => (
+                    {[...explorar, ...directos].map((e) => (
                         <NavLink key={e.ruta} to={e.ruta} className={({ isActive }) => `py-2.5 ${claseEnlace({ isActive })}`}>{e.nombre}</NavLink>
                     ))}
-                    {usuario && (
-                        <>
-                            <NavLink to="/recomendaciones" className={({ isActive }) => `sm:hidden py-2.5 ${claseEnlace({ isActive })}`}>Recomendaciones</NavLink>
-                        </>
-                    )}
                     {!usuario && (
                         <Link to="/registro" className="sm:hidden py-2.5 text-sm text-acento">Crear cuenta</Link>
                     )}

@@ -5,6 +5,7 @@ import api from '../api/axios'
 import Portada from '../components/Portada'
 import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
+import { MagnifyingGlass } from '@phosphor-icons/react'
 
 const SIZE = 24
 
@@ -24,6 +25,20 @@ const tituloPrincipal = (t) => normalizar((t || '').split(/[:.(/]/)[0])
 const palabrasAutor = (a) => normalizar(a).split(' ').filter(p => p.length >= 4)
 const mismaObra = (a, b) => tituloPrincipal(a.titulo) === tituloPrincipal(b.titulo)
     && palabrasAutor(a.nombreAutor).some(p => palabrasAutor(b.nombreAutor).includes(p))
+
+function CajaBusqueda({ inicial, autoFocus, className = '' }) {
+    const navigate = useNavigate()
+    const [texto, setTexto] = useState(inicial)
+    return (
+        <form role="search" className={`relative ${className}`}
+              onSubmit={(e) => { e.preventDefault(); if (texto.trim()) navigate(`/buscar?q=${encodeURIComponent(texto.trim())}`) }}>
+            <MagnifyingGlass aria-hidden size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-ter pointer-events-none" />
+            <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} autoFocus={autoFocus}
+                   placeholder="Libros, autores o usuarios" aria-label="Buscar libros, autores o usuarios"
+                   className="campo pl-10 py-2.5" />
+        </form>
+    )
+}
 
 const GOOGLE_INICIO = { titulo: 0, autor: 0, general: 0 }
 const MAX_TANDAS_GOOGLE = 5
@@ -193,10 +208,21 @@ export default function Busqueda() {
         ...(usuario ? [{ key: 'usuarios', label: 'Usuarios' }] : []),
     ]
 
-    if (!query) return <p className="font-serif text-xl text-texto-sec">Escribe algo en el buscador para empezar.</p>
+    if (!query) {
+        return (
+            <div className="max-w-3xl mx-auto">
+                <h1 className="font-serif text-4xl leading-none text-texto mb-6">Buscar</h1>
+                <CajaBusqueda key="vacia" inicial="" autoFocus />
+                <p className="text-texto-sec text-sm mt-4">
+                    Busca por título, autor o nombre de usuario. Si un libro no está en el catálogo, lo buscamos en Google Books.
+                </p>
+            </div>
+        )
+    }
 
     return (
         <div className="max-w-3xl mx-auto">
+            <CajaBusqueda key={query} inicial={query} className="lg:hidden mb-6" />
             <p className="etiqueta mb-2">Resultados para</p>
             <h1 className="font-serif text-4xl sm:text-5xl leading-tight tracking-tight text-texto mb-8 break-words">«{query}»</h1>
 

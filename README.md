@@ -57,11 +57,9 @@ frontend/src/
 
 ```sql
 CREATE DATABASE readingapp;
-\c readingapp
-CREATE EXTENSION IF NOT EXISTS unaccent;
 ```
 
-Las tablas las crea Hibernate al arrancar. El catálogo empieza vacío y se llena al buscar libros (se importan de Google Books) o con la carga masiva del panel de administración.
+El esquema lo crea Flyway al arrancar con las migraciones de `src/main/resources/db/migration` (incluida la extensión `unaccent`). Hibernate solo lo valida (`ddl-auto=validate`): cualquier cambio en las entidades necesita una migración nueva, `V2__descripcion.sql`, `V3__...`, y nunca se edita una migración ya aplicada. El catálogo empieza vacío y se llena al buscar libros (se importan de Google Books) o con la carga masiva del panel de administración.
 
 ### 2. Backend
 
@@ -76,6 +74,8 @@ La configuración se lee de variables de entorno:
 | `GOOGLE_BOOKS_KEY` | Sí | Clave de la API de Google Books |
 | `JWT_EXPIRATION` | No | Caducidad del token en ms (por defecto 24 h) |
 | `PORT` | No | Puerto del servidor (por defecto 8080) |
+| `CORS_ORIGINS` | No | Orígenes del frontend permitidos, separados por comas (por defecto localhost y el dominio de producción) |
+| `SWAGGER_ENABLED` | No | `true` para publicar Swagger (por defecto desactivado) |
 
 Como alternativa, se puede copiar `src/main/resources/application.properties.example` a `application-local.properties`, rellenarlo y arrancar con el perfil `local`.
 
@@ -110,6 +110,19 @@ Se abre en `http://localhost:5173`. Para apuntar a otro backend, define `VITE_AP
 - **Backend**: imagen Docker multi-etapa (`Dockerfile`) desplegada en Render. Las variables de entorno anteriores se configuran en el panel de Render.
 - **Frontend**: Vercel, con `VITE_API_URL` apuntando al backend. `frontend/vercel.json` redirige todas las rutas a `index.html` para que funcione React Router.
 - **Base de datos**: PostgreSQL gestionado en Neon.
+
+### Entornos
+
+| | Producción | Pruebas (staging) |
+| --- | --- | --- |
+| Rama de Git | `main` | `staging` |
+| Backend | servicio de Render que despliega `main` | servicio de Render que despliega `staging` |
+| Base de datos | rama `main` de Neon | rama `staging` de Neon |
+| Frontend | despliegue de producción de Vercel | despliegue de previsualización de la rama `staging` |
+
+Cada entorno tiene sus propias variables (`DATABASE_URL`, `JWT_SECRET` distinto, `CORS_ORIGINS` con la URL de su frontend y, en el frontend, `VITE_API_URL` con la URL de su backend). Los cambios se suben primero a `staging`: si las migraciones y la app funcionan allí, se fusionan en `main`. Para probar una migración con datos reales, se recrea la rama `staging` de Neon a partir de `main` (Reset from parent).
+
+El primer administrador se crea registrándose desde la app y ejecutando en la base de datos `UPDATE usuario SET rol = 'ADMIN' WHERE email = '...';`.
 
 ## Autor
 

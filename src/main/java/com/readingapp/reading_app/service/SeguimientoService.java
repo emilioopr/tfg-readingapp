@@ -2,6 +2,7 @@ package com.readingapp.reading_app.service;
 
 import com.readingapp.reading_app.config.SecurityUtils;
 import com.readingapp.reading_app.dto.SeguimientoDTO;
+import com.readingapp.reading_app.model.Edicion;
 import com.readingapp.reading_app.model.Libro;
 import com.readingapp.reading_app.model.Seguimiento;
 import com.readingapp.reading_app.model.Usuario;
@@ -26,6 +27,7 @@ public class SeguimientoService {
     private final UsuarioRepository usuarioRepository;
     private final LibroRepository libroRepository;
     private final RetoService retoService;
+    private final GoogleBooksService googleBooksService;
 
     @Transactional
     public SeguimientoDTO.Response registrar(Long idusuario, SeguimientoDTO.CreateRequest request) {
@@ -37,6 +39,8 @@ public class SeguimientoService {
         Optional<Seguimiento> ultimo = seguimientoRepository
                 .findTopByUsuarioIdusuarioAndLibroIdlibroOrderByIdseguimientoDesc(
                         usuario.getIdusuario(), libro.getIdlibro());
+        Edicion edicion = ultimo.map(Seguimiento::getEdicion).orElse(null);
+        Integer paginasTotales = paginasTotales(libro, edicion);
 
         if (request.getEstado() == EstadoLectura.PENDIENTE) {
             if (ultimo.isPresent() && (ultimo.get().getEstado() == EstadoLectura.LEYENDO
@@ -75,16 +79,16 @@ public class SeguimientoService {
             }
         }
 
-        if (request.getEstado() == EstadoLectura.LEIDO && libro.getNumPaginas() != null) {
-            request.setNumPagina(libro.getNumPaginas());
+        if (request.getEstado() == EstadoLectura.LEIDO && paginasTotales != null) {
+            request.setNumPagina(paginasTotales);
         }
 
         if (request.getEstado() == EstadoLectura.ABANDONADO && request.getNumPagina() == null) {
             request.setNumPagina(ultimo.map(Seguimiento::getNumPagina).orElse(0));
         }
 
-        if (request.getNumPagina() != null && libro.getNumPaginas() != null
-                && request.getNumPagina() > libro.getNumPaginas()) {
+        if (request.getNumPagina() != null && paginasTotales != null
+                && request.getNumPagina() > paginasTotales) {
             throw new IllegalArgumentException("La página no puede superar el total de páginas del libro");
         }
 
@@ -98,6 +102,7 @@ public class SeguimientoService {
                 .estado(request.getEstado())
                 .usuario(usuario)
                 .libro(libro)
+                .edicion(edicion)
                 .fecha(LocalDate.now())
                 .build();
 
@@ -142,6 +147,29 @@ public class SeguimientoService {
     }
 
     @Transactional
+    public SeguimientoDTO.Response elegirEdicion(Long idusuario, Long idlibro, String idExterno) {
+        Seguimiento ultimo = seguimientoRepository
+                .findTopByUsuarioIdusuarioAndLibroIdlibroOrderByIdseguimientoDesc(idusuario, idlibro)
+                .orElseThrow(() -> new IllegalArgumentException("Añade el libro a tus estanterías para elegir su edición"));
+        Integer antes = paginasTotales(ultimo.getLibro(), ultimo.getEdicion());
+        ultimo.setEdicion(idExterno == null ? null : googleBooksService.obtenerEdicion(ultimo.getLibro(), idExterno));
+        Integer despues = paginasTotales(ultimo.getLibro(), ultimo.getEdicion());
+
+        if (ultimo.getEstado() == EstadoLectura.LEIDO && despues != null) {
+            ultimo.setNumPagina(despues);
+        } else if (antes != null && antes > 0 && despues != null && ultimo.getNumPagina() > 0) {
+            ultimo.setNumPagina(Math.min(despues, (int) Math.round(ultimo.getNumPagina() * (double) despues / antes)));
+        }
+        seguimientoRepository.save(ultimo);
+        retoService.recalcularRetosActivosDeUsuario(idusuario);
+        return toResponse(ultimo);
+    }
+
+    private static Integer paginasTotales(Libro libro, Edicion edicion) {
+        return edicion != null && edicion.getNumPaginas() != null ? edicion.getNumPaginas() : libro.getNumPaginas();
+    }
+
+    @Transactional
     public void eliminar(Long id) {
         Seguimiento seguimiento = seguimientoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Seguimiento no encontrado"));
@@ -150,7 +178,8 @@ public class SeguimientoService {
     }
 
     private SeguimientoDTO.Response toResponse(Seguimiento seguimiento) {
-        Integer totalPaginas = seguimiento.getLibro().getNumPaginas();
+        Edicion edicion = seguimiento.getEdicion();
+        Integer totalPaginas = paginasTotales(seguimiento.getLibro(), edicion);
         Double porcentaje = null;
         if (totalPaginas != null && totalPaginas > 0) {
             porcentaje = Math.round((seguimiento.getNumPagina() * 100.0 / totalPaginas) * 10.0) / 10.0;
@@ -167,9 +196,12 @@ public class SeguimientoService {
                 .tituloLibro(seguimiento.getLibro().getTitulo())
                 .totalPaginas(totalPaginas)
                 .porcentaje(porcentaje)
-                .portadaLibro(seguimiento.getLibro().getPortada())
+                .portadaLibro(edicion != null && edicion.getPortada() != null ? edicion.getPortada() : seguimiento.getLibro().getPortada())
                 .nombreAutor(seguimiento.getLibro().getAutor().getNombre())
                 .lecturaAntigua(Boolean.TRUE.equals(seguimiento.getLecturaAntigua()))
+                .idExternoEdicion(edicion != null ? edicion.getIdapiexterna() : null)
+                .editorialEdicion(edicion != null ? edicion.getEditorial() : null)
+                .anioEdicion(edicion != null ? edicion.getAnioPublicacion() : null)
                 .build();
     }
 }

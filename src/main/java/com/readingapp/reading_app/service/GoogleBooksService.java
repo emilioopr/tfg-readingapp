@@ -1,11 +1,14 @@
 package com.readingapp.reading_app.service;
 
+import com.readingapp.reading_app.dto.EdicionDTO;
 import com.readingapp.reading_app.dto.LibroDTO;
 import com.readingapp.reading_app.model.Autor;
+import com.readingapp.reading_app.model.Edicion;
 import com.readingapp.reading_app.model.Libro;
 import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.model.enums.Categoria;
 import com.readingapp.reading_app.repository.AutorRepository;
+import com.readingapp.reading_app.repository.EdicionRepository;
 import com.readingapp.reading_app.repository.LibroRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +43,7 @@ public class GoogleBooksService {
     private final LibroRepository libroRepository;
     private final OpenLibraryService openLibraryService;
     private final NotificacionService notificacionService;
+    private final EdicionRepository edicionRepository;
 
     @Value("${google.books.api.key}")
     private String apiKey;
@@ -233,6 +237,82 @@ public class GoogleBooksService {
                 Thread.sleep(5000L << intento);
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<EdicionDTO.Response> buscarEdiciones(Long idlibro) {
+        Libro libro = libroRepository.findById(idlibro)
+                .orElseThrow(() -> new EntityNotFoundException("Libro no encontrado"));
+        String titulo = libro.getTitulo(), autor = libro.getAutor().getNombre();
+        String principal = titulo.split("[:.(/]")[0].replace("\"", "").trim();
+        String consulta = "intitle:\"" + principal + "\" inauthor:\"" + autor.replace("\"", "") + "\"";
+
+        Map<String, EdicionDTO.Response> ediciones = new LinkedHashMap<>();
+        for (Map<String, Object> item : pedirGoogle(consulta, 0)) {
+            LibroDTO.BusquedaResponse dto = toBusquedaDTO(item);
+            if (dto == null || dto.getIdExterno() == null || dto.getIdExterno().equals(libro.getIdapiexterna())) continue;
+            if (!RelevanciaBusqueda.mismaObra(titulo, autor, dto.getTitulo(), dto.getNombreAutor())) continue;
+            if (NO_ES_LIBRO_COMPLETO.matcher(dto.getTitulo()).find()) continue;
+            Integer paginas = dto.getNumPaginas() != null && dto.getNumPaginas() > 0 ? dto.getNumPaginas() : null;
+            if ((paginas != null && paginas < 40) || (paginas == null && dto.getPortada() == null)) continue;
+            ediciones.putIfAbsent(dto.getIdExterno(), toEdicionDTO(item));
+        }
+        return ediciones.values().stream()
+                .sorted(Comparator.comparing((EdicionDTO.Response e) -> !"es".equals(e.getIdioma()))
+                        .thenComparing(e -> e.getPortada() == null)
+                        .thenComparing(e -> e.getNumPaginas() == null))
+                .toList();
+    }
+
+    @Transactional
+    public Edicion obtenerEdicion(Libro libro, String idExterno) {
+        Optional<Edicion> guardada = edicionRepository.findByIdapiexterna(idExterno);
+        if (guardada.isPresent()) {
+            if (!guardada.get().getLibro().getIdlibro().equals(libro.getIdlibro())) {
+                throw new IllegalArgumentException("Esa edición es de otro libro");
+            }
+            return guardada.get();
+        }
+        Map<String, Object> item;
+        try {
+            item = restTemplate.getForObject(GOOGLE_VOLUME_URL, Map.class, idExterno, apiKey);
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            throw new EntityNotFoundException("Edición no encontrada");
+        }
+        LibroDTO.BusquedaResponse dto = item == null ? null : toBusquedaDTO(item);
+        if (dto == null || !RelevanciaBusqueda.mismaObra(libro.getTitulo(), libro.getAutor().getNombre(), dto.getTitulo(), dto.getNombreAutor())) {
+            throw new IllegalArgumentException("Esa edición no corresponde a este libro");
+        }
+        EdicionDTO.Response e = toEdicionDTO(item);
+        return edicionRepository.save(Edicion.builder()
+                .idapiexterna(e.getIdExterno())
+                .titulo(recortar(e.getTitulo(), 300))
+                .editorial(recortar(e.getEditorial(), 200))
+                .anioPublicacion(e.getAnioPublicacion())
+                .numPaginas(e.getNumPaginas())
+                .isbn(e.getIsbn())
+                .portada(recortar(e.getPortada(), 500))
+                .idioma(recortar(e.getIdioma(), 10))
+                .libro(libro)
+                .build());
+    }
+
+    private EdicionDTO.Response toEdicionDTO(Map<String, Object> item) {
+        Map<String, Object> info = (Map<String, Object>) item.get("volumeInfo");
+        return EdicionDTO.Response.builder()
+                .idExterno((String) item.get("id"))
+                .titulo((String) info.get("title"))
+                .editorial((String) info.get("publisher"))
+                .anioPublicacion(extraerAnio((String) info.get("publishedDate")))
+                .numPaginas(info.get("pageCount") instanceof Number n && n.intValue() > 0 ? n.intValue() : null)
+                .portada(extraerPortada(info))
+                .idioma((String) info.get("language"))
+                .isbn(extraerIsbn(info))
+                .build();
+    }
+
+    private static String recortar(String texto, int max) {
+        return texto == null || texto.length() <= max ? texto : texto.substring(0, max);
     }
 
     @Transactional

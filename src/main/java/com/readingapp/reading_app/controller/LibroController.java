@@ -2,6 +2,7 @@ package com.readingapp.reading_app.controller;
 
 import com.readingapp.reading_app.config.SecurityUtils;
 import com.readingapp.reading_app.dto.CatalogoDTO;
+import com.readingapp.reading_app.dto.EdicionDTO;
 import com.readingapp.reading_app.dto.LibroDTO;
 import com.readingapp.reading_app.service.CatalogoService;
 import com.readingapp.reading_app.service.GoogleBooksService;
@@ -104,6 +105,11 @@ public class LibroController {
             @RequestParam(defaultValue = "0") int autor,
             @RequestParam(defaultValue = "0") int general) {
         return ResponseEntity.ok(googleBooksService.buscarEnGoogle(q, titulo, autor, general));
+    }
+
+    @GetMapping("/{id}/ediciones")
+    public ResponseEntity<List<EdicionDTO.Response>> obtenerEdiciones(@PathVariable Long id) {
+        return ResponseEntity.ok(googleBooksService.buscarEdiciones(id));
     }
 
     @PostMapping("/importar/google/{idExterno}")

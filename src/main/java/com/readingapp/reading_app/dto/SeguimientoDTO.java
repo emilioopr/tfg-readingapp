@@ -30,5 +30,8 @@ public class SeguimientoDTO {
         private String portadaLibro;
         private String nombreAutor;
         private Boolean lecturaAntigua;
+        private String idExternoEdicion;
+        private String editorialEdicion;
+        private Integer anioEdicion;
     }
 }

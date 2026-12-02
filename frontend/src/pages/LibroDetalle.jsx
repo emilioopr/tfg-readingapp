@@ -10,6 +10,7 @@ import Portada from '../components/Portada'
 import Dialogo from '../components/Dialogo'
 import { Star, PaperPlaneTilt, ListPlus, Lightning, Check } from '@phosphor-icons/react'
 import GuardarEnListaModal from '../components/GuardarEnListaModal'
+import EdicionesModal from '../components/EdicionesModal'
 import Pestanas from '../components/Pestanas'
 import TextoDesplegable from '../components/TextoDesplegable'
 import { formatoMedia } from '../utils/notas'
@@ -39,6 +40,8 @@ export default function LibroDetalle() {
     const [resenas, setResenas] = useState([])
     const [estadoLibro, setEstadoLibro] = useState(null)
     const [lecturaAntigua, setLecturaAntigua] = useState(false)
+    const [miLectura, setMiLectura] = useState(null)
+    const [mostrarEdiciones, setMostrarEdiciones] = useState(false)
     const [esFavorito, setEsFavorito] = useState(false)
     const [numFavoritos, setNumFavoritos] = useState(0)
     const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false)
@@ -77,6 +80,7 @@ export default function LibroDetalle() {
             const ultimo = datos.length > 0 ? datos[datos.length - 1] : null
             setEstadoLibro(ultimo ? ultimo.estado : null)
             setLecturaAntigua(!!ultimo?.lecturaAntigua)
+            setMiLectura(ultimo)
         } catch (err) { console.error('Error:', err) }
     }, [id, usuario])
 
@@ -211,7 +215,7 @@ export default function LibroDetalle() {
 
                 <div className="relative max-w-6xl mx-auto grid gap-10 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_13rem] lg:gap-12">
                     <div className="flex flex-col items-center md:items-start">
-                        <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro}
+                        <Portada src={miLectura?.portadaLibro || libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro}
                                  elevar={false} className="w-44 md:w-full" />
                         {usuario && (
                             <PuntuarLibro idlibro={id} estado={estadoLibro} lecturaAntigua={lecturaAntigua} miResena={miResena}
@@ -277,6 +281,18 @@ export default function LibroDetalle() {
                                     </button>
                                 </span>
                             </div>
+                        )}
+
+                        {miLectura && (
+                            <p className="text-texto-sec text-sm mt-4">
+                                Tu edición: {miLectura.idExternoEdicion
+                                    ? [miLectura.editorialEdicion, miLectura.anioEdicion].filter(Boolean).join(', ') || 'elegida por ti'
+                                    : 'la del catálogo'}
+                                {miLectura.totalPaginas ? ` · ${miLectura.totalPaginas} págs.` : ''}
+                                <button onClick={() => setMostrarEdiciones(true)} className="ml-2 text-texto hover:text-acento underline underline-offset-2">
+                                    Cambiar
+                                </button>
+                            </p>
                         )}
 
                         {libro.sinopsis && (
@@ -459,6 +475,11 @@ export default function LibroDetalle() {
             </div>
 
             {mostrarListas && <GuardarEnListaModal idlibro={parseInt(id)} onClose={() => setMostrarListas(false)} />}
+            {mostrarEdiciones && (
+                <EdicionesModal libro={libro} actual={miLectura?.idExternoEdicion || null}
+                                onElegida={() => { setMostrarEdiciones(false); cargarEstado() }}
+                                onClose={() => setMostrarEdiciones(false)} />
+            )}
 
             {mostrarConfirmacion && (
                 <Dialogo titulo={estadoLibro === 'LEIDO' ? '¿Lo relees?' : '¿Empiezas a leerlo?'} onCerrar={() => setMostrarConfirmacion(false)}

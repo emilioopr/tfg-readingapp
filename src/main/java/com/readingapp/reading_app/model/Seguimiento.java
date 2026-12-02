@@ -39,4 +39,8 @@ public class Seguimiento {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "idlibro", nullable = false)
     private Libro libro;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "idedicion")
+    private Edicion edicion;
 }

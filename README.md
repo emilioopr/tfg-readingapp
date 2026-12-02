@@ -7,6 +7,7 @@ Red social de lectura desarrollada como Trabajo de Fin de Grado. Permite seguir 
 ## Funcionalidades
 
 - **Ciclo de lectura**: Quiero leer → Leyendo (con progreso por página) → Leído o Abandonado, con historial completo y relecturas.
+- **Obras y ediciones**: valoraciones y reseñas son de la obra; cada lector elige su edición (portada y páginas) para seguir su progreso.
 - **Catálogo y búsqueda**: búsqueda sin tildes en el catálogo propio y, si no basta, en Google Books con importación bajo demanda. Las fichas de autor se completan con Open Library.
 - **Racha de lectura** con protectores, **retos** (personales, compartidos, predefinidos y colaborativos) y **sesiones cronometradas** que se pausan al cambiar de pestaña.
 - **Social**: reseñas con etiquetas y spoilers, citas con likes y mural, listas, seguidores, actividad de los seguidos, recomendaciones y notificaciones.

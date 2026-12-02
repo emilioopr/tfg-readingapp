@@ -1,5 +1,6 @@
 package com.readingapp.reading_app.controller;
 
+import com.readingapp.reading_app.dto.EdicionDTO;
 import com.readingapp.reading_app.dto.SeguimientoDTO;
 import com.readingapp.reading_app.model.enums.EstadoLectura;
 import com.readingapp.reading_app.service.SeguimientoService;
@@ -22,6 +23,12 @@ public class SeguimientoController {
     @PostMapping
     public ResponseEntity<SeguimientoDTO.Response> registrar(@Valid @RequestBody SeguimientoDTO.CreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(seguimientoService.registrar(SecurityUtils.getUsuarioAutenticadoId(), request));
+    }
+
+    @PutMapping("/libro/{idlibro}/edicion")
+    public ResponseEntity<SeguimientoDTO.Response> elegirEdicion(@PathVariable Long idlibro,
+                                                                 @Valid @RequestBody EdicionDTO.ElegirRequest request) {
+        return ResponseEntity.ok(seguimientoService.elegirEdicion(SecurityUtils.getUsuarioAutenticadoId(), idlibro, request.getIdExterno()));
     }
 
     @GetMapping("/{id}")

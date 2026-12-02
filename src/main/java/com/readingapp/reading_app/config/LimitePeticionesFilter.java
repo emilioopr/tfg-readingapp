@@ -44,7 +44,8 @@ public class LimitePeticionesFilter extends OncePerRequestFilter {
         String ruta = request.getRequestURI();
         if (!ruta.startsWith("/api/") || "OPTIONS".equals(request.getMethod())) return null;
         if ("POST".equals(request.getMethod()) && ruta.equals("/api/auth/registro")) return REGISTRO;
-        if (ruta.startsWith("/api/libros/buscar/google") || ruta.startsWith("/api/libros/importar/google")) return GOOGLE;
+        if (ruta.startsWith("/api/libros/buscar/google") || ruta.startsWith("/api/libros/importar/google")
+                || ruta.endsWith("/ediciones")) return GOOGLE;
         return GENERAL;
     }
 

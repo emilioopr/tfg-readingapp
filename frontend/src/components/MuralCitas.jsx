@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import TarjetaCita from './TarjetaCita'
 import api from '../api/axios'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 const TAMANIO = 20
 
 export default function MuralCitas({ perfilId, esMio, usuario }) {
     const { avisar, avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const [citas, setCitas] = useState([])
     const [pagina, setPagina] = useState(0)
     const [hayMas, setHayMas] = useState(false)
@@ -26,13 +28,13 @@ export default function MuralCitas({ perfilId, esMio, usuario }) {
                 setPagina(0)
                 setHayMas(res.data.hayMas)
             } catch (err) {
-                console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las citas del mural.')
-                setError('No hemos podido cargar el mural. Prueba de nuevo en un momento.')
+                console.error('Error:', err); avisarCarga(err, t('mural.errorCargar'))
+                setError(t('mural.error'))
             }
             finally { setCargando(false) }
         }
         cargar()
-    }, [avisarCarga, ruta])
+    }, [avisarCarga, ruta, t])
 
     const cargarMas = async () => {
         try {
@@ -40,7 +42,7 @@ export default function MuralCitas({ perfilId, esMio, usuario }) {
             setCitas(prev => [...prev, ...(res.data.citas || [])])
             setPagina(p => p + 1)
             setHayMas(res.data.hayMas)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar más citas.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('mural.errorMas')) }
     }
 
     const toggleGuardar = async (cita) => {
@@ -54,21 +56,21 @@ export default function MuralCitas({ perfilId, esMio, usuario }) {
                     ? { ...c, guardada: !c.guardada, vecesGuardada: Math.max((c.vecesGuardada || 0) + (c.guardada ? -1 : 1), 0) }
                     : c))
             }
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
-    if (cargando) return <p className="text-texto-sec">Cargando…</p>
+    if (cargando) return <p className="text-texto-sec">{t('comun.cargando')}</p>
     if (error) return <p className="text-error text-sm">{error}</p>
 
     if (citas.length === 0) {
         return (
             <div className="py-6">
                 <p className="font-serif text-xl text-texto-sec mb-3">
-                    {esMio ? 'Tu mural está vacío. Cuelga en él las citas que te definen.' : 'Su mural de citas está vacío'}
+                    {esMio ? t('mural.vacioMio') : t('mural.vacioOtro')}
                 </p>
                 {esMio && (
                     <Link to="/citas" className="inline-block mt-3 text-acento hover:text-acento-hover text-sm transition-colors">
-                        Descubre citas de la comunidad
+                        {t('mural.descubre')}
                     </Link>
                 )}
             </div>
@@ -86,7 +88,7 @@ export default function MuralCitas({ perfilId, esMio, usuario }) {
                 <div className="flex justify-center mt-6">
                     <button onClick={cargarMas}
                             className="btn-secundario">
-                        Cargar más
+                        {t('comun.cargarMas')}
                     </button>
                 </div>
             )}

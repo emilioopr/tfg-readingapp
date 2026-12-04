@@ -5,16 +5,15 @@ import TarjetaCita from '../components/TarjetaCita'
 import api from '../api/axios'
 import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation, Trans } from 'react-i18next'
 
 const TAMANIO = 20
 
-const ORDENES = [
-    { key: 'populares', label: 'Populares esta semana' },
-    { key: 'recientes', label: 'Recientes' },
-]
+const ORDENES = ['populares', 'recientes']
 
 export default function Citas() {
     const { avisar, avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [searchParams, setSearchParams] = useSearchParams()
     const orden = searchParams.get('orden') === 'recientes' ? 'recientes' : 'populares'
@@ -32,11 +31,11 @@ export default function Citas() {
                 setCitas(res.data.citas || [])
                 setPagina(0)
                 setHayMas(res.data.hayMas)
-            } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las citas.') }
+            } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.citas')) }
             finally { setCargando(false) }
         }
         cargar()
-    }, [avisarCarga, orden, usuario])
+    }, [avisarCarga, orden, usuario, t])
 
     const cargarMas = async () => {
         try {
@@ -44,7 +43,7 @@ export default function Citas() {
             setCitas(prev => [...prev, ...(res.data.citas || [])])
             setPagina(p => p + 1)
             setHayMas(res.data.hayMas)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar más citas.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.masCitas')) }
     }
 
     const toggleGuardar = async (cita) => {
@@ -54,26 +53,24 @@ export default function Citas() {
             setCitas(prev => prev.map(c => c.idanotacion === cita.idanotacion
                 ? { ...c, guardada: !c.guardada, vecesGuardada: Math.max((c.vecesGuardada || 0) + (c.guardada ? -1 : 1), 0) }
                 : c))
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     if (!usuario) return <Navigate to="/login" />
 
     return (
         <div className="max-w-5xl mx-auto">
-            <h1 className="font-serif text-4xl leading-none text-texto">Citas</h1>
+            <h1 className="font-serif text-4xl leading-none text-texto">{t('citas.titulo')}</h1>
             <p className="text-texto-sec text-sm mt-1 mb-6">
-                Frases de los libros que comparte la comunidad. Pulsa el marcador para colgar una en
-                el <Link to="/perfil?tab=citas" className="text-acento hover:text-acento-hover transition-colors">mural de tu perfil</Link>.
-                Para compartir una, crea una anotación de tipo cita y hazla pública.
+                <Trans i18nKey="citas.ayuda" components={{ enlace: <Link to="/perfil?tab=citas" className="text-acento hover:text-acento-hover transition-colors" /> }} />
             </p>
 
-            <Pestanas pestanas={ORDENES} activa={orden} className="mb-6"
+            <Pestanas pestanas={ORDENES.map(k => ({ key: k, label: t(`citas.${k}`) }))} activa={orden} className="mb-6"
                       onCambiar={(k) => setSearchParams(k === 'populares' ? {} : { orden: k })} />
 
-            {cargando ? <p className="text-texto-sec">Cargando…</p> : citas.length === 0 ? (
+            {cargando ? <p className="text-texto-sec">{t('comun.cargando')}</p> : citas.length === 0 ? (
                 <div className="py-6">
-                    <p className="font-serif text-xl text-texto-sec">Todavía nadie ha subrayado nada. Cuando leas una frase que te pare, compártela.</p>
+                    <p className="font-serif text-xl text-texto-sec">{t('citas.vacio')}</p>
                 </div>
             ) : (
                 <>
@@ -86,7 +83,7 @@ export default function Citas() {
                         <div className="flex justify-center mt-6">
                             <button onClick={cargarMas}
                                     className="btn-secundario">
-                                Cargar más
+                                {t('comun.cargarMas')}
                             </button>
                         </div>
                     )}

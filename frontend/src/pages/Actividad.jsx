@@ -5,11 +5,13 @@ import { FilaActividad } from '../components/ActividadSeguidos'
 import api from '../api/axios'
 import { CaretLeft } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 const TAMANIO = 20
 
 export default function Actividad() {
     const { avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [eventos, setEventos] = useState([])
     const [pagina, setPagina] = useState(0)
@@ -24,11 +26,11 @@ export default function Actividad() {
                 const res = await api.get(`/actividad/seguidos?page=0&size=${TAMANIO}`)
                 setEventos(res.data.eventos || [])
                 setHayMas(res.data.hayMas)
-            } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar la actividad.') }
+            } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.actividad')) }
             finally { setCargando(false) }
         }
         cargar()
-    }, [avisarCarga, usuario])
+    }, [avisarCarga, usuario, t])
 
     const cargarMas = async () => {
         setCargandoMas(true)
@@ -37,7 +39,7 @@ export default function Actividad() {
             setEventos(prev => [...prev, ...(res.data.eventos || [])])
             setPagina(p => p + 1)
             setHayMas(res.data.hayMas)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar más actividad.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.masActividad')) }
         finally { setCargandoMas(false) }
     }
 
@@ -45,11 +47,11 @@ export default function Actividad() {
 
     return (
         <div className="max-w-2xl mx-auto">
-            <Link to="/" className="btn-texto"><CaretLeft size={14} /> Inicio</Link>
-            <h1 className="font-serif text-4xl leading-none text-texto mt-2 mb-6">Actividad de las personas que sigues</h1>
+            <Link to="/" className="btn-texto"><CaretLeft size={14} /> {t('pequenas.inicio')}</Link>
+            <h1 className="font-serif text-4xl leading-none text-texto mt-2 mb-6">{t('actividad.titulo')}</h1>
 
-            {cargando ? <p className="text-texto-sec">Cargando…</p> : eventos.length === 0 ? (
-                <p className="font-serif text-xl text-texto-sec py-6">Las personas que sigues todavía no han movido ficha.</p>
+            {cargando ? <p className="text-texto-sec">{t('comun.cargando')}</p> : eventos.length === 0 ? (
+                <p className="font-serif text-xl text-texto-sec py-6">{t('pequenas.sinActividad')}</p>
             ) : (
                 <>
                     <div className="divide-y divide-linea border-y border-linea">
@@ -59,7 +61,7 @@ export default function Actividad() {
                         <div className="flex justify-center mt-6">
                             <button onClick={cargarMas} disabled={cargandoMas}
                                     className="btn-secundario">
-                                {cargandoMas ? 'Cargando…' : 'Cargar más'}
+                                {cargandoMas ? t('comun.cargando') : t('comun.cargarMas')}
                             </button>
                         </div>
                     )}

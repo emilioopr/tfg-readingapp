@@ -3,12 +3,15 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import { Lightning, X } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
-import { FRASES_RITMO } from '../utils/ritmo'
+import { fraseRitmo } from '../utils/ritmo'
+import { formatoMedia } from '../utils/notas'
 import { ETIQUETAS, nombreEtiqueta } from '../utils/etiquetas'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function CrearResena() {
     const { avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { idlibro } = useParams()
     const [searchParams] = useSearchParams()
     const idresena = searchParams.get('editar')
@@ -31,8 +34,8 @@ export default function CrearResena() {
 
     const cargarLibro = useCallback(async () => {
         try { const res = await api.get(`/libros/${idlibro}`); setLibro(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar el libro.') }
-    }, [avisarCarga, idlibro])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.libro')) }
+    }, [avisarCarga, idlibro, t])
 
     const cargarResena = useCallback(async () => {
         try {
@@ -47,8 +50,8 @@ export default function CrearResena() {
             setEsPublica(r.esPublica)
             setTieneSpoiler(r.tieneSpoiler)
             setLeidoPreviamente(r.leidopreviamente || false)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar la reseña para editarla.') }
-    }, [avisarCarga, idresena])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.resenaEditar')) }
+    }, [avisarCarga, idresena, t])
 
     const cargarValoracion = useCallback(async () => {
         try {
@@ -65,21 +68,21 @@ export default function CrearResena() {
 
     const soloPuntuar = async () => {
         setError('')
-        if (puntuacion === 0) { setError('Elige una puntuación'); return }
+        if (puntuacion === 0) { setError(t('crearResena.eligePuntuacion')); return }
         if (enviando) return
         setEnviando(true)
         try {
             await api.put(`/valoraciones/libro/${idlibro}`, { puntuacion })
             navigate(`/libro/${idlibro}`)
-        } catch (err) { setError(err.response?.data?.mensaje || 'Error al guardar la puntuación'); setEnviando(false) }
+        } catch (err) { setError(err.response?.data?.mensaje || t('crearResena.errorPuntuacion')); setEnviando(false) }
     }
 
     const toggleEtiqueta = (et) => { setEtiquetas(prev => prev.includes(et) ? prev.filter(e => e !== et) : [...prev, et]) }
 
     const handleSubmit = async (e) => {
         e.preventDefault(); setError('')
-        if (puntuacion === 0) { setError('La puntuación es obligatoria'); return }
-        if (ritmo === 0) { setError('El ritmo es obligatorio'); return }
+        if (puntuacion === 0) { setError(t('crearResena.puntuacionObligatoria')); return }
+        if (ritmo === 0) { setError(t('crearResena.ritmoObligatorio')); return }
         if (enviando) return
         setEnviando(true)
         try {
@@ -90,7 +93,7 @@ export default function CrearResena() {
                 await api.post('/resenas', { texto, puntuacion, ritmo, etiquetas, esPublica, tieneSpoiler, leidopreviamente: leidoPreviamente, idlibro: parseInt(idlibro) })
                 navigate(`/libro/${idlibro}`)
             }
-        } catch (err) { setError(err.response?.data?.mensaje || (esEdicion ? 'Error al actualizar' : 'Error al crear la reseña')); setEnviando(false) }
+        } catch (err) { setError(err.response?.data?.mensaje || (esEdicion ? t('crearResena.errorActualizar') : t('crearResena.errorCrear'))); setEnviando(false) }
     }
 
     const handleClickEstrella = (estrella, esMitadIzquierda) => {
@@ -138,7 +141,7 @@ export default function CrearResena() {
         return [1, 2, 3].map((r) => (
             <button key={r} type="button" onClick={() => handleClickRayo(r)} onMouseEnter={() => handleHoverRayo(r)}
                     onMouseLeave={() => { if (!bloqueadoRitmo) setHoverRitmo(0) }}
-                    aria-label={`Ritmo ${r} de 3: ${FRASES_RITMO[r].toLowerCase()}`} aria-pressed={ritmo === r}
+                    aria-label={t('crearResena.ritmoAria', { r, frase: fraseRitmo(r).toLowerCase() })} aria-pressed={ritmo === r}
                     className={`select-none px-1 py-1 rounded text-acento transition-opacity ${activo >= r ? 'opacity-100' : 'opacity-35'}`}>
                 <Lightning size={26} weight={activo >= r ? 'fill' : 'light'} />
             </button>
@@ -148,8 +151,8 @@ export default function CrearResena() {
     return (
         <div className="max-w-3xl mx-auto">
             <div className="flex items-center justify-between mb-6">
-                <h1 className="font-serif text-4xl leading-none text-texto">{esEdicion ? 'Editar reseña' : 'Escribir reseña'}</h1>
-                <button onClick={() => navigate(-1)} className="text-texto-sec hover:text-texto" aria-label="Cerrar"><X size={22} /></button>
+                <h1 className="font-serif text-4xl leading-none text-texto">{esEdicion ? t('crearResena.editar') : t('crearResena.escribir')}</h1>
+                <button onClick={() => navigate(-1)} className="text-texto-sec hover:text-texto" aria-label={t('comun.cerrar')}><X size={22} /></button>
             </div>
             <div className="flex gap-6">
                 {libro && (
@@ -162,18 +165,18 @@ export default function CrearResena() {
                     {error && <p className="text-error text-sm mb-4">{error}</p>}
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div>
-                            <label className="etiqueta block mb-2">Puntuación</label>
+                            <label className="etiqueta block mb-2">{t('crearResena.puntuacion')}</label>
                             <div className="flex items-center gap-1">
                                 <div role="slider" tabIndex={0} aria-label="Puntuación" aria-valuemin={0.5} aria-valuemax={5} aria-valuenow={puntuacion || undefined}
-                                     aria-valuetext={puntuacion ? `${String(puntuacion).replace('.', ',')} de 5 estrellas` : 'Sin puntuar'}
-                                     onKeyDown={teclaEstrellas} className="flex items-center gap-1 rounded">{renderEstrellas()}</div>{puntuacion > 0 && <span className="ml-3 font-serif text-2xl text-texto">{String(puntuacion).replace('.', ',')}</span>}</div>
+                                     aria-valuetext={puntuacion ? t('puntuar.deCinco', { nota: formatoMedia(puntuacion) }) : t('crearResena.sinPuntuar')}
+                                     onKeyDown={teclaEstrellas} className="flex items-center gap-1 rounded">{renderEstrellas()}</div>{puntuacion > 0 && <span className="ml-3 font-serif text-2xl text-texto">{formatoMedia(puntuacion)}</span>}</div>
                         </div>
                         <div>
-                            <label className="etiqueta block mb-2">Ritmo</label>
-                            <div className="flex items-center gap-1">{renderRayos()}{ritmo > 0 && <span className="ml-3 text-texto-sec text-sm">{FRASES_RITMO[ritmo]}</span>}</div>
+                            <label className="etiqueta block mb-2">{t('libro.ritmo')}</label>
+                            <div className="flex items-center gap-1">{renderRayos()}{ritmo > 0 && <span className="ml-3 text-texto-sec text-sm">{fraseRitmo(ritmo)}</span>}</div>
                         </div>
                         <div>
-                            <label className="etiqueta block mb-2">Ambiente</label>
+                            <label className="etiqueta block mb-2">{t('libro.ambiente')}</label>
                             <div className="flex flex-wrap gap-2">
                                 {ETIQUETAS.map((et) => (
                                     <button key={et} type="button" onClick={() => toggleEtiqueta(et)}
@@ -183,24 +186,24 @@ export default function CrearResena() {
                             </div>
                         </div>
                         <div>
-                            <label className="etiqueta block mb-2">Tu reseña</label>
+                            <label className="etiqueta block mb-2">{t('crearResena.tuResena')}</label>
                             <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={5}
-                                      className="campo font-serif text-[17px] leading-[1.65]" placeholder="¿Qué te ha parecido?" />
+                                      className="campo font-serif text-[17px] leading-[1.65]" placeholder={t('puntuar.queTalSi')} />
                         </div>
                         <div className="flex flex-wrap gap-6">
-                            <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={esPublica} onChange={(e) => setEsPublica(e.target.checked)} className="accent-acento" />Pública</label>
-                            <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={tieneSpoiler} onChange={(e) => setTieneSpoiler(e.target.checked)} className="accent-acento" />Spoilers</label>
+                            <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={esPublica} onChange={(e) => setEsPublica(e.target.checked)} className="accent-acento" />{t('crearResena.publica')}</label>
+                            <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={tieneSpoiler} onChange={(e) => setTieneSpoiler(e.target.checked)} className="accent-acento" />{t('crearResena.spoilers')}</label>
                             {!esEdicion && (
-                                <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={leidoPreviamente} onChange={(e) => setLeidoPreviamente(e.target.checked)} className="accent-acento" />Relectura</label>
+                                <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={leidoPreviamente} onChange={(e) => setLeidoPreviamente(e.target.checked)} className="accent-acento" />{t('crearResena.relectura')}</label>
                             )}
                         </div>
                         <button type="submit" disabled={enviando} className="w-full btn-acento">
-                            {enviando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Publicar reseña'}
+                            {enviando ? t('comun.guardando') : esEdicion ? t('crearResena.guardarCambios') : t('crearResena.publicar')}
                         </button>
                         {!esEdicion && (
                             <button type="button" onClick={soloPuntuar} disabled={enviando}
                                     className="w-full -mt-3 btn-secundario">
-                                Solo puntuar, sin escribir reseña
+                                {t('crearResena.soloPuntuar')}
                             </button>
                         )}
                     </form>

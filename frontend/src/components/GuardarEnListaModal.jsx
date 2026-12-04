@@ -3,9 +3,11 @@ import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import { X, Plus } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function GuardarEnListaModal({ idlibro, onClose }) {
     const { avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [listas, setListas] = useState(null)
     const [pendientes, setPendientes] = useState(new Set())
@@ -17,8 +19,8 @@ export default function GuardarEnListaModal({ idlibro, onClose }) {
         try {
             const res = await api.get(`/listas/usuario/${usuario.id}/libro/${idlibro}`)
             setListas(res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar tus listas.'); setListas([]) }
-    }, [avisarCarga, idlibro, usuario])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('guardarLista.errorCargar')); setListas([]) }
+    }, [avisarCarga, idlibro, usuario, t])
 
     useEffect(() => { cargar() }, [cargar])
 
@@ -39,7 +41,7 @@ export default function GuardarEnListaModal({ idlibro, onClose }) {
             if (estaba) await api.delete(`/listas/${lista.idlista}/libros/${idlibro}`)
             else await api.post(`/listas/${lista.idlista}/libros/${idlibro}`)
         } catch (err) {
-            setError(err.response?.data?.mensaje || 'No se ha podido guardar el cambio')
+            setError(err.response?.data?.mensaje || t('comun.errorGuardarCambio'))
             setListas(prev => prev.map(l => l.idlista === lista.idlista ? lista : l))
         } finally {
             setPendientes(prev => { const s = new Set(prev); s.delete(lista.idlista); return s })
@@ -57,22 +59,22 @@ export default function GuardarEnListaModal({ idlibro, onClose }) {
             setNombreNueva('')
             setCreando(false)
             cargar()
-        } catch (err) { setError(err.response?.data?.mensaje || 'No se ha podido crear la lista') }
+        } catch (err) { setError(err.response?.data?.mensaje || t('guardarLista.errorCrear')) }
     }
 
     return (
         <div className="fixed inset-0 bg-fondo/70 flex items-center justify-center z-50 px-4" onClick={onClose}>
             <div className="bg-superficie border border-linea rounded w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between px-5 pt-5 pb-3">
-                    <h2 className="font-serif text-2xl text-texto">Guardar en lista</h2>
-                    <button onClick={onClose} className="text-texto-sec hover:text-texto" aria-label="Cerrar"><X size={18} /></button>
+                    <h2 className="font-serif text-2xl text-texto">{t('guardarLista.titulo')}</h2>
+                    <button onClick={onClose} className="text-texto-sec hover:text-texto" aria-label={t('comun.cerrar')}><X size={18} /></button>
                 </div>
 
                 <div className="max-h-72 overflow-y-auto px-2">
                     {listas === null ? (
-                        <p className="text-texto-sec text-sm px-3 py-4">Cargando…</p>
+                        <p className="text-texto-sec text-sm px-3 py-4">{t('comun.cargando')}</p>
                     ) : listas.length === 0 && !creando ? (
-                        <p className="text-texto-sec text-sm px-3 py-4">Todavía no tienes listas. Crea la primera:</p>
+                        <p className="text-texto-sec text-sm px-3 py-4">{t('guardarLista.sinListas')}</p>
                     ) : (
                         listas.map((l) => (
                             <label key={l.idlista}
@@ -82,7 +84,7 @@ export default function GuardarEnListaModal({ idlibro, onClose }) {
                                 <span className="flex-1 min-w-0">
                                     <span className="block text-texto text-sm truncate">{l.nombre}</span>
                                     <span className="block text-texto-sec text-xs">
-                                        {l.numLibros} {l.numLibros === 1 ? 'libro' : 'libros'} · {l.esPublica ? 'Pública' : 'Privada'}
+                                        {t('comun.libros', { count: l.numLibros })} · {l.esPublica ? t('comun.publica') : t('comun.privada')}
                                     </span>
                                 </span>
                             </label>
@@ -96,17 +98,17 @@ export default function GuardarEnListaModal({ idlibro, onClose }) {
                     {creando || listas?.length === 0 ? (
                         <form onSubmit={crearLista} className="flex gap-2">
                             <input autoFocus value={nombreNueva} onChange={(e) => setNombreNueva(e.target.value)} maxLength={100}
-                                   placeholder="Nombre de la lista" aria-label="Nombre de la nueva lista"
+                                   placeholder={t('guardarLista.nombre')} aria-label={t('guardarLista.nombreAria')}
                                    className="campo flex-1 min-w-0" />
                             <button type="submit" disabled={!nombreNueva.trim()}
                                     className="btn-acento">
-                                Crear
+                                {t('comun.crear')}
                             </button>
                         </form>
                     ) : (
                         <button onClick={() => setCreando(true)}
                                 className="w-full text-left px-3 py-2 text-sm text-texto-sec hover:text-texto hover:bg-superficie-alta rounded flex items-center gap-2">
-                            <Plus size={14} /> Nueva lista
+                            <Plus size={14} /> {t('guardarLista.nueva')}
                         </button>
                     )}
                 </div>

@@ -5,26 +5,29 @@ import FilaLibros from '../components/FilaLibros'
 import api from '../api/axios'
 import Portada from '../components/Portada'
 import { formatoMedia } from '../utils/notas'
+import { nombreCategoria, nombreCategoriaSlug, tituloFila } from '../utils/categorias'
+import { useTranslation } from 'react-i18next'
 
 function Destacado({ libro }) {
+    const { t } = useTranslation()
     return (
         <section className="flex flex-col sm:flex-row gap-6 sm:gap-10 items-start mb-12">
             <Link to={`/libro/${libro.idlibro}`} className="group flex-shrink-0">
                 <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} className="w-32 sm:w-44" />
             </Link>
             <div className="min-w-0 max-w-2xl">
-                <p className="etiqueta mb-3">Recomendado para hoy</p>
+                <p className="etiqueta mb-3">{t('catalogo.recomendadoHoy')}</p>
                 <h2 className="font-serif text-3xl sm:text-5xl leading-[1.05] tracking-tight text-texto">{libro.titulo}</h2>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-sm text-texto-sec">
                     <span className="text-texto/90">{libro.nombreAutor}</span>
                     {libro.anioPublicacion && <><span className="text-texto-ter">·</span><span>{libro.anioPublicacion}</span></>}
-                    {libro.categoria && <><span className="text-texto-ter">·</span><span>{libro.categoria}</span></>}
+                    {libro.categoria && <><span className="text-texto-ter">·</span><span>{nombreCategoria(libro.categoria)}</span></>}
                     {libro.notaMedia != null && <><span className="text-texto-ter">·</span><span className="text-texto tabular-nums">★ {formatoMedia(libro.notaMedia)}</span></>}
                 </div>
                 {libro.sinopsis && (
                     <p className="font-serif text-texto/85 text-[17px] leading-[1.65] mt-5 line-clamp-4">{libro.sinopsis}</p>
                 )}
-                <Link to={`/libro/${libro.idlibro}`} className="btn-acento mt-6">Ver libro</Link>
+                <Link to={`/libro/${libro.idlibro}`} className="btn-acento mt-6">{t('catalogo.verLibro')}</Link>
             </div>
         </section>
     )
@@ -52,6 +55,7 @@ function Esqueleto() {
 export default function Catalogo() {
     const [searchParams] = useSearchParams()
     const query = searchParams.get('q') || ''
+    const { t } = useTranslation()
 
     const [catalogo, setCatalogo] = useState(null)
     const [resultados, setResultados] = useState([])
@@ -77,10 +81,10 @@ export default function Catalogo() {
     if (query) {
         return (
             <div>
-                <p className="etiqueta mb-2">Libros</p>
+                <p className="etiqueta mb-2">{t('catalogo.libros')}</p>
                 <h1 className="font-serif text-4xl text-texto mb-10">«{query}»</h1>
-                {cargando ? <p className="text-texto-sec">Buscando…</p> : resultados.length === 0 ? (
-                    <p className="font-serif text-xl text-texto-sec">Ningún libro coincide con «{query}».</p>
+                {cargando ? <p className="text-texto-sec">{t('comun.buscando')}</p> : resultados.length === 0 ? (
+                    <p className="font-serif text-xl text-texto-sec">{t('catalogo.ningunoCoincide', { q: query })}</p>
                 ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-5 gap-y-8">
                         {resultados.map((libro) => <LibroCard key={libro.idlibro} libro={libro} className="w-full" />)}
@@ -91,7 +95,7 @@ export default function Catalogo() {
     }
 
     if (cargando) return <Esqueleto />
-    if (!catalogo) return <p className="text-texto-sec">No se ha podido cargar el catálogo</p>
+    if (!catalogo) return <p className="text-texto-sec">{t('catalogo.errorCargar')}</p>
 
     return (
         <div>
@@ -102,14 +106,14 @@ export default function Catalogo() {
                     {catalogo.categorias.map((c) => (
                         <Link key={c.slug} to={`/catalogo/categoria/${c.slug}`}
                               className="flex-shrink-0 border border-linea hover:border-texto-ter hover:text-texto text-texto-sec text-sm px-3 py-1.5 rounded">
-                            {c.nombre}
+                            {nombreCategoriaSlug(c.slug, c.nombre)}
                         </Link>
                     ))}
                 </div>
             )}
 
             {catalogo.filas.map((fila) => (
-                <FilaLibros key={fila.clave} titulo={fila.titulo} libros={fila.libros}
+                <FilaLibros key={fila.clave} titulo={tituloFila(fila)} libros={fila.libros}
                             verTodo={fila.slugCategoria ? `/catalogo/categoria/${fila.slugCategoria}` : null} />
             ))}
         </div>

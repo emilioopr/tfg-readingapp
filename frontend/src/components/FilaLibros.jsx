@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import Portada from './Portada'
 import { formatoMedia } from '../utils/notas'
+import { useTranslation } from 'react-i18next'
 
 export function PortadaLibro({ libro, className = 'w-36' }) {
     return (
@@ -22,6 +23,7 @@ export function PortadaLibro({ libro, className = 'w-36' }) {
 const claseFlecha = 'w-8 h-8 rounded-full border border-linea flex items-center justify-center text-texto-sec hover:text-texto hover:border-texto-ter disabled:opacity-30 disabled:pointer-events-none'
 
 export default function FilaLibros({ titulo, libros, verTodo }) {
+    const { t } = useTranslation()
     const scrollRef = useRef(null)
     const [puedeIzquierda, setPuedeIzquierda] = useState(false)
     const [puedeDerecha, setPuedeDerecha] = useState(false)
@@ -50,7 +52,7 @@ export default function FilaLibros({ titulo, libros, verTodo }) {
                 <h2 className="etiqueta">{titulo}</h2>
                 <div className="flex items-center gap-4">
                     {verTodo && (
-                        <Link to={verTodo} className="text-xs text-texto-sec hover:text-acento">Ver todo</Link>
+                        <Link to={verTodo} className="text-xs text-texto-sec hover:text-acento">{t('comun.verTodo')}</Link>
                     )}
                     {(puedeIzquierda || puedeDerecha) && (
                         <div className="hidden sm:flex gap-2">

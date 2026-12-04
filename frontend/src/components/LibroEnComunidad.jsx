@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom'
 import { UsersThree } from '@phosphor-icons/react'
 import api from '../api/axios'
 import FilaLibros from './FilaLibros'
-
-const ESTADOS = { LEIDO: 'Lo ha leído', LEYENDO: 'Lo está leyendo', PENDIENTE: 'Quiere leerlo', ABANDONADO: 'Lo dejó' }
+import { useTranslation } from 'react-i18next'
 
 export default function LibroEnComunidad({ libro }) {
     const [social, setSocial] = useState({ amigos: [], clubs: [] })
+    const { t } = useTranslation()
     const [delAutor, setDelAutor] = useState([])
 
     useEffect(() => {
@@ -25,7 +25,7 @@ export default function LibroEnComunidad({ libro }) {
                 <section className="border-t border-linea pt-8 mb-12 grid gap-10 md:grid-cols-2">
                     {social.amigos.length > 0 && (
                         <div>
-                            <h2 className="etiqueta mb-4">Personas que sigues</h2>
+                            <h2 className="etiqueta mb-4">{t('comunidad.personasQueSigues')}</h2>
                             <ul className="space-y-3">
                                 {social.amigos.slice(0, 8).map(a => (
                                     <li key={a.idusuario} className="flex items-center gap-3 text-sm">
@@ -37,16 +37,16 @@ export default function LibroEnComunidad({ libro }) {
                                             </span>
                                         )}
                                         <Link to={`/usuario/${a.idusuario}`} className="text-texto hover:text-acento">{a.nombre}</Link>
-                                        <span className="text-texto-ter">{ESTADOS[a.estado]}</span>
+                                        <span className="text-texto-ter">{t(`comunidad.${a.estado}`)}</span>
                                     </li>
                                 ))}
                             </ul>
-                            {social.amigos.length > 8 && <p className="text-texto-ter text-xs mt-3">y {social.amigos.length - 8} más</p>}
+                            {social.amigos.length > 8 && <p className="text-texto-ter text-xs mt-3">{t('comunidad.yMas', { n: social.amigos.length - 8 })}</p>}
                         </div>
                     )}
                     {social.clubs.length > 0 && (
                         <div>
-                            <h2 className="etiqueta mb-4">Clubs que lo están leyendo</h2>
+                            <h2 className="etiqueta mb-4">{t('comunidad.clubsLeyendo')}</h2>
                             <ul className="space-y-3">
                                 {social.clubs.map(c => (
                                     <li key={c.idclub}>
@@ -54,7 +54,7 @@ export default function LibroEnComunidad({ libro }) {
                                             <UsersThree size={18} className="text-texto-ter" />
                                             <span className="text-texto group-hover:text-acento">{c.nombre}</span>
                                             <span className="text-texto-ter">
-                                                {c.numMiembros} {c.numMiembros === 1 ? 'miembro' : 'miembros'}{c.miRol && ' · Estás dentro'}
+                                                {t('comun.miembros', { count: c.numMiembros })}{c.miRol && t('comunidad.estasDentro')}
                                             </span>
                                         </Link>
                                     </li>
@@ -65,7 +65,7 @@ export default function LibroEnComunidad({ libro }) {
                 </section>
             )}
             {delAutor.length > 0 && (
-                <FilaLibros titulo={`Más de ${libro.nombreAutor}`} libros={delAutor} verTodo={`/autor/${libro.idautor}`} />
+                <FilaLibros titulo={t('comunidad.masDe', { autor: libro.nombreAutor })} libros={delAutor} verTodo={`/autor/${libro.idautor}`} />
             )}
         </>
     )

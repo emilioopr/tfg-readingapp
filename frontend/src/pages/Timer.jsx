@@ -5,9 +5,11 @@ import { useNotificaciones } from '../context/NotificacionesContext'
 import api from '../api/axios'
 import { Play, Pause, ArrowCounterClockwise, Check } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function Timer() {
     const { avisar } = useAvisos()
+    const { t } = useTranslation()
 
     const [modo, setModo] = useState('libre')
     const [objetivoMinutos, setObjetivoMinutos] = useState(30)
@@ -70,7 +72,7 @@ export default function Timer() {
         try {
             await api.post('/sesiones-lectura/iniciar')
         } catch (err) {
-            avisar(err.response?.data?.mensaje || 'No se ha podido iniciar la sesión')
+            avisar(err.response?.data?.mensaje || t('timer.errorIniciar'))
             return
         }
         setActivo(true)
@@ -155,7 +157,7 @@ export default function Timer() {
             setSesionTerminada(true)
             setGuardado(true)
         } catch (err) {
-            avisar(err.response?.data?.mensaje || 'Error al guardar')
+            avisar(err.response?.data?.mensaje || t('timer.errorGuardar'))
             setSesionTerminada(true)
             setGuardado(false)
         } finally {
@@ -183,46 +185,46 @@ export default function Timer() {
 
     return (
         <div className="max-w-xl mx-auto">
-            <h1 className="font-serif text-4xl sm:text-5xl leading-none text-texto text-center">Sesión de lectura</h1>
+            <h1 className="font-serif text-4xl sm:text-5xl leading-none text-texto text-center">{t('timer.titulo')}</h1>
             <p className="text-texto-sec text-sm text-center mt-4 mb-10 max-w-md mx-auto">
-                Cronometra el rato que lees. Al terminar se guarda solo y cuenta para tus retos de horas. Si cambias de pestaña, se pausa: así el tiempo es de verdad.
+                {t('timer.texto')}
             </p>
 
             {!activo && !sesionTerminada && (
                 <div className="space-y-8">
                     <div className="border-y border-linea py-6 space-y-6">
                         <div>
-                            <h3 className="etiqueta mb-3">Modo</h3>
-                            <div className="flex gap-3" role="group" aria-label="Modo">
+                            <h3 className="etiqueta mb-3">{t('timer.modo')}</h3>
+                            <div className="flex gap-3" role="group" aria-label={t('timer.modo')}>
                                 <button onClick={() => setModo('libre')} aria-pressed={modo === 'libre'} className={opcion(modo === 'libre')}>
-                                    Contador libre
+                                    {t('timer.libre')}
                                 </button>
                                 <button onClick={() => setModo('objetivo')} aria-pressed={modo === 'objetivo'} className={opcion(modo === 'objetivo')}>
-                                    Temporizador
+                                    {t('timer.temporizador')}
                                 </button>
                             </div>
                         </div>
 
                         {modo === 'objetivo' && (
                             <div>
-                                <h3 className="etiqueta mb-3">Duración</h3>
+                                <h3 className="etiqueta mb-3">{t('timer.duracion')}</h3>
                                 <div className="flex items-center gap-3">
                                     <input type="number" value={objetivoMinutos} aria-label="Duración"
                                            onChange={(e) => setObjetivoMinutos(parseInt(e.target.value) || 1)}
                                            min="1" max={unidadTiempo === 'horas' ? 8 : 480}
                                            className="campo w-24 text-center font-serif text-2xl" />
-                                    <div className="flex gap-2" role="group" aria-label="Unidad">
+                                    <div className="flex gap-2" role="group" aria-label={t('timer.unidad')}>
                                         <button onClick={() => setUnidadTiempo('minutos')} aria-pressed={unidadTiempo === 'minutos'}
-                                                className={opcion(unidadTiempo === 'minutos')}>Minutos</button>
+                                                className={opcion(unidadTiempo === 'minutos')}>{t('timer.minutos')}</button>
                                         <button onClick={() => setUnidadTiempo('horas')} aria-pressed={unidadTiempo === 'horas'}
-                                                className={opcion(unidadTiempo === 'horas')}>Horas</button>
+                                                className={opcion(unidadTiempo === 'horas')}>{t('timer.horas')}</button>
                                     </div>
                                 </div>
                             </div>
                         )}
                     </div>
 
-                    <button onClick={iniciar} className="btn-acento w-full py-3 text-base">Empezar a leer</button>
+                    <button onClick={iniciar} className="btn-acento w-full py-3 text-base">{t('timer.empezar')}</button>
                 </div>
             )}
 
@@ -242,18 +244,18 @@ export default function Timer() {
                                 {formatTiempo(segundos)}
                             </span>
                             {modo === 'objetivo' && activo && !sesionTerminada && (
-                                <span className="text-texto-ter text-xs mt-2">por delante</span>
+                                <span className="text-texto-ter text-xs mt-2">{t('timer.porDelante')}</span>
                             )}
                             {guardando && (
-                                <span className="text-texto-sec text-sm mt-2">Guardando…</span>
+                                <span className="text-texto-sec text-sm mt-2">{t('comun.guardando')}</span>
                             )}
                         </div>
                     </div>
 
                     {pausadoPorTab && (
                         <div className="border-t-2 border-acento bg-superficie px-4 py-3 mb-6 text-left rounded">
-                            <p className="text-texto text-sm">En pausa: te has ido de la página.</p>
-                            <p className="text-texto-sec text-xs mt-1">Vuelve a esta pestaña para seguir contando.</p>
+                            <p className="text-texto text-sm">{t('timer.enPausa')}</p>
+                            <p className="text-texto-sec text-xs mt-1">{t('timer.vuelve')}</p>
                         </div>
                     )}
 
@@ -261,15 +263,15 @@ export default function Timer() {
                         <div className="flex items-center justify-center gap-3">
                             {pausado ? (
                                 <button onClick={reanudar} className="btn-primario px-6 py-3">
-                                    <Play size={16} weight="fill" /> Reanudar
+                                    <Play size={16} weight="fill" /> {t('timer.reanudar')}
                                 </button>
                             ) : (
                                 <button onClick={pausar} className="btn-secundario px-6 py-3">
-                                    <Pause size={16} weight="fill" /> Pausar
+                                    <Pause size={16} weight="fill" /> {t('timer.pausar')}
                                 </button>
                             )}
-                            <button onClick={terminar} className="btn-acento px-6 py-3">Terminar</button>
-                            <button onClick={resetear} className="text-texto-sec hover:text-texto p-3" aria-label="Empezar de cero" title="Empezar de cero">
+                            <button onClick={terminar} className="btn-acento px-6 py-3">{t('timer.terminar')}</button>
+                            <button onClick={resetear} className="text-texto-sec hover:text-texto p-3" aria-label={t('timer.deCero')} title={t('timer.deCero')}>
                                 <ArrowCounterClockwise size={20} />
                             </button>
                         </div>
@@ -280,20 +282,20 @@ export default function Timer() {
                             {guardado ? (
                                 <div className="border-y border-linea py-6">
                                     <p className="font-serif text-2xl text-texto">
-                                        {getMinutosLeidos()} {getMinutosLeidos() === 1 ? 'minuto' : 'minutos'} de lectura guardados.
+                                        {t('timer.guardados', { count: getMinutosLeidos() })}
                                     </p>
                                     <p className="text-texto-sec text-sm mt-1 flex items-center justify-center gap-1.5">
-                                        <Check size={14} className="text-exito" /> Ya cuentan para tus retos y tu racha.
+                                        <Check size={14} className="text-exito" /> {t('timer.cuentan')}
                                     </p>
                                 </div>
                             ) : (
                                 <div className="border-y border-linea py-6">
-                                    <p className="font-serif text-xl text-texto-sec">Ha sido demasiado corta para guardarla. Menos de un minuto no cuenta.</p>
+                                    <p className="font-serif text-xl text-texto-sec">{t('timer.corta')}</p>
                                 </div>
                             )}
                             <div className="flex gap-3 justify-center">
-                                <button onClick={resetear} className="btn-acento px-6 py-3">Otra sesión</button>
-                                <Link to="/" className="btn-secundario px-6 py-3">Volver al inicio</Link>
+                                <button onClick={resetear} className="btn-acento px-6 py-3">{t('timer.otra')}</button>
+                                <Link to="/" className="btn-secundario px-6 py-3">{t('timer.volverInicio')}</Link>
                             </div>
                         </div>
                     )}

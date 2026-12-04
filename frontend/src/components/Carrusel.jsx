@@ -1,8 +1,10 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { useTranslation } from 'react-i18next'
 
 export default function Carrusel({ titulo, children }) {
     const pista = useRef(null)
+    const { t } = useTranslation()
     const [puede, setPuede] = useState({ izq: false, der: false })
 
     const medir = useCallback(() => {
@@ -30,8 +32,8 @@ export default function Carrusel({ titulo, children }) {
                 {titulo}
                 {(puede.izq || puede.der) && (
                     <div className="flex gap-2">
-                        <button onClick={() => mover(-1)} disabled={!puede.izq} className={claseFlecha} aria-label="Anteriores"><CaretLeft size={14} /></button>
-                        <button onClick={() => mover(1)} disabled={!puede.der} className={claseFlecha} aria-label="Siguientes"><CaretRight size={14} /></button>
+                        <button onClick={() => mover(-1)} disabled={!puede.izq} className={claseFlecha} aria-label={t('comun.anteriores')}><CaretLeft size={14} /></button>
+                        <button onClick={() => mover(1)} disabled={!puede.der} className={claseFlecha} aria-label={t('comun.siguientes')}><CaretRight size={14} /></button>
                     </div>
                 )}
             </div>

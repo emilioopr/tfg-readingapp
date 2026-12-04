@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import api from '../api/axios'
+import { useTranslation } from 'react-i18next'
 
 function descargar(blob, nombre) {
     const url = URL.createObjectURL(blob)
@@ -12,6 +13,7 @@ function descargar(blob, nombre) {
 
 export default function ImportarExportar({ soloImportar = false }) {
     const [estado, setEstado] = useState(null)
+    const { t } = useTranslation()
     const [error, setError] = useState('')
     const [exportando, setExportando] = useState(false)
     const input = useRef(null)
@@ -42,7 +44,7 @@ export default function ImportarExportar({ soloImportar = false }) {
         try {
             const res = await api.post('/importacion', datos)
             setEstado(res.data)
-        } catch (err) { setError(err.response?.data?.mensaje || 'No se ha podido leer el archivo') }
+        } catch (err) { setError(err.response?.data?.mensaje || t('importar.errorLeer')) }
     }
 
     const exportar = async () => {
@@ -50,7 +52,7 @@ export default function ImportarExportar({ soloImportar = false }) {
         try {
             const res = await api.get('/importacion/exportar', { responseType: 'blob' })
             descargar(res.data, 'bookmark-biblioteca.csv')
-        } catch { setError('No se ha podido exportar tu biblioteca. Inténtalo de nuevo.') }
+        } catch { setError(t('importar.errorExportar')) }
         finally { setExportando(false) }
     }
 
@@ -60,18 +62,17 @@ export default function ImportarExportar({ soloImportar = false }) {
     return (
         <div className="space-y-4 max-w-md">
             <div>
-                <p className="text-texto text-sm mb-2">Trae tus lecturas desde Goodreads o StoryGraph</p>
+                <p className="text-texto text-sm mb-2">{t('importar.trae')}</p>
                 <ul className="text-texto-sec text-xs space-y-1 mb-3 list-disc pl-4">
-                    <li><strong className="text-texto font-medium">Goodreads:</strong> Mis libros → Importar y exportar → Exportar biblioteca.</li>
-                    <li><strong className="text-texto font-medium">StoryGraph:</strong> Gestionar cuenta → Gestiona tus datos → Exportar StoryGraph Library.</li>
+                    <li><strong className="text-texto font-medium">Goodreads:</strong> {t('importar.goodreads')}</li>
+                    <li><strong className="text-texto font-medium">StoryGraph:</strong> {t('importar.storygraph')}</li>
                 </ul>
                 <p className="text-texto-ter text-xs mb-3">
-                    Se importan tus estanterías, notas y reseñas (como privadas). No cuentan para tu racha ni tus retos.
-                    Si un libro ya está en tus estanterías, se salta.
+                    {t('importar.explicacion')}
                 </p>
                 <input ref={input} type="file" accept=".csv,text/csv" onChange={subir} className="hidden" />
                 <button onClick={() => input.current?.click()} disabled={enCurso} className="btn-secundario">
-                    {enCurso ? 'Importando…' : 'Subir archivo CSV'}
+                    {enCurso ? t('importar.importando') : t('importar.subir')}
                 </button>
             </div>
 
@@ -81,7 +82,7 @@ export default function ImportarExportar({ soloImportar = false }) {
                         <div className="h-full bg-acento transition-all" style={{ width: `${Math.round(100 * estado.procesados / estado.total)}%` }} />
                     </div>
                     <p className="text-texto-sec text-xs mt-1.5">
-                        {estado.procesados} de {estado.total} libros. Puedes salir de esta página: la importación sigue.
+                        {t('importar.progreso', { n: estado.procesados, total: estado.total })}
                     </p>
                 </div>
             )}
@@ -89,14 +90,14 @@ export default function ImportarExportar({ soloImportar = false }) {
             {terminado && (
                 <div className="text-sm" role="status">
                     <p className="text-exito">
-                        {estado.importados} {estado.importados === 1 ? 'libro importado' : 'libros importados'}
-                        {estado.yaEstaban > 0 && `, ${estado.yaEstaban} ya estaban`}
-                        {estado.noEncontrados.length > 0 && ` y ${estado.noEncontrados.length} no encontrados`}.
+                        {t('importar.importados', { count: estado.importados })}
+                        {estado.yaEstaban > 0 && t('importar.yaEstaban', { n: estado.yaEstaban })}
+                        {estado.noEncontrados.length > 0 && t('importar.noEncontrados', { n: estado.noEncontrados.length })}.
                     </p>
-                    {estado.aviso && <p className="text-acento mt-1">{estado.aviso}</p>}
+                    {estado.aviso && <p className="text-acento mt-1">{t('importar.cuotaAgotada')}</p>}
                     {estado.noEncontrados.length > 0 && (
                         <details className="mt-2 text-texto-sec">
-                            <summary className="cursor-pointer text-xs">Ver los no encontrados (puedes añadirlos desde el buscador)</summary>
+                            <summary className="cursor-pointer text-xs">{t('importar.verNoEncontrados')}</summary>
                             <ul className="mt-2 list-disc pl-5 text-xs space-y-0.5">
                                 {estado.noEncontrados.map(l => <li key={l}>{l}</li>)}
                             </ul>
@@ -108,10 +109,10 @@ export default function ImportarExportar({ soloImportar = false }) {
             {error && <p className="text-error text-sm">{error}</p>}
 
             {!soloImportar && <div className="border-t border-linea pt-4">
-                <p className="text-texto text-sm mb-1">Exporta tu biblioteca</p>
-                <p className="text-texto-ter text-xs mb-3">Un CSV con el formato de Goodreads, que puedes abrir con una hoja de cálculo o importar en otras apps.</p>
+                <p className="text-texto text-sm mb-1">{t('importar.exporta')}</p>
+                <p className="text-texto-ter text-xs mb-3">{t('importar.exportaTexto')}</p>
                 <button onClick={exportar} disabled={exportando} className="btn-secundario">
-                    {exportando ? 'Preparando…' : 'Exportar CSV'}
+                    {exportando ? t('comun.preparando') : t('importar.exportar')}
                 </button>
             </div>}
         </div>

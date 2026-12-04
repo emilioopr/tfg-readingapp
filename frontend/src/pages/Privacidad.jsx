@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom'
 import PaginaLegal from '../components/PaginaLegal'
 import { TITULAR } from '../utils/legal'
+import PrivacidadEn from './legal/PrivacidadEn'
+import { useTranslation } from 'react-i18next'
 
 export default function Privacidad() {
+    const { i18n } = useTranslation()
+    if (i18n.language !== 'es') return <PrivacidadEn />
     return (
         <PaginaLegal titulo="Política de privacidad">
             <p>
@@ -22,7 +26,7 @@ export default function Privacidad() {
             <ul>
                 <li><strong>Tu cuenta:</strong> nombre de usuario, email y contraseña. La contraseña nunca se guarda tal cual:
                     solo un resumen cifrado (BCrypt) que no permite recuperarla.</li>
-                <li><strong>Tu perfil:</strong> biografía y la dirección de tu foto, si las añades.</li>
+                <li><strong>Tu perfil:</strong> biografía y foto de perfil, si las añades. La foto se guarda en nuestra base de datos, reducida a 256×256 píxeles.</li>
                 <li><strong>Tu actividad de lectura:</strong> estanterías, progreso, edición elegida, sesiones de lectura, racha
                     y días protegidos.</li>
                 <li><strong>Lo que escribes:</strong> reseñas y sus comentarios, valoraciones, anotaciones y citas, listas, retos,
@@ -93,7 +97,7 @@ export default function Privacidad() {
             <h2>Qué se guarda en tu navegador</h2>
             <p>
                 Bookmark no usa cookies. Para mantener tu sesión iniciada guarda en el almacenamiento local de tu navegador tu
-                token de sesión y tus datos básicos de usuario. Es imprescindible para que la app funcione, por eso no te pedimos
+                token de sesión, tus datos básicos de usuario y el idioma elegido. Es imprescindible para que la app funcione, por eso no te pedimos
                 consentimiento. Se borra al cerrar sesión.
             </p>
 

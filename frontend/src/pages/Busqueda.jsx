@@ -6,6 +6,7 @@ import Portada from '../components/Portada'
 import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
 import { MagnifyingGlass } from '@phosphor-icons/react'
+import { useTranslation } from 'react-i18next'
 
 const SIZE = 24
 
@@ -19,7 +20,7 @@ const vacio = (texto) => <p className="font-serif text-xl text-texto-sec py-6">{
 
 const claveLibro = (l) => (l.externo ? `g-${l.idExterno}` : `l-${l.idlibro}`)
 
-const normalizar = (t) => (t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const normalizar = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim()
 const tituloPrincipal = (t) => normalizar((t || '').split(/[:.(/]/)[0])
 const palabrasAutor = (a) => normalizar(a).split(' ').filter(p => p.length >= 4)
@@ -28,13 +29,14 @@ const mismaObra = (a, b) => tituloPrincipal(a.titulo) === tituloPrincipal(b.titu
 
 function CajaBusqueda({ inicial, autoFocus, className = '' }) {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [texto, setTexto] = useState(inicial)
     return (
         <form role="search" className={`relative ${className}`}
               onSubmit={(e) => { e.preventDefault(); if (texto.trim()) navigate(`/buscar?q=${encodeURIComponent(texto.trim())}`) }}>
             <MagnifyingGlass aria-hidden size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-ter pointer-events-none" />
             <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} autoFocus={autoFocus}
-                   placeholder="Libros, autores o usuarios" aria-label="Buscar libros, autores o usuarios"
+                   placeholder={t('nav.buscadorPlaceholder')} aria-label={t('nav.buscadorAria')}
                    className="campo pl-10 py-2.5" />
         </form>
     )
@@ -45,6 +47,7 @@ const MAX_TANDAS_GOOGLE = 5
 
 export default function Busqueda() {
     const { avisar, avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const [searchParams] = useSearchParams()
     const query = searchParams.get('q') || ''
     const { usuario } = useAuth()
@@ -112,7 +115,7 @@ export default function Busqueda() {
 
             setHayMas(librosPendientes.current.length > 0 || !(localAgotado.current && googleAgotado.current))
         } catch (err) {
-            console.error('Error buscando libros:', err); avisarCarga(err, 'No se ha podido completar la búsqueda de libros.')
+            console.error('Error buscando libros:', err); avisarCarga(err, t('errores.buscarLibros'))
         } finally {
             if (id === busquedaId.current) {
                 setLoading(false)
@@ -120,7 +123,7 @@ export default function Busqueda() {
                 setCargandoMas(false)
             }
         }
-    }, [avisarCarga, acumularLibros, mostrarLibros, query, usuario])
+    }, [avisarCarga, acumularLibros, mostrarLibros, query, usuario, t])
 
     const verMas = async () => {
         setCargandoMas(true)
@@ -137,7 +140,7 @@ export default function Busqueda() {
             const res = await api.post(`/libros/importar/google/${libro.idExterno}`)
             navigate(`/libro/${res.data.idlibro}`)
         } catch (err) {
-            avisar(err.response?.data?.mensaje || 'No se pudo abrir el libro')
+            avisar(err.response?.data?.mensaje || t('busqueda.errorAbrir'))
         } finally {
             setAbriendo(null)
         }
@@ -154,17 +157,17 @@ export default function Busqueda() {
         try {
             const res = await api.get(`/autores/buscar?nombre=${encodeURIComponent(query)}`)
             setResultados(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido buscar autores.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.buscarAutores')) }
         finally { setLoading(false) }
-    }, [avisarCarga, query])
+    }, [avisarCarga, query, t])
 
     const buscarUsuarios = useCallback(async () => {
         try {
             const res = await api.get(`/usuarios/buscar?nombre=${encodeURIComponent(query)}`)
             setResultados(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido buscar usuarios.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.buscarUsuarios')) }
         finally { setLoading(false) }
-    }, [avisarCarga, query])
+    }, [avisarCarga, query, t])
 
     useEffect(() => {
         if (!query) return
@@ -199,22 +202,22 @@ export default function Busqueda() {
                 await api.post(`/usuarios/${idusuario}/seguir`)
                 setSeguidos(prev => [...prev, idusuario])
             }
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const tabs = [
-        { key: 'libros', label: 'Libros' },
-        { key: 'autores', label: 'Autores' },
-        ...(usuario ? [{ key: 'usuarios', label: 'Usuarios' }] : []),
+        { key: 'libros', label: t('busqueda.libros') },
+        { key: 'autores', label: t('busqueda.autores') },
+        ...(usuario ? [{ key: 'usuarios', label: t('busqueda.usuarios') }] : []),
     ]
 
     if (!query) {
         return (
             <div className="max-w-3xl mx-auto">
-                <h1 className="font-serif text-4xl leading-none text-texto mb-6">Buscar</h1>
+                <h1 className="font-serif text-4xl leading-none text-texto mb-6">{t('busqueda.titulo')}</h1>
                 <CajaBusqueda key="vacia" inicial="" autoFocus />
                 <p className="text-texto-sec text-sm mt-4">
-                    Busca por título, autor o nombre de usuario. Si un libro no está en el catálogo, lo buscamos en Google Books.
+                    {t('busqueda.ayuda')}
                 </p>
             </div>
         )
@@ -223,16 +226,16 @@ export default function Busqueda() {
     return (
         <div className="max-w-3xl mx-auto">
             <CajaBusqueda key={query} inicial={query} className="lg:hidden mb-6" />
-            <p className="etiqueta mb-2">Resultados para</p>
+            <p className="etiqueta mb-2">{t('busqueda.resultadosPara')}</p>
             <h1 className="font-serif text-4xl sm:text-5xl leading-tight tracking-tight text-texto mb-8 break-words">«{query}»</h1>
 
             <Pestanas pestanas={tabs} activa={tab} onCambiar={setTab} className="mb-2" />
 
-            {loading && <p className="text-texto-sec py-6">Buscando…</p>}
+            {loading && <p className="text-texto-sec py-6">{t('comun.buscando')}</p>}
 
             {!loading && tab === 'libros' && (
                 <>
-                    {resultados.length === 0 && !buscandoExternos ? vacio(`Ningún libro coincide con «${query}».`) : (
+                    {resultados.length === 0 && !buscandoExternos ? vacio(t('busqueda.sinLibros', { q: query })) : (
                         <div className="divide-y divide-linea">
                             {resultados.map((libro) => (
                                 <button key={claveLibro(libro)} type="button" onClick={() => abrirLibro(libro)}
@@ -244,14 +247,14 @@ export default function Busqueda() {
                                         <p className="text-texto-sec text-sm mt-0.5">
                                             {libro.nombreAutor}
                                             {libro.genero && <span className="text-texto-ter"> · {libro.genero}</span>}
-                                            {libro.numPaginas && <span className="text-texto-ter"> · {libro.numPaginas} pág.</span>}
+                                            {libro.numPaginas && <span className="text-texto-ter"> · {t('busqueda.pag', { n: libro.numPaginas })}</span>}
                                         </p>
                                         {libro.sinopsis && (
                                             <p className="text-texto-sec text-sm mt-2 line-clamp-2">{libro.sinopsis}</p>
                                         )}
                                     </div>
                                     {abriendo === libro.idExterno && (
-                                        <span className="absolute inset-0 bg-fondo/70 flex items-center justify-center text-texto text-sm">Abriendo…</span>
+                                        <span className="absolute inset-0 bg-fondo/70 flex items-center justify-center text-texto text-sm">{t('busqueda.abriendo')}</span>
                                     )}
                                 </button>
                             ))}
@@ -259,13 +262,13 @@ export default function Busqueda() {
                     )}
 
                     {buscandoExternos && (
-                        <p className="text-texto-sec text-sm text-center mt-6">Buscando más resultados…</p>
+                        <p className="text-texto-sec text-sm text-center mt-6">{t('busqueda.buscandoMas')}</p>
                     )}
 
                     {hayMas && !buscandoExternos && resultados.length > 0 && (
                         <div className="text-center mt-8">
                             <button onClick={verMas} disabled={cargandoMas} className="btn-secundario">
-                                {cargandoMas ? 'Cargando…' : 'Ver más'}
+                                {cargandoMas ? t('comun.cargando') : t('comun.verMas')}
                             </button>
                         </div>
                     )}
@@ -273,7 +276,7 @@ export default function Busqueda() {
             )}
 
             {!loading && tab === 'autores' && (
-                resultados.length === 0 ? vacio(`Ningún autor coincide con «${query}».`) : (
+                resultados.length === 0 ? vacio(t('busqueda.sinAutores', { q: query })) : (
                     <div className="divide-y divide-linea">
                         {resultados.map((autor) => (
                             <Link key={autor.idautor} to={`/autor/${autor.idautor}`} className="py-4 flex items-center gap-4 group">
@@ -289,7 +292,7 @@ export default function Busqueda() {
             )}
 
             {!loading && tab === 'usuarios' && (
-                resultados.length === 0 ? vacio(`Nadie se llama «${query}» por aquí.`) : (
+                resultados.length === 0 ? vacio(t('busqueda.sinUsuarios', { q: query })) : (
                     <div className="divide-y divide-linea">
                         {resultados.map((u) => (
                             <div key={u.idusuario} className="py-4 flex items-center gap-4">
@@ -297,13 +300,13 @@ export default function Busqueda() {
                                     <Avatar src={u.avatar} nombre={u.nombre} />
                                     <div className="min-w-0">
                                         <p className="font-serif text-lg text-texto group-hover:text-acento truncate">{u.nombre}</p>
-                                        <p className="text-texto-sec text-sm">{u.seguidores || 0} seguidores</p>
+                                        <p className="text-texto-sec text-sm">{t('comun.seguidores', { count: u.seguidores || 0 })}</p>
                                     </div>
                                 </Link>
                                 {usuario && u.idusuario !== usuario.id && (
                                     <button onClick={() => toggleSeguir(u.idusuario)}
                                             className={`flex-shrink-0 ${seguidos.includes(u.idusuario) ? 'btn-secundario' : 'btn-acento'}`}>
-                                        {seguidos.includes(u.idusuario) ? 'Siguiendo' : 'Seguir'}
+                                        {seguidos.includes(u.idusuario) ? t('comun.siguiendo') : t('comun.seguir')}
                                     </button>
                                 )}
                             </div>

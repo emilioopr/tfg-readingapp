@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 export const ETIQUETAS = [
     'MELANCOLICO', 'TRISTE', 'ALEGRE', 'OSCURO', 'ESPERANZADOR',
     'TENSO', 'ROMANTICO', 'DIVERTIDO', 'REFLEXIVO', 'INQUIETANTE',
@@ -5,6 +7,4 @@ export const ETIQUETAS = [
     'PERTURBADOR', 'RECONFORTANTE', 'AVENTURERO', 'POETICO', 'PROVOCADOR',
 ]
 
-const CON_TILDE = { MELANCOLICO: 'melancólico', ROMANTICO: 'romántico', NOSTALGICO: 'nostálgico', EPICO: 'épico', INTIMO: 'íntimo', POETICO: 'poético' }
-
-export const nombreEtiqueta = (valor) => CON_TILDE[valor?.toUpperCase()] || valor?.toLowerCase()
+export const nombreEtiqueta = (valor) => i18n.t(`etiqueta.${valor?.toUpperCase()}`, { defaultValue: valor?.toLowerCase() })

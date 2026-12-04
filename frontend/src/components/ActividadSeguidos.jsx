@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import Portada from './Portada'
 import { useAvisos } from '../context/AvisosContext'
+import { Trans, useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 
 const EN_INICIO = 5
 
@@ -12,10 +14,10 @@ function haceCuanto(fechaIso) {
     const dia = new Date(fechaIso.slice(0, 10) + 'T00:00:00')
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0)
     const dias = Math.round((hoy - dia) / 86400000)
-    if (dias <= 0) return 'Hoy'
-    if (dias === 1) return 'Ayer'
-    if (dias < 7) return `Hace ${dias} días`
-    return dia.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+    if (dias <= 0) return i18n.t('fechas.hoy')
+    if (dias === 1) return i18n.t('fechas.ayer')
+    if (dias < 7) return i18n.t('fechas.haceDias', { count: dias })
+    return dia.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })
 }
 
 function Avatar({ e }) {
@@ -29,22 +31,19 @@ function Avatar({ e }) {
 }
 
 function Descripcion({ e }) {
-    const libro = <Link to={`/libro/${e.idlibro}`} className="font-serif italic text-texto hover:text-acento">{e.tituloLibro}</Link>
-    switch (e.tipo) {
-        case 'EMPEZO': return <>ha empezado a leer {libro}</>
-        case 'TERMINO': return <>ha terminado {libro}</>
-        case 'QUIERE_LEER': return <>quiere leer {libro}</>
-        case 'RESENA': return (
-            <>
-                ha <Link to={`/resena/${e.idresena}`} className="hover:text-acento transition-colors underline decoration-linea underline-offset-2">reseñado</Link> {libro}
-                {e.puntuacion != null && <span className="text-acento ml-1.5">★ {Number(e.puntuacion).toLocaleString('es-ES')}</span>}
-            </>
-        )
-        case 'RETO_CONSEGUIDO': return (
-            <>ha conseguido el reto <Link to="/retos" className="text-texto hover:text-acento">«{e.tituloReto}»</Link></>
-        )
-        default: return null
-    }
+    const { i18n: { language } } = useTranslation()
+    if (!['EMPEZO', 'TERMINO', 'QUIERE_LEER', 'RESENA', 'RETO_CONSEGUIDO'].includes(e.tipo)) return null
+    return (
+        <>
+            <Trans i18nKey={`actividad.${e.tipo}`} values={{ titulo: e.tituloLibro, reto: e.tituloReto }}
+                   components={{
+                       libro: <Link to={`/libro/${e.idlibro}`} className="font-serif italic text-texto hover:text-acento" />,
+                       enlace: <Link to={`/resena/${e.idresena}`} className="hover:text-acento transition-colors underline decoration-linea underline-offset-2" />,
+                       reto: <Link to="/retos" className="text-texto hover:text-acento" />,
+                   }} />
+            {e.tipo === 'RESENA' && e.puntuacion != null && <span className="text-acento ml-1.5">★ {Number(e.puntuacion).toLocaleString(language)}</span>}
+        </>
+    )
 }
 
 export function FilaActividad({ e }) {
@@ -72,14 +71,15 @@ const claveEvento = (e) => `${e.tipo}-${e.idusuario}-${e.idlibro ?? e.idreto}-${
 export default function ActividadSeguidos() {
     const { avisarCarga } = useAvisos()
     const { usuario } = useAuth()
+    const { t } = useTranslation()
     const [datos, setDatos] = useState(null)
 
     useEffect(() => {
         if (!usuario) return
         api.get(`/actividad/seguidos?page=0&size=${EN_INICIO}`)
             .then(res => setDatos(res.data))
-            .catch(err => { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar la actividad de las personas que sigues.') })
-    }, [avisarCarga, usuario])
+            .catch(err => { console.error('Error:', err); avisarCarga(err, t('actividad.error')) })
+    }, [avisarCarga, usuario, t])
 
     if (!datos) return null
     const eventos = datos.eventos || []
@@ -87,19 +87,19 @@ export default function ActividadSeguidos() {
     return (
         <section className="border-t border-linea pt-8 mb-12">
             <div className="flex items-baseline justify-between mb-4">
-                <h2 className="etiqueta">Actividad de las personas que sigues</h2>
+                <h2 className="etiqueta">{t('actividad.titulo')}</h2>
                 {datos.hayMas && (
-                    <Link to="/actividad" className="text-xs text-texto-sec hover:text-acento">Ver toda la actividad</Link>
+                    <Link to="/actividad" className="text-xs text-texto-sec hover:text-acento">{t('actividad.verToda')}</Link>
                 )}
             </div>
             {eventos.length === 0 ? (
                 <div className="py-6">
-                    <p className="font-serif text-xl text-texto">Todavía no sigues a nadie que esté leyendo.</p>
+                    <p className="font-serif text-xl text-texto">{t('actividad.vacio')}</p>
                     <p className="text-texto-sec text-sm mt-1">
-                        Aquí verás qué empiezan, qué terminan y qué retos consiguen. Empieza por alguno de estos lectores:
+                        {t('actividad.vacioTexto')}
                     </p>
                     <div className="max-w-xl mt-5">
-                        <LectoresSugeridos limite={5} vacio="Aún no hay lectores que sugerirte. Búscalos en el buscador, en «Usuarios»." />
+                        <LectoresSugeridos limite={5} vacio={t('actividad.sinSugeridos')} />
                     </div>
                 </div>
             ) : (

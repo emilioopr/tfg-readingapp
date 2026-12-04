@@ -4,9 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function Conexiones() {
     const { avisar, avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [searchParams, setSearchParams] = useSearchParams()
     const tab = searchParams.get('tab') === 'seguidos' ? 'seguidos' : 'seguidores'
@@ -25,11 +27,11 @@ export default function Conexiones() {
                 ])
                 setSeguidores(seguidoresRes.data || [])
                 setSeguidos(seguidosRes.data || [])
-            } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar tus seguidores y seguidos.') }
+            } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.conexiones')) }
             finally { setCargando(false) }
         }
         cargar()
-    }, [avisarCarga, usuario])
+    }, [avisarCarga, usuario, t])
 
     const idsSeguidos = new Set(seguidos.map(u => u.idusuario))
 
@@ -42,27 +44,27 @@ export default function Conexiones() {
                 await api.post(`/usuarios/${otro.idusuario}/seguir`)
                 setSeguidos(prev => [...prev, otro])
             }
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     if (!usuario) return <Navigate to="/login" />
 
     const lista = tab === 'seguidores' ? seguidores : seguidos
     const tabs = [
-        { key: 'seguidores', label: 'Seguidores', total: seguidores.length },
-        { key: 'seguidos', label: 'Seguidos', total: seguidos.length },
+        { key: 'seguidores', label: t('conexiones.seguidores'), total: seguidores.length },
+        { key: 'seguidos', label: t('conexiones.seguidos'), total: seguidos.length },
     ]
 
     return (
         <div className="max-w-2xl mx-auto">
-            <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto mb-8">Seguidores y seguidos</h1>
+            <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto mb-8">{t('conexiones.titulo')}</h1>
 
             <Pestanas activa={tab} onCambiar={(k) => setSearchParams({ tab: k })} className="mb-2"
-                      pestanas={tabs.map((t) => ({ key: t.key, label: <>{t.label} {!cargando && <span className="text-texto-ter font-normal tabular-nums ml-1">{t.total}</span>}</> }))} />
+                      pestanas={tabs.map((p) => ({ key: p.key, label: <>{p.label} {!cargando && <span className="text-texto-ter font-normal tabular-nums ml-1">{p.total}</span>}</> }))} />
 
-            {cargando ? <p className="text-texto-sec py-6">Cargando…</p> : lista.length === 0 ? (
+            {cargando ? <p className="text-texto-sec py-6">{t('comun.cargando')}</p> : lista.length === 0 ? (
                 <p className="font-serif text-xl text-texto-sec py-6">
-                    {tab === 'seguidores' ? 'Todavía no te sigue nadie.' : 'Todavía no sigues a nadie. Búscalos en el buscador, en «Usuarios».'}
+                    {tab === 'seguidores' ? t('conexiones.sinSeguidores') : t('conexiones.sinSeguidos')}
                 </p>
             ) : (
                 <div className="divide-y divide-linea">
@@ -85,7 +87,7 @@ export default function Conexiones() {
                                 </Link>
                                 <button onClick={() => toggleSeguir(u)}
                                         className={`flex-shrink-0 ${loSigo ? 'btn-secundario' : 'btn-acento'}`}>
-                                    {loSigo ? 'Dejar de seguir' : 'Seguir también'}
+                                    {loSigo ? t('perfil.dejarSeguir') : t('conexiones.seguirTambien')}
                                 </button>
                             </div>
                         )

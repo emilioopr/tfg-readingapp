@@ -14,11 +14,13 @@ import BotonDenunciar from '../components/BotonDenunciar'
 import Balda from '../components/Balda'
 import Carrusel from '../components/Carrusel'
 import { useAvisos } from '../context/AvisosContext'
+import i18next from '../i18n'
+import { useTranslation, Trans } from 'react-i18next'
 
 const formatoCorto = (n) => {
     if (n == null) return 0
     const corto = (valor, sufijo) =>
-        (Math.floor(valor * 10) / 10).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + sufijo
+        (Math.floor(valor * 10) / 10).toLocaleString(i18next.language, { maximumFractionDigits: 1 }) + sufijo
     if (n >= 1_000_000) return corto(n / 1_000_000, 'M')
     if (n >= 1_000) return corto(n / 1_000, 'K')
     return n
@@ -26,6 +28,7 @@ const formatoCorto = (n) => {
 
 export default function Perfil() {
     const { avisar, avisarCarga, confirmar } = useAvisos()
+    const { t, i18n } = useTranslation()
     const { id } = useParams()
     const { usuario } = useAuth()
     const perfilId = id ? parseInt(id) : usuario?.id
@@ -41,7 +44,7 @@ export default function Perfil() {
     const [listasPublicas, setListasPublicas] = useState([])
     const [searchParams, setSearchParams] = useSearchParams()
     const tab = searchParams.get('tab') || 'libros'
-    const setTab = (t) => setSearchParams(t === 'libros' ? {} : { tab: t }, { replace: true })
+    const setTab = (k) => setSearchParams(k === 'libros' ? {} : { tab: k }, { replace: true })
     const [leyendoLibros, setLeyendoLibros] = useState([])
     const [leidosLibros, setLeidosLibros] = useState([])
     const [pendientesLibros, setPendientesLibros] = useState([])
@@ -52,9 +55,9 @@ export default function Perfil() {
 
     const cargarPerfil = useCallback(async () => {
         try { const res = await api.get(`/usuarios/${perfilId}`); setPerfil(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar el perfil.') }
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorCargar')) }
         finally { setLoading(false) }
-    }, [avisarCarga, perfilId])
+    }, [avisarCarga, perfilId, t])
 
     const cargarFavoritos = useCallback(async () => {
         try {
@@ -62,8 +65,8 @@ export default function Perfil() {
             const datos = res.data || []
             datos.sort((a, b) => a.idlibro - b.idlibro)
             setFavoritos(datos)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, perfilId])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, perfilId, t])
 
     const cargarResenas = useCallback(async () => {
         try {
@@ -74,22 +77,22 @@ export default function Perfil() {
             const datos = res.data.content || res.data || []
             datos.sort((a, b) => new Date(b.fechaCreacion) - new Date(a.fechaCreacion))
             setResenas(datos)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, esMio, perfilId])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, esMio, perfilId, t])
 
     const cargarAnotaciones = useCallback(async () => {
         try {
             const res = await api.get(`/anotaciones/usuario/${perfilId}`)
             setAnotaciones(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, perfilId])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, perfilId, t])
 
     const cargarListasPublicas = useCallback(async () => {
         try {
             const res = await api.get(`/listas/usuario/${perfilId}`)
             setListasPublicas(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, perfilId])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, perfilId, t])
 
     useEffect(() => {
         if (!usuario || esMio || !perfilId) return
@@ -100,9 +103,9 @@ export default function Perfil() {
 
     const toggleBloqueo = async () => {
         if (!bloqueado && !await confirmar({
-            titulo: `¿Bloquear a ${perfil.nombre}?`,
-            texto: 'Dejaréis de seguiros, no podrá volver a seguirte ni enviarte recomendaciones, y no recibirás avisos de su actividad. No se le notificará.',
-            aceptar: 'Bloquear', peligro: true,
+            titulo: t('perfil.bloquearTitulo', { nombre: perfil.nombre }),
+            texto: t('perfil.bloquearTexto'),
+            aceptar: t('perfil.bloquear'), peligro: true,
         })) return
         try {
             if (bloqueado) await api.delete(`/usuarios/${perfilId}/bloquear`)
@@ -110,7 +113,7 @@ export default function Perfil() {
             setBloqueado(!bloqueado)
             setSiguiendo(false)
             cargarPerfil()
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const toggleSeguir = async () => {
@@ -119,14 +122,14 @@ export default function Perfil() {
             else await api.post(`/usuarios/${perfilId}/seguir`)
             setSiguiendo(!siguiendo)
             cargarPerfil()
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const quitarFavorito = async (idlibro) => {
         try {
             await api.delete(`/libros/${idlibro}/favorito`)
             cargarFavoritos()
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const comprobarSiguiendo = useCallback(async () => {
@@ -142,18 +145,18 @@ export default function Perfil() {
         try {
             const res = await api.get(`/seguimientos/usuario/${perfilId}/estado/${estado}`)
             guardar(res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, perfilId])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, perfilId, t])
 
     const cargarEstadisticas = useCallback(async () => {
         try { const res = await api.get(`/usuarios/${perfilId}/perfil`); setEstadisticas(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, perfilId])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, perfilId, t])
 
     const cargarRacha = useCallback(async () => {
         try { const res = await api.get(`/racha/usuario/${perfilId}`); setRacha(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar todo el perfil. Puede que falten partes.') }
-    }, [avisarCarga, perfilId])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
+    }, [avisarCarga, perfilId, t])
 
     useEffect(() => {
         if (perfilId) {
@@ -173,32 +176,32 @@ export default function Perfil() {
         }
     }, [cargarAnotaciones, cargarBalda, cargarEstadisticas, cargarRacha, cargarFavoritos, cargarListasPublicas, cargarPerfil, cargarResenas, comprobarSiguiendo, perfilId])
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
-    if (!perfil) return <p className="font-serif text-xl text-texto-sec">Este perfil no existe o no se ha podido cargar.</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
+    if (!perfil) return <p className="font-serif text-xl text-texto-sec">{t('perfil.noExiste')}</p>
 
     const libroLeyendo = leyendoLibros[leyendoIndex] ?? leyendoLibros[0]
     const favoritosSlots = [...favoritos.slice(0, 5), ...(esMio && favoritos.length < 5 ? [null] : [])]
 
     const tabs = [
-        { key: 'libros', label: 'Resumen' },
-        { key: 'estanteria', label: 'Estantería' },
-        { key: 'resenas', label: 'Reseñas' },
-        { key: 'anotaciones', label: 'Anotaciones' },
-        { key: 'citas', label: 'Mural de citas' },
-        { key: 'listas', label: 'Listas' },
+        { key: 'libros', label: t('perfil.resumen') },
+        { key: 'estanteria', label: t('perfil.estanteria') },
+        { key: 'resenas', label: t('comun.resenas') },
+        { key: 'anotaciones', label: t('comun.anotaciones') },
+        { key: 'citas', label: t('perfil.mural') },
+        { key: 'listas', label: t('perfil.listas') },
     ]
 
     const aBalda = (lista) => lista.map((s) => ({
         key: s.idseguimiento, idlibro: s.idlibro, titulo: s.tituloLibro, autor: s.nombreAutor, portada: s.portadaLibro,
     }))
     const estanterias = [
-        { estado: 'PENDIENTE', titulo: 'Quiero leer', libros: pendientesLibros,
-          vacio: esMio ? 'Tu pila de pendientes está sorprendentemente baja.' : 'No tiene nada pendiente.' },
-        { estado: 'LEYENDO', titulo: 'Leyendo', libros: leyendoLibros,
-          vacio: esMio ? 'Ahora mismo no tienes ningún libro entre manos.' : 'Ahora mismo no está leyendo nada.' },
-        { estado: 'LEIDO', titulo: 'Leídos', libros: leidosLibros,
-          vacio: esMio ? 'Tu estantería de leídos espera su primer libro.' : 'Todavía no ha terminado ningún libro.' },
-        { estado: 'ABANDONADO', titulo: 'Abandonados', libros: abandonadosLibros, ocultarSiVacio: true },
+        { estado: 'PENDIENTE', titulo: t('perfil.quieroLeer'), libros: pendientesLibros,
+          vacio: esMio ? t('perfil.pendientesMio') : t('perfil.pendientesOtro') },
+        { estado: 'LEYENDO', titulo: t('perfil.leyendo'), libros: leyendoLibros,
+          vacio: esMio ? t('perfil.leyendoMio') : t('perfil.leyendoOtro') },
+        { estado: 'LEIDO', titulo: t('perfil.leidos'), libros: leidosLibros,
+          vacio: esMio ? t('perfil.leidosMio') : t('perfil.leidosOtro') },
+        { estado: 'ABANDONADO', titulo: t('perfil.abandonados'), libros: abandonadosLibros, ocultarSiVacio: true },
     ]
     const vacio = (texto) => <p className="font-serif text-xl text-texto-sec py-4">{texto}</p>
 
@@ -220,41 +223,41 @@ export default function Perfil() {
                         {perfil.biografia ? (
                             <p className="text-texto-sec leading-relaxed mt-3 max-w-md">{perfil.biografia}</p>
                         ) : (
-                            <p className="text-texto-ter text-sm mt-3 italic">{esMio ? 'Todavía no has escrito nada sobre ti.' : 'Sin biografía.'}</p>
+                            <p className="text-texto-ter text-sm mt-3 italic">{esMio ? t('perfil.sinBioMio') : t('perfil.sinBio')}</p>
                         )}
                         <div className="flex flex-wrap items-center gap-4 mt-4">
                             {esMio ? (
-                                <Link to="/editar-perfil" className="btn-secundario">Editar perfil</Link>
+                                <Link to="/editar-perfil" className="btn-secundario">{t('perfil.editarPerfil')}</Link>
                             ) : usuario && (
                                 <>
                                     {!bloqueado && (
                                         <button onClick={toggleSeguir}
                                                 className={siguiendo ? 'btn-secundario hover:border-error hover:text-error' : 'btn-acento'}>
-                                            {siguiendo ? 'Dejar de seguir' : 'Seguir'}
+                                            {siguiendo ? t('perfil.dejarSeguir') : t('comun.seguir')}
                                         </button>
                                     )}
                                     <button onClick={toggleBloqueo} className="text-sm text-texto-ter hover:text-error">
-                                        {bloqueado ? 'Desbloquear' : 'Bloquear'}
+                                        {bloqueado ? t('ajustes.desbloquear') : t('perfil.bloquear')}
                                     </button>
                                     <span className="text-sm">
                                         <BotonDenunciar tipo="USUARIO" idcontenido={perfilId} idautor={perfilId} />
                                     </span>
                                 </>
                             )}
-                            <BotonCompartir titulo={`${perfil.nombre} en Bookmark`} ruta={`/usuario/${perfilId}`}
+                            <BotonCompartir titulo={t('perfil.compartir', { nombre: perfil.nombre })} ruta={`/usuario/${perfilId}`}
                                             conTexto className="text-sm text-texto-sec hover:text-texto" />
                             {racha && racha.racha > 0 && (
-                                <span className="text-sm text-texto-sec" title={`${racha.racha} ${racha.racha === 1 ? 'día' : 'días'} de racha`}>
+                                <span className="text-sm text-texto-sec" title={t('racha.aria', { count: racha.racha })}>
                                     <span className="font-serif text-lg text-acento mr-1">{racha.racha}</span>
-                                    {racha.racha === 1 ? 'día' : 'días'} seguidos leyendo
+                                    {t('perfil.diasSeguidos', { count: racha.racha })}
                                 </span>
                             )}
                             {racha?.insignias?.length > 0 && (
-                                <ul className="flex flex-wrap gap-2" aria-label="Insignias de racha">
+                                <ul className="flex flex-wrap gap-2" aria-label={t('perfil.insignias')}>
                                     {racha.insignias.map(dias => (
-                                        <li key={dias} title={`Racha de ${dias} días alcanzada`}
+                                        <li key={dias} title={t('perfil.insigniaTitulo', { n: dias })}
                                             className="text-xs border border-acento text-acento rounded-full px-2.5 py-0.5">
-                                            {dias === 365 ? '1 año' : `${dias} días`}
+                                            {dias === 365 ? t('perfil.unAno') : t('perfil.nDias', { n: dias })}
                                         </li>
                                     ))}
                                 </ul>
@@ -267,11 +270,11 @@ export default function Perfil() {
                     {estadisticas && (
                         <dl className="flex gap-6">
                             {[
-                                { valor: estadisticas.librosLeidos, label: estadisticas.librosLeidos === 1 ? 'libro' : 'libros' },
-                                { valor: estadisticas.paginasLeidas, label: estadisticas.paginasLeidas === 1 ? 'página' : 'páginas' },
-                                { valor: estadisticas.resenasEscritas, label: estadisticas.resenasEscritas === 1 ? 'reseña' : 'reseñas' },
+                                { valor: estadisticas.librosLeidos, label: t('perfil.statLibros', { count: estadisticas.librosLeidos }) },
+                                { valor: estadisticas.paginasLeidas, label: t('perfil.statPaginas', { count: estadisticas.paginasLeidas }) },
+                                { valor: estadisticas.resenasEscritas, label: t('perfil.statResenas', { count: estadisticas.resenasEscritas }) },
                             ].map((e) => (
-                                <div key={e.label} title={e.valor?.toLocaleString('es-ES')}>
+                                <div key={e.label} title={e.valor?.toLocaleString(i18n.language)}>
                                     <dd className="font-serif text-3xl leading-none text-texto">{formatoCorto(e.valor)}</dd>
                                     <dt className="text-xs text-texto-sec mt-1">{e.label}</dt>
                                 </div>
@@ -281,7 +284,7 @@ export default function Perfil() {
 
                     <div className="border-t border-linea pt-4">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="etiqueta">Leyendo ahora</span>
+                            <span className="etiqueta">{t('inicio.leyendoAhora')}</span>
                             {leyendoLibros.length > 1 && (
                                 <div className="flex items-center gap-2 text-texto-sec">
                                     <button onClick={() => setLeyendoIndex(i => i === 0 ? leyendoLibros.length - 1 : i - 1)}
@@ -293,7 +296,7 @@ export default function Perfil() {
                             )}
                         </div>
                         {!libroLeyendo ? (
-                            <p className="text-texto-ter text-sm">Nada ahora mismo.</p>
+                            <p className="text-texto-ter text-sm">{t('perfil.nadaAhora')}</p>
                         ) : (
                             <Link to={`/libro/${libroLeyendo.idlibro}`} className="group flex items-center gap-3">
                                 <Portada src={libroLeyendo.portadaLibro} titulo={libroLeyendo.tituloLibro} id={libroLeyendo.idlibro}
@@ -316,12 +319,11 @@ export default function Perfil() {
             {tab === 'libros' && (
                 <>
                     <section className="mb-14">
-                        <h2 className="etiqueta mb-6">Libros favoritos</h2>
+                        <h2 className="etiqueta mb-6">{t('perfil.favoritos')}</h2>
                         {favoritos.length === 0 ? (
                             <p className="text-texto-sec text-sm">
-                                {esMio ? <>Todavía no has elegido tus 5 libros favoritos. Márcalos con la estrella ☆ en la página de cada libro.{' '}
-                                    <Link to="/catalogo" className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto">Explorar libros</Link></>
-                                    : 'Todavía no ha elegido sus libros favoritos.'}
+                                {esMio ? <Trans i18nKey="perfil.sinFavoritosMio" components={{ enlace: <Link to="/catalogo" className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto" /> }} />
+                                    : t('perfil.sinFavoritosOtro')}
                             </p>
                         ) : (
                         <div className="grid grid-cols-5 gap-3 sm:gap-5">
@@ -331,17 +333,17 @@ export default function Perfil() {
                                         <Portada src={l.portada} titulo={l.titulo} autor={l.nombreAutor} id={l.idlibro} className="w-full" />
                                     </Link>
                                     {esMio && (
-                                        <button onClick={() => quitarFavorito(l.idlibro)} title="Quitar de favoritos" aria-label="Quitar de favoritos"
+                                        <button onClick={() => quitarFavorito(l.idlibro)} title={t('libro.quitarFavorito')} aria-label={t('libro.quitarFavorito')}
                                                 className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 bg-fondo/80 text-texto-sec hover:text-error rounded-full w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center opacity-100 md:opacity-0 md:group-hover/fav:opacity-100 focus:opacity-100">
                                             <X size={12} />
                                         </button>
                                     )}
                                 </div>
                             ) : esMio ? (
-                                <Link key={`hueco-${i}`} to="/catalogo" title="Añadir un favorito"
+                                <Link key={`hueco-${i}`} to="/catalogo" title={t('perfil.anadirFavorito')}
                                       className="aspect-[2/3] border border-dashed border-linea rounded-[2px] flex flex-col items-center justify-center gap-2 text-texto-ter hover:text-acento hover:border-acento/50">
                                     <Plus size={18} />
-                                    <span className="text-xs hidden sm:inline">Añadir</span>
+                                    <span className="text-xs hidden sm:inline">{t('comun.anadir')}</span>
                                 </Link>
                             ) : (
                                 <div key={`hueco-${i}`} className="aspect-[2/3] border border-dashed border-linea/60 rounded-[2px]" />
@@ -353,17 +355,17 @@ export default function Perfil() {
                     <section className="mb-12">
                         {leidosLibros.length === 0 ? (
                             <>
-                                <h2 className="etiqueta mb-6">Lecturas recientes</h2>
-                                {vacio(esMio ? 'Todavía no has terminado ningún libro aquí.' : 'Todavía no ha terminado ningún libro.')}
+                                <h2 className="etiqueta mb-6">{t('perfil.recientes')}</h2>
+                                {vacio(esMio ? t('perfil.sinTerminarMio') : t('perfil.leidosOtro'))}
                             </>
                         ) : (
-                            <Carrusel titulo={<h2 className="etiqueta">Lecturas recientes</h2>}>
+                            <Carrusel titulo={<h2 className="etiqueta">{t('perfil.recientes')}</h2>}>
                                 {leidosLibros.map((s) => (
                                     <Link key={s.idseguimiento} to={`/libro/${s.idlibro}`} className="group snap-start min-w-0">
                                         <Portada src={s.portadaLibro} titulo={s.tituloLibro} autor={s.nombreAutor} id={s.idlibro} className="w-full" />
                                         <p className="font-serif text-xs sm:text-[15px] leading-snug text-texto mt-2 sm:mt-3 line-clamp-2 group-hover:text-acento">{s.tituloLibro}</p>
                                         <p className="hidden sm:block text-xs text-texto-ter mt-0.5">
-                                            {new Date(s.fecha + 'T00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                            {new Date(s.fecha + 'T00:00').toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}
                                         </p>
                                     </Link>
                                 ))}
@@ -381,7 +383,7 @@ export default function Perfil() {
                                 <h2 className="etiqueta">{e.titulo} <span className="text-texto-ter ml-1">{e.libros.length}</span></h2>
                                 {e.libros.length > 6 && (
                                     <Link to={`/estanteria/${perfilId}/${e.estado}`} className="text-xs text-texto-sec hover:text-acento">
-                                        Ver toda la balda
+                                        {t('perfil.verBalda')}
                                     </Link>
                                 )}
                             </div>
@@ -393,7 +395,7 @@ export default function Perfil() {
 
             {tab === 'resenas' && (
                 resenas.length === 0 ? (
-                    vacio(esMio ? 'Todavía no has escrito ninguna reseña.' : 'No tiene reseñas públicas.')
+                    vacio(esMio ? t('perfil.sinResenasMio') : t('perfil.sinResenasOtro'))
                 ) : (
                     <div className="border-t border-linea">
                         {resenas.map((r) => (
@@ -405,7 +407,7 @@ export default function Perfil() {
 
             {tab === 'anotaciones' && (
                 anotaciones.length === 0 ? (
-                    vacio(esMio ? 'Todavía no has escrito en los márgenes.' : 'Todavía no ha escrito en los márgenes.')
+                    vacio(esMio ? t('perfil.sinNotasMio') : t('perfil.sinNotasOtro'))
                 ) : (
                     <div className="divide-y divide-linea border-y border-linea">
                         {anotaciones.map((a) => (
@@ -419,8 +421,8 @@ export default function Perfil() {
                                             {a.tituloLibro}
                                         </Link>
                                         <span className="text-texto-ter text-xs flex-shrink-0">
-                                            <span className="border border-linea px-1.5 rounded mr-2">{a.tipo === 'CITA' ? 'Cita' : 'Nota'}</span>
-                                            {new Date(a.fecha).toLocaleDateString('es-ES')}
+                                            <span className="border border-linea px-1.5 rounded mr-2">{a.tipo === 'CITA' ? t('comun.cita') : t('comun.nota')}</span>
+                                            {new Date(a.fecha).toLocaleDateString(i18n.language)}
                                         </span>
                                     </div>
                                     <SpoilerOculto activo={a.tieneSpoiler && usuario?.id !== a.idusuario}>
@@ -443,8 +445,8 @@ export default function Perfil() {
             {tab === 'listas' && (
                 listasPublicas.length === 0 ? (
                     <div>
-                        {vacio(esMio ? 'Todavía no has hecho ninguna lista.' : 'No tiene listas públicas.')}
-                        {esMio && <Link to="/crear-lista" className="btn-secundario">Crear una lista</Link>}
+                        {vacio(esMio ? t('perfil.sinListasMio') : t('perfil.sinListasOtro'))}
+                        {esMio && <Link to="/crear-lista" className="btn-secundario">{t('perfil.crearLista')}</Link>}
                     </div>
                 ) : (
                     <div className="border-t border-linea">

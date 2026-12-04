@@ -1,5 +1,6 @@
 package com.readingapp.reading_app.service;
 
+import com.readingapp.reading_app.config.TraductorMensajes;
 import com.readingapp.reading_app.model.TokenRecuperacion;
 import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.repository.TokenRecuperacionRepository;
@@ -61,9 +62,11 @@ public class RecuperacionService {
         String base = origen != null && origenesPermitidos.contains(origen) ? origen : frontendUrl;
         String enlace = base + "/restablecer?token=" + token;
         String para = usuario.getEmail(), nombre = usuario.getNombre();
+        boolean ingles = TraductorMensajes.enIngles();
         Thread.ofVirtual().start(() -> {
             try {
-                emailService.enviar(para, "Restablece tu contraseña de Bookmark", html(nombre, enlace), texto(nombre, enlace));
+                if (ingles) emailService.enviar(para, "Reset your Bookmark password", htmlIngles(nombre, enlace), textoIngles(nombre, enlace));
+                else emailService.enviar(para, "Restablece tu contraseña de Bookmark", html(nombre, enlace), texto(nombre, enlace));
             } catch (Exception e) {
                 log.error("No se pudo enviar el correo de recuperación a {}: {}", para, e.getMessage());
             }
@@ -97,6 +100,22 @@ public class RecuperacionService {
                 + "Has pedido restablecer tu contraseña de Bookmark. Abre este enlace para elegir una nueva:\n\n"
                 + enlace + "\n\n"
                 + "El enlace caduca en una hora. Si no lo has pedido tú, ignora este correo: tu contraseña no cambiará.";
+    }
+
+    private static String textoIngles(String nombre, String enlace) {
+        return "Hi " + nombre + ",\n\n"
+                + "You asked to reset your Bookmark password. Open this link to choose a new one:\n\n"
+                + enlace + "\n\n"
+                + "The link expires in one hour. If you didn't ask for this, ignore this email: your password won't change.";
+    }
+
+    private static String htmlIngles(String nombre, String enlace) {
+        return html(nombre, enlace)
+                .replace("<p>Hola, ", "<p>Hi ")
+                .replace("Has pedido restablecer tu contraseña. Pulsa el botón para elegir una nueva:", "You asked to reset your password. Press the button to choose a new one:")
+                .replace(">Restablecer contraseña</a>", ">Reset password</a>")
+                .replace("El enlace caduca en una hora. Si no lo has pedido tú, ignora este correo: tu contraseña no cambiará.",
+                        "The link expires in one hour. If you didn't ask for this, ignore this email: your password won't change.");
     }
 
     private static String html(String nombre, String enlace) {

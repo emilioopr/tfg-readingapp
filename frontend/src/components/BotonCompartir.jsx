@@ -1,8 +1,10 @@
 import { ShareNetwork } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function BotonCompartir({ titulo, ruta, className = 'hover:text-texto', conTexto = false }) {
     const { avisar } = useAvisos()
+    const { t } = useTranslation()
 
     const compartir = async (e) => {
         e.stopPropagation()
@@ -13,15 +15,15 @@ export default function BotonCompartir({ titulo, ruta, className = 'hover:text-t
         }
         try {
             await navigator.clipboard.writeText(url)
-            avisar('Enlace copiado', 'info')
-        } catch { avisar('No se ha podido copiar el enlace') }
+            avisar(t('comun.enlaceCopiado'), 'info')
+        } catch { avisar(t('comun.errorCopiar')) }
     }
 
     return (
-        <button type="button" onClick={compartir} title="Compartir" aria-label="Compartir"
+        <button type="button" onClick={compartir} title={t('comun.compartir')} aria-label={t('comun.compartir')}
                 className={`flex items-center gap-1.5 ${className}`}>
             <ShareNetwork size={conTexto ? 16 : 22} />
-            {conTexto && <span>Compartir</span>}
+            {conTexto && <span>{t('comun.compartir')}</span>}
         </button>
     )
 }

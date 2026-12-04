@@ -5,9 +5,11 @@ import api from '../api/axios'
 import { mejorarPortada } from '../utils/portadas'
 import PortadaGenerada from '../components/PortadaGenerada'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function Calendario() {
     const { avisarCarga } = useAvisos()
+    const { t, i18n } = useTranslation()
     const { usuario } = useAuth()
     const [mes, setMes] = useState(new Date().getMonth())
     const [anio, setAnio] = useState(new Date().getFullYear())
@@ -18,18 +20,18 @@ export default function Calendario() {
         try {
             const res = await api.get(`/seguimientos/usuario/${usuario.id}`)
             setSeguimientos(res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar tu calendario de lectura.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.calendario')) }
         finally { setLoading(false) }
-    }, [avisarCarga, usuario])
+    }, [avisarCarga, usuario, t])
 
     useEffect(() => {
         if (usuario) cargarSeguimientos()
     }, [cargarSeguimientos, usuario])
 
-    const meses = [
-        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ]
+    const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+    const meses = Array.from({ length: 12 }, (_, i) => mayuscula(new Date(2000, i, 1).toLocaleDateString(i18n.language, { month: 'long' })))
+    // 3 de enero de 2000 fue lunes
+    const diasSemana = Array.from({ length: 7 }, (_, i) => mayuscula(new Date(2000, 0, 3 + i).toLocaleDateString(i18n.language, { weekday: 'short' })))
 
     const diasEnMes = new Date(anio, mes + 1, 0).getDate()
 
@@ -53,24 +55,24 @@ export default function Calendario() {
     const aniosDisponibles = []
     for (let a = 2024; a <= new Date().getFullYear(); a++) aniosDisponibles.push(a)
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
 
     return (
         <div className="max-w-6xl mx-auto">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
-                    <p className="etiqueta mb-2">Tu calendario de lectura</p>
+                    <p className="etiqueta mb-2">{t('calendario.etiqueta')}</p>
                     <h1 className="font-serif text-4xl sm:text-5xl leading-none text-texto">{meses[mes]} <span className="text-texto-ter">{anio}</span></h1>
                 </div>
                 <div className="flex items-center gap-3">
                     <select value={mes} onChange={(e) => setMes(parseInt(e.target.value))}
-                            className="campo w-auto" aria-label="Mes">
+                            className="campo w-auto" aria-label={t('calendario.mes')}>
                         {meses.map((nombre, i) => (
                             <option key={i} value={i}>{nombre}</option>
                         ))}
                     </select>
                     <select value={anio} onChange={(e) => setAnio(parseInt(e.target.value))}
-                            className="campo w-auto" aria-label="Año">
+                            className="campo w-auto" aria-label={t('calendario.anio')}>
                         {aniosDisponibles.map((a) => (
                             <option key={a} value={a}>{a}</option>
                         ))}
@@ -79,7 +81,7 @@ export default function Calendario() {
             </div>
 
             <div className="grid grid-cols-7 gap-3 mb-2">
-                {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => (
+                {diasSemana.map((d) => (
                     <div key={d} className="text-center text-xs text-texto-sec font-medium py-1">{d}</div>
                 ))}
             </div>
@@ -156,15 +158,15 @@ export default function Calendario() {
             <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-xs text-texto-sec">
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 border border-linea rounded-[2px]" />
-                    <span>Sin actividad</span>
+                    <span>{t('calendario.sinActividad')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="w-3 h-4 bg-acento/70 rounded-[1px]" />
-                    <span>Día con lectura (la portada de lo que leíste)</span>
+                    <span>{t('calendario.conLectura')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-[2px] ring-1 ring-acento" />
-                    <span>Hoy</span>
+                    <span>{t('calendario.hoy')}</span>
                 </div>
             </div>
         </div>

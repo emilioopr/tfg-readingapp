@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- provisional: dos ondas de aurora sobre el fondo de la app, sin letra porque el nombre aún no está decidido -->
+  <defs>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3DDC97"/>
+      <stop offset="0.5" stop-color="#4FD8E0"/>
+      <stop offset="1" stop-color="#8B7CFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0F1114"/>
+  <path d="M10 40 C 20 22, 30 22, 36 30 S 50 38, 54 20" fill="none" stroke="url(#aurora)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 50 C 22 38, 32 38, 38 44 S 50 48, 54 38" fill="none" stroke="url(#aurora)" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+</svg>

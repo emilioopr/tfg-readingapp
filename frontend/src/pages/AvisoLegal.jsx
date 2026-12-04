@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom'
 import PaginaLegal from '../components/PaginaLegal'
 import { TITULAR } from '../utils/legal'
+import AvisoLegalEn from './legal/AvisoLegalEn'
+import { useTranslation } from 'react-i18next'
 
 export default function AvisoLegal() {
+    const { i18n } = useTranslation()
+    if (i18n.language !== 'es') return <AvisoLegalEn />
     return (
         <PaginaLegal titulo="Aviso legal">
             <p>

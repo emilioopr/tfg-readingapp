@@ -5,6 +5,8 @@ import api from '../api/axios'
 import CampoPassword from '../components/CampoPassword'
 import ImportarExportar from '../components/ImportarExportar'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
+import { IDIOMAS } from '../i18n'
 
 const estiloInput = 'campo'
 
@@ -22,6 +24,7 @@ function Seccion({ titulo, descripcion, peligro = false, children }) {
 
 export default function Ajustes() {
     const { usuario, logout } = useAuth()
+    const { t, i18n } = useTranslation()
     const [fechaAlta, setFechaAlta] = useState(null)
 
     useEffect(() => {
@@ -35,52 +38,59 @@ export default function Ajustes() {
 
     return (
         <div className="max-w-3xl mx-auto space-y-10">
-            <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto">Ajustes</h1>
+            <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto">{t('ajustes.titulo')}</h1>
 
-            <Seccion titulo="Tu cuenta">
+            <Seccion titulo={t('ajustes.cuenta')}>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-                    <dt className="text-texto-sec">Nombre de usuario</dt>
+                    <dt className="text-texto-sec">{t('ajustes.nombreUsuario')}</dt>
                     <dd className="text-texto">{usuario.nombre}</dd>
-                    <dt className="text-texto-sec">Email</dt>
+                    <dt className="text-texto-sec">{t('ajustes.email')}</dt>
                     <dd className="text-texto break-all">{usuario.email}</dd>
                     {fechaAlta && (
                         <>
-                            <dt className="text-texto-sec">Miembro desde</dt>
+                            <dt className="text-texto-sec">{t('ajustes.miembroDesde')}</dt>
                             <dd className="text-texto">
-                                {new Date(fechaAlta).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                {new Date(fechaAlta).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}
                             </dd>
                         </>
                     )}
                 </dl>
                 <Link to="/editar-perfil" className="btn-secundario mt-5">
-                    Editar perfil (nombre, biografía y foto)
+                    {t('ajustes.editarPerfil')}
                 </Link>
             </Seccion>
 
-            <Seccion titulo="Importar y exportar" descripcion="Cámbiate a Bookmark sin perder tu historial, o llévate tus lecturas cuando quieras.">
+            <Seccion titulo={t('ajustes.idioma')} descripcion={t('ajustes.idiomaTexto')}>
+                <select value={i18n.resolvedLanguage} onChange={(e) => i18n.changeLanguage(e.target.value)}
+                        aria-label={t('ajustes.idioma')} className="campo w-auto">
+                    {IDIOMAS.map(i => <option key={i.codigo} value={i.codigo}>{i.nombre}</option>)}
+                </select>
+            </Seccion>
+
+            <Seccion titulo={t('ajustes.importar')} descripcion={t('ajustes.importarTexto')}>
                 <ImportarExportar />
             </Seccion>
 
-            <Seccion titulo="Contraseña" descripcion="Para cambiarla necesitas la contraseña actual.">
+            <Seccion titulo={t('ajustes.password')} descripcion={t('ajustes.passwordTexto')}>
                 <CambiarPassword />
             </Seccion>
 
-            <Seccion titulo="Sesión">
+            <Seccion titulo={t('ajustes.sesion')}>
                 <button onClick={logout} className="btn-secundario">
-                    Cerrar sesión
+                    {t('nav.cerrarSesion')}
                 </button>
             </Seccion>
 
-            <Seccion titulo="Usuarios bloqueados" descripcion="No pueden seguirte ni enviarte recomendaciones, y no recibes avisos de su actividad.">
+            <Seccion titulo={t('ajustes.bloqueados')} descripcion={t('ajustes.bloqueadosTexto')}>
                 <Bloqueados />
             </Seccion>
 
-            <Seccion titulo="Tus datos" descripcion="Descarga una copia de todo lo que Bookmark guarda sobre ti, en un archivo JSON.">
+            <Seccion titulo={t('ajustes.datos')} descripcion={t('ajustes.datosTexto')}>
                 <DescargarDatos />
             </Seccion>
 
-            <Seccion titulo="Eliminar cuenta" peligro
-                     descripcion="Se borrarán para siempre tu perfil, tus reseñas, anotaciones, listas, estanterías, retos y recomendaciones. No se puede deshacer.">
+            <Seccion titulo={t('ajustes.eliminar')} peligro
+                     descripcion={t('ajustes.eliminarTexto')}>
                 <EliminarCuenta />
             </Seccion>
         </div>
@@ -89,6 +99,7 @@ export default function Ajustes() {
 
 function Bloqueados() {
     const { avisar } = useAvisos()
+    const { t } = useTranslation()
     const [lista, setLista] = useState(null)
 
     useEffect(() => {
@@ -101,17 +112,17 @@ function Bloqueados() {
         try {
             await api.delete(`/usuarios/${id}/bloquear`)
             setLista(prev => prev.filter(b => b.idusuario !== id))
-        } catch (err) { avisar(err.response?.data?.mensaje || 'No se ha podido desbloquear') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('ajustes.errorDesbloquear')) }
     }
 
-    if (lista === null) return <p className="text-texto-sec text-sm">Cargando…</p>
-    if (lista.length === 0) return <p className="text-texto-sec text-sm">No has bloqueado a nadie.</p>
+    if (lista === null) return <p className="text-texto-sec text-sm">{t('comun.cargando')}</p>
+    if (lista.length === 0) return <p className="text-texto-sec text-sm">{t('ajustes.sinBloqueados')}</p>
     return (
         <ul className="divide-y divide-linea border-y border-linea max-w-sm">
             {lista.map(b => (
                 <li key={b.idusuario} className="flex items-center justify-between gap-4 py-2.5 text-sm">
                     <Link to={`/usuario/${b.idusuario}`} className="text-texto hover:text-acento truncate">{b.nombre}</Link>
-                    <button onClick={() => desbloquear(b.idusuario)} className="text-texto-sec hover:text-texto shrink-0">Desbloquear</button>
+                    <button onClick={() => desbloquear(b.idusuario)} className="text-texto-sec hover:text-texto shrink-0">{t('ajustes.desbloquear')}</button>
                 </li>
             ))}
         </ul>
@@ -120,6 +131,7 @@ function Bloqueados() {
 
 function DescargarDatos() {
     const [descargando, setDescargando] = useState(false)
+    const { t } = useTranslation()
     const [error, setError] = useState('')
 
     const descargar = async () => {
@@ -132,14 +144,14 @@ function DescargarDatos() {
             enlace.download = 'bookmark-mis-datos.json'
             enlace.click()
             URL.revokeObjectURL(url)
-        } catch { setError('No se han podido descargar tus datos. Inténtalo de nuevo.') }
+        } catch { setError(t('ajustes.errorDescarga')) }
         finally { setDescargando(false) }
     }
 
     return (
         <div>
             <button onClick={descargar} disabled={descargando} className="btn-secundario">
-                {descargando ? 'Preparando…' : 'Descargar mis datos'}
+                {descargando ? t('ajustes.preparando') : t('ajustes.descargar')}
             </button>
             {error && <p className="text-error text-sm mt-2">{error}</p>}
         </div>
@@ -148,6 +160,7 @@ function DescargarDatos() {
 
 function CambiarPassword() {
     const [actual, setActual] = useState('')
+    const { t } = useTranslation()
     const [nueva, setNueva] = useState('')
     const [repetida, setRepetida] = useState('')
     const [error, setError] = useState('')
@@ -158,16 +171,16 @@ function CambiarPassword() {
         e.preventDefault()
         setError('')
         setExito('')
-        if (nueva.length < 8) { setError('La nueva contraseña debe tener al menos 8 caracteres'); return }
-        if (nueva !== repetida) { setError('Las contraseñas nuevas no coinciden'); return }
+        if (nueva.length < 8) { setError(t('ajustes.passwordCorta')); return }
+        if (nueva !== repetida) { setError(t('ajustes.noCoinciden')); return }
         setGuardando(true)
         try {
             const res = await api.put(`/usuarios/yo/password`, { actual, nueva })
             localStorage.setItem('token', res.data.token)
-            setExito('Contraseña cambiada')
+            setExito(t('ajustes.passwordCambiada'))
             setActual(''); setNueva(''); setRepetida('')
         } catch (err) {
-            setError(err.response?.data?.mensaje || 'No se ha podido cambiar la contraseña')
+            setError(err.response?.data?.mensaje || t('ajustes.errorPassword'))
         } finally {
             setGuardando(false)
         }
@@ -175,16 +188,16 @@ function CambiarPassword() {
 
     return (
         <form onSubmit={cambiar} className="space-y-3 max-w-sm">
-            <CampoPassword placeholder="Contraseña actual" aria-label="Contraseña actual" value={actual} onChange={(e) => setActual(e.target.value)}
+            <CampoPassword placeholder={t('ajustes.passwordActual')} aria-label={t('ajustes.passwordActual')} value={actual} onChange={(e) => setActual(e.target.value)}
                    autoComplete="current-password" required className={estiloInput} />
-            <CampoPassword placeholder="Nueva contraseña (mínimo 8 caracteres)" aria-label="Nueva contraseña" value={nueva} onChange={(e) => setNueva(e.target.value)}
+            <CampoPassword placeholder={t('ajustes.passwordNueva')} aria-label={t('ajustes.passwordNuevaAria')} value={nueva} onChange={(e) => setNueva(e.target.value)}
                    autoComplete="new-password" required className={estiloInput} />
-            <CampoPassword placeholder="Repite la nueva contraseña" aria-label="Repite la nueva contraseña" value={repetida} onChange={(e) => setRepetida(e.target.value)}
+            <CampoPassword placeholder={t('ajustes.passwordRepite')} aria-label={t('ajustes.passwordRepite')} value={repetida} onChange={(e) => setRepetida(e.target.value)}
                    autoComplete="new-password" required className={estiloInput} />
             {error && <p className="text-error text-sm">{error}</p>}
             {exito && <p className="text-exito text-sm">{exito}</p>}
             <button type="submit" disabled={guardando} className="btn-acento">
-                {guardando ? 'Guardando…' : 'Cambiar contraseña'}
+                {guardando ? t('comun.guardando') : t('ajustes.cambiarPassword')}
             </button>
         </form>
     )
@@ -192,6 +205,7 @@ function CambiarPassword() {
 
 function EliminarCuenta() {
     const { logout } = useAuth()
+    const { t } = useTranslation()
     const [abierto, setAbierto] = useState(false)
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
@@ -205,7 +219,7 @@ function EliminarCuenta() {
             await api.post(`/usuarios/yo/eliminar-cuenta`, { password })
             logout()
         } catch (err) {
-            setError(err.response?.data?.mensaje || 'No se ha podido eliminar la cuenta')
+            setError(err.response?.data?.mensaje || t('ajustes.errorEliminar'))
             setBorrando(false)
         }
     }
@@ -213,14 +227,14 @@ function EliminarCuenta() {
     if (!abierto) {
         return (
             <button onClick={() => setAbierto(true)} className="btn border border-error/50 text-error hover:bg-error/10">
-                Eliminar mi cuenta
+                {t('ajustes.eliminarMiCuenta')}
             </button>
         )
     }
 
     return (
         <form onSubmit={eliminar} className="border border-error/40 rounded p-4 space-y-3 max-w-sm">
-            <label className="block text-texto text-sm">Escribe tu contraseña para confirmar</label>
+            <label className="block text-texto text-sm">{t('ajustes.confirmaPassword')}</label>
             <CampoPassword value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required
                    autoComplete="current-password"
                    className="campo focus:border-error" />
@@ -228,11 +242,11 @@ function EliminarCuenta() {
             <div className="flex gap-3">
                 <button type="submit" disabled={borrando || !password}
                         className="btn bg-error text-fondo hover:bg-error/85">
-                    {borrando ? 'Eliminando…' : 'Eliminar definitivamente'}
+                    {borrando ? t('ajustes.eliminando') : t('ajustes.eliminarDefinitivo')}
                 </button>
                 <button type="button" onClick={() => { setAbierto(false); setPassword(''); setError('') }}
                         className="btn-texto px-2">
-                    Cancelar
+                    {t('comun.cancelar')}
                 </button>
             </div>
         </form>

@@ -10,11 +10,13 @@ import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Comentarios from '../components/Comentarios'
 import { useAvisos } from '../context/AvisosContext'
-import { FRASES_RITMO } from '../utils/ritmo'
+import { fraseRitmo } from '../utils/ritmo'
 import { nombreEtiqueta } from '../utils/etiquetas'
+import { useTranslation } from 'react-i18next'
 
 export default function ResenaDetalle() {
     const { avisar, confirmar, avisarCarga } = useAvisos()
+    const { t, i18n } = useTranslation()
     const { id } = useParams()
     const { usuario } = useAuth()
     const [resena, setResena] = useState(null)
@@ -27,9 +29,9 @@ export default function ResenaDetalle() {
         try {
             const res = await api.get(`/resenas/${id}`)
             setResena(res.data)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar la reseña.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.resena')) }
         finally { setLoading(false) }
-    }, [avisarCarga, id])
+    }, [avisarCarga, id, t])
 
     const comprobarLike = useCallback(async () => {
         if (eliminada) return
@@ -59,12 +61,12 @@ export default function ResenaDetalle() {
                 setLiked(true)
                 setResena(prev => ({ ...prev, numLikes: (prev.numLikes || 0) + 1 }))
             }
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
-    if (!resena) return <p className="font-serif text-2xl text-texto-sec">Esta reseña ya no está aquí.</p>
-    if (eliminada) return <p className="text-texto-sec">Reseña eliminada</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
+    if (!resena) return <p className="font-serif text-2xl text-texto-sec">{t('resenaDetalle.yaNoEsta')}</p>
+    if (eliminada) return <p className="text-texto-sec">{t('resenaDetalle.eliminada')}</p>
 
     return (
         <div>
@@ -74,7 +76,7 @@ export default function ResenaDetalle() {
                         <Portada src={resena.portadaLibro} titulo={resena.tituloLibro} id={resena.idlibro} className="w-24 sm:w-32" />
                     </Link>
                     <div className="flex-1 min-w-0">
-                        <p className="etiqueta mb-2">Reseña de</p>
+                        <p className="etiqueta mb-2">{t('resenaDetalle.resenaDe')}</p>
                         <Link to={`/libro/${resena.idlibro}`}
                               className="font-serif text-3xl sm:text-4xl leading-[1.08] text-texto hover:text-acento block">
                             {resena.tituloLibro}
@@ -91,9 +93,9 @@ export default function ResenaDetalle() {
                             <Link to={`/usuario/${resena.idusuario}`} className="text-texto-sec hover:text-acento">
                                 {resena.nombreUsuario}
                             </Link>
-                            <span className="text-texto-ter text-xs">· {new Date(resena.fechaCreacion).toLocaleDateString('es-ES')}</span>
+                            <span className="text-texto-ter text-xs">· {new Date(resena.fechaCreacion).toLocaleDateString(i18n.language)}</span>
                             {resena.leidopreviamente && (
-                                <span className="text-xs text-texto-sec border border-linea px-1.5 rounded">Relectura</span>
+                                <span className="text-xs text-texto-sec border border-linea px-1.5 rounded">{t('crearResena.relectura')}</span>
                             )}
                         </div>
                     </div>
@@ -107,7 +109,7 @@ export default function ResenaDetalle() {
                             <p className="font-serif text-[18px] leading-[1.7] text-texto/90 max-w-[65ch] whitespace-pre-line">{resena.texto}</p>
                         </SpoilerOculto>
                     ) : (
-                        <p className="font-serif italic text-texto-sec">Sin palabras: solo la nota.</p>
+                        <p className="font-serif italic text-texto-sec">{t('resenaDetalle.sinPalabras')}</p>
                     )}
                 </div>
 
@@ -115,19 +117,19 @@ export default function ResenaDetalle() {
                     <div className="flex flex-wrap items-center gap-x-8 gap-y-3 mt-8">
                         {resena.ritmo ? (
                             <div className="flex items-center gap-2">
-                                <span className="etiqueta">Ritmo</span>
+                                <span className="etiqueta">{t('libro.ritmo')}</span>
                                 <span className="flex gap-0.5 text-acento">
                                     {[1, 2, 3].map((r) => (
                                         <Lightning key={r} size={16} weight={resena.ritmo >= r ? 'fill' : 'light'}
                                                    className={resena.ritmo >= r ? '' : 'opacity-40'} />
                                     ))}
                                 </span>
-                                <span className="text-texto-sec text-sm">{FRASES_RITMO[resena.ritmo]}</span>
+                                <span className="text-texto-sec text-sm">{fraseRitmo(resena.ritmo)}</span>
                             </div>
                         ) : null}
                         {resena.etiquetas?.length > 0 && (
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="etiqueta mr-1">Ambiente</span>
+                                <span className="etiqueta mr-1">{t('libro.ambiente')}</span>
                                 {resena.etiquetas.map((et) => (
                                     <span key={et} className="text-xs text-texto-sec border border-linea px-2 py-0.5 rounded">{nombreEtiqueta(et)}</span>
                                 ))}
@@ -139,7 +141,7 @@ export default function ResenaDetalle() {
                 <div className="flex items-center justify-between mt-10 pt-5 border-t border-linea text-sm">
                     <div className="flex items-center gap-4">
                         {usuario && resena.idusuario !== usuario.id ? (
-                            <button onClick={toggleLike} aria-label={liked ? 'Quitar me gusta' : 'Me gusta'}
+                            <button onClick={toggleLike} aria-label={liked ? t('comun.quitarMeGusta') : t('comun.meGusta')}
                                     className={`flex items-center gap-1.5 ${liked ? 'text-acento' : 'text-texto-sec hover:text-acento'}`}>
                                 <Heart size={18} weight={liked ? 'fill' : 'regular'} />
                                 <span className="tabular-nums">{resena.numLikes || 0}</span>
@@ -153,29 +155,29 @@ export default function ResenaDetalle() {
                         {resena.esPublica && (
                             <BotonCompartir titulo={`Reseña de ${resena.tituloLibro}`} conTexto className="text-texto-sec hover:text-texto" />
                         )}
-                        <span className="text-xs text-texto-ter">{resena.esPublica ? 'Pública' : 'Privada'}</span>
+                        <span className="text-xs text-texto-ter">{resena.esPublica ? t('comun.publica') : t('comun.privada')}</span>
                     </div>
                     <div className="flex items-center gap-4">
                         {usuario && usuario.id === resena.idusuario && (
                             <button onClick={() => navigate(`/libro/${resena.idlibro}/resena?editar=${id}`)}
                                     className="text-texto-sec hover:text-texto">
-                                Editar
+                                {t('comun.editar')}
                             </button>
                         )}
                         {usuario && (usuario.id === resena.idusuario || usuario.rol === 'ADMIN') && (
                             <button onClick={async () => {
-                                if (!await confirmar({ titulo: '¿Eliminar esta reseña?', texto: 'Se borrará para siempre. No se puede deshacer.', aceptar: 'Eliminar', peligro: true })) return
+                                if (!await confirmar({ titulo: t('resena.eliminarTitulo'), texto: t('resena.eliminarTexto'), aceptar: t('comun.eliminar'), peligro: true })) return
                                 try {
                                     await api.delete(`/resenas/${id}`)
                                 } catch (err) {
-                                    avisar(err.response?.data?.mensaje || 'No se ha podido eliminar la reseña')
+                                    avisar(err.response?.data?.mensaje || t('resenaDetalle.errorEliminar'))
                                     return
                                 }
                                 setEliminada(true)
                                 navigate(`/libro/${resena.idlibro}`, { replace: true })
                             }}
                                     className="text-texto-ter hover:text-error">
-                                Eliminar
+                                {t('comun.eliminar')}
                             </button>
                         )}
                         <BotonDenunciar tipo="RESENA" idcontenido={resena.idresena} idautor={resena.idusuario} />

@@ -7,10 +7,8 @@ import Pestanas from '../components/Pestanas'
 import { Sello } from '../components/Racha'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoProgreso } from '../utils/retos'
+import { useTranslation } from 'react-i18next'
 
-const MODALIDAD = { PERSONAL: 'Personal', COMPARTIDO: 'Con amigos', PREDEFINIDO: 'Oficial', COLABORATIVO: 'Colaborativo' }
-const TIPO = { LIBROS: 'Libros', PAGINAS: 'Páginas', HORAS: 'Horas' }
-const UNIDAD = { LIBROS: 'libros', PAGINAS: 'páginas', HORAS: 'horas' }
 
 function BarraProgreso({ porcentaje = 0 }) {
     return (
@@ -21,15 +19,17 @@ function BarraProgreso({ porcentaje = 0 }) {
 }
 
 function Etiquetas({ tipo, modalidad }) {
+    const { t } = useTranslation()
     return (
         <p className="text-xs text-texto-sec mt-1">
-            {TIPO[tipo] || tipo} <span className="text-texto-ter">·</span> {MODALIDAD[modalidad] || modalidad}
+            {t(`retos.tipo.${tipo}`, { defaultValue: tipo })} <span className="text-texto-ter">·</span> {t(`retos.modalidad.${modalidad}`, { defaultValue: modalidad })}
         </p>
     )
 }
 
 function ParticipantesReto({ idreto }) {
     const [participantes, setParticipantes] = useState(null)
+    const { t } = useTranslation()
 
     useEffect(() => {
         api.get(`/retos/${idreto}`)
@@ -37,8 +37,8 @@ function ParticipantesReto({ idreto }) {
             .catch(() => setParticipantes([]))
     }, [idreto])
 
-    if (participantes === null) return <p className="text-texto-sec text-xs mt-4">Cargando participantes…</p>
-    if (participantes.length === 0) return <p className="text-texto-sec text-xs mt-4">Todavía no se ha apuntado nadie más.</p>
+    if (participantes === null) return <p className="text-texto-sec text-xs mt-4">{t('retos.cargandoParticipantes')}</p>
+    if (participantes.length === 0) return <p className="text-texto-sec text-xs mt-4">{t('retos.nadieMas')}</p>
 
     return (
         <div className="mt-5 space-y-3 border-t border-linea pt-4">
@@ -50,7 +50,7 @@ function ParticipantesReto({ idreto }) {
                     </Link>
                     <div className="flex-1"><BarraProgreso porcentaje={p.porcentaje} /></div>
                     <span className="text-texto-sec text-xs w-20 text-right flex items-center justify-end gap-1">
-                        {p.retoCumplido ? <><Check size={12} className="text-exito" /> Cumplido</> : `${p.porcentaje || 0}%`}
+                        {p.retoCumplido ? <><Check size={12} className="text-exito" /> {t('retos.cumplido')}</> : `${p.porcentaje || 0}%`}
                     </span>
                 </div>
             ))}
@@ -60,6 +60,7 @@ function ParticipantesReto({ idreto }) {
 
 function TarjetaActivo({ p, onAbandonar }) {
     const [verParticipantes, setVerParticipantes] = useState(false)
+    const { t } = useTranslation()
     const esGrupal = p.modalidadReto !== 'PERSONAL'
 
     return (
@@ -71,7 +72,7 @@ function TarjetaActivo({ p, onAbandonar }) {
                 </div>
                 {esGrupal && (
                     <button onClick={() => onAbandonar(p.idreto)} className="text-texto-ter hover:text-error text-xs flex-shrink-0">
-                        Abandonar
+                        {t('retos.abandonar')}
                     </button>
                 )}
             </div>
@@ -82,7 +83,7 @@ function TarjetaActivo({ p, onAbandonar }) {
             <div className="mt-4"><BarraProgreso porcentaje={p.porcentaje} /></div>
             {esGrupal && (
                 <button onClick={() => setVerParticipantes(v => !v)} className="text-xs text-texto-sec hover:text-texto mt-3">
-                    {verParticipantes ? 'Ocultar participantes' : 'Ver participantes'}
+                    {verParticipantes ? t('retos.ocultarParticipantes') : t('retos.verParticipantes')}
                 </button>
             )}
             {verParticipantes && <ParticipantesReto idreto={p.idreto} />}
@@ -91,6 +92,7 @@ function TarjetaActivo({ p, onAbandonar }) {
 }
 
 function TarjetaExplorar({ reto, onUnirse }) {
+    const { t, i18n } = useTranslation()
     return (
         <article className="py-6 border-b border-linea">
             <div className="flex items-start justify-between gap-4">
@@ -99,17 +101,17 @@ function TarjetaExplorar({ reto, onUnirse }) {
                     {reto.descripcion && <p className="text-texto-sec text-sm mt-1 max-w-prose">{reto.descripcion}</p>}
                     <Etiquetas tipo={reto.tipo} modalidad={reto.modalidad} />
                     <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-texto-ter mt-2">
-                        <span>Meta: {reto.meta}{reto.tipo === 'HORAS' ? ' h' : ''}</span>
-                        {reto.fechaFin && <span>Hasta el {new Date(reto.fechaFin).toLocaleDateString('es-ES')}</span>}
-                        <span>{reto.numParticipantes || 0} {reto.numParticipantes === 1 ? 'participante' : 'participantes'}</span>
+                        <span>{t('retos.meta', { meta: reto.meta })}{reto.tipo === 'HORAS' ? ' h' : ''}</span>
+                        {reto.fechaFin && <span>{t('retos.hasta', { fecha: new Date(reto.fechaFin).toLocaleDateString(i18n.language) })}</span>}
+                        <span>{t('retos.participantes', { count: reto.numParticipantes || 0 })}</span>
                         {reto.modalidad === 'COMPARTIDO' && reto.nombreCreador && <span>Lo propone {reto.nombreCreador}</span>}
                     </p>
                 </div>
-                <button onClick={() => onUnirse(reto.idreto)} className="btn-acento flex-shrink-0">Unirme</button>
+                <button onClick={() => onUnirse(reto.idreto)} className="btn-acento flex-shrink-0">{t('retos.unirme')}</button>
             </div>
             {reto.modalidad === 'COLABORATIVO' && (
                 <div className="mt-5">
-                    <p className="etiqueta mb-2">Progreso de la comunidad</p>
+                    <p className="etiqueta mb-2">{t('retos.progresoComunidad')}</p>
                     <BarraProgreso porcentaje={reto.porcentajeColaborativo} />
                     <p className="text-xs text-texto-sec mt-2 tabular-nums">
                         {formatoProgreso(reto.tipo, reto.progresoColaborativo, reto.meta)} · {reto.porcentajeColaborativo || 0}%
@@ -122,6 +124,7 @@ function TarjetaExplorar({ reto, onUnirse }) {
 
 export default function Retos() {
     const { avisar, confirmar, avisarCarga } = useAvisos()
+    const { t, i18n } = useTranslation()
     const { usuario } = useAuth()
     const [tab, setTab] = useState('activos')
     const [activos, setActivos] = useState([])
@@ -132,16 +135,16 @@ export default function Retos() {
 
     const cargarActivos = useCallback(async () => {
         try { const res = await api.get(`/retos/usuario/${usuario.id}/activos?size=50`); setActivos(res.data.content || res.data || []) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar tus retos.') }
-    }, [avisarCarga, usuario])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.misRetos')) }
+    }, [avisarCarga, usuario, t])
     const cargarDisponibles = useCallback(async () => {
         try { const res = await api.get('/retos/disponibles?size=50'); setDisponibles(res.data.content || res.data || []) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar los retos disponibles.') }
-    }, [avisarCarga])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.retosDisponibles')) }
+    }, [avisarCarga, t])
     const cargarLogros = useCallback(async () => {
         try { const res = await api.get(`/retos/usuario/${usuario.id}/logros?size=50`); setLogros(res.data.content || res.data || []) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar tus retos completados.') }
-    }, [avisarCarga, usuario])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.retosCompletados')) }
+    }, [avisarCarga, usuario, t])
     const cargarSeguidos = useCallback(async () => {
         try { const res = await api.get(`/usuarios/${usuario.id}/seguidos`); setSeguidos((res.data || []).map(u => u.idusuario)) }
         catch (err) { console.error('Error:', err) }
@@ -158,15 +161,15 @@ export default function Retos() {
             await api.post(`/retos/${idreto}/unirse`)
             await Promise.all([cargarActivos(), cargarDisponibles()])
             setTab('activos')
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const abandonar = async (idreto) => {
-        if (!await confirmar({ titulo: '¿Abandonar este reto?', texto: 'Perderás el progreso que llevas en él.', aceptar: 'Abandonar', peligro: true })) return
+        if (!await confirmar({ titulo: t('retos.abandonarTitulo'), texto: t('retos.abandonarTexto'), aceptar: t('retos.abandonar'), peligro: true })) return
         try {
             await api.delete(`/retos/${idreto}/abandonar`)
             await Promise.all([cargarActivos(), cargarDisponibles()])
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const idsMios = new Set([...activos.map(a => a.idreto), ...logros.map(l => l.idreto)])
@@ -176,12 +179,12 @@ export default function Retos() {
         && (seguidos.includes(r.idCreador) || r.idCreador === usuario.id))
 
     const tabs = [
-        { key: 'activos', label: `Activos${activos.length ? ` (${activos.length})` : ''}` },
-        { key: 'explorar', label: 'Explorar' },
-        { key: 'completados', label: 'Completados' },
+        { key: 'activos', label: activos.length ? t('retos.activosN', { n: activos.length }) : t('retos.activos') },
+        { key: 'explorar', label: t('retos.explorar') },
+        { key: 'completados', label: t('retos.completados') },
     ]
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
 
     const vacio = (texto, accion) => (
         <div className="py-6">
@@ -193,16 +196,16 @@ export default function Retos() {
     return (
         <div className="max-w-3xl mx-auto">
             <div className="flex items-end justify-between gap-4 mb-6">
-                <h1 className="font-serif text-4xl leading-none text-texto">Retos</h1>
-                <Link to="/crear-reto" className="btn-acento">Nuevo reto</Link>
+                <h1 className="font-serif text-4xl leading-none text-texto">{t('retos.titulo')}</h1>
+                <Link to="/crear-reto" className="btn-acento">{t('retos.nuevo')}</Link>
             </div>
 
             <Pestanas pestanas={tabs} activa={tab} onCambiar={setTab} className="mb-4" />
 
             {tab === 'activos' && (
                 activos.length === 0 ? (
-                    vacio('Ningún reto en marcha. Busca uno que te tiente.',
-                        <button onClick={() => setTab('explorar')} className="btn-secundario mt-4">Explorar retos</button>)
+                    vacio(t('retos.ningunoActivo'),
+                        <button onClick={() => setTab('explorar')} className="btn-secundario mt-4">{t('retos.explorarRetos')}</button>)
                 ) : (
                     <div>
                         {activos.map((p) => <TarjetaActivo key={p.idparticipante} p={p} onAbandonar={abandonar} />)}
@@ -212,18 +215,18 @@ export default function Retos() {
 
             {tab === 'explorar' && (
                 <>
-                    <h2 className="etiqueta mt-8 mb-2">Retos de la comunidad</h2>
+                    <h2 className="etiqueta mt-8 mb-2">{t('retos.comunidad')}</h2>
                     {comunidad.length === 0 ? (
-                        vacio('Ahora mismo no hay retos de la comunidad abiertos.')
+                        vacio(t('retos.sinComunidad'))
                     ) : (
                         <div className="border-t border-linea mb-10">
                             {comunidad.map(r => <TarjetaExplorar key={r.idreto} reto={r} onUnirse={unirse} />)}
                         </div>
                     )}
 
-                    <h2 className="etiqueta mt-8 mb-2">De tus amigos</h2>
+                    <h2 className="etiqueta mt-8 mb-2">{t('retos.deAmigos')}</h2>
                     {deAmigos.length === 0 ? (
-                        vacio('Tus amigos no tienen retos abiertos.')
+                        vacio(t('retos.sinAmigos'))
                     ) : (
                         <div className="border-t border-linea">
                             {deAmigos.map(r => <TarjetaExplorar key={r.idreto} reto={r} onUnirse={unirse} />)}
@@ -234,17 +237,17 @@ export default function Retos() {
 
             {tab === 'completados' && (
                 logros.length === 0 ? (
-                    vacio('Todavía no has cumplido ningún reto. El primero está más cerca de lo que parece.')
+                    vacio(t('retos.sinCumplidos'))
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
                         {logros.map((l) => (
                             <article key={l.idreto} className="flex items-center gap-5 py-6 border-b border-linea">
-                                <Sello numero={l.meta} etiqueta={UNIDAD[l.tipo] || ''} className="w-20 h-20 flex-shrink-0" />
+                                <Sello numero={l.meta} etiqueta={t(`retos.unidad.${l.tipo}`, { defaultValue: '' })} className="w-20 h-20 flex-shrink-0" />
                                 <div className="min-w-0">
                                     <h3 className="font-serif text-lg leading-snug text-texto">{l.tituloReto}</h3>
-                                    <p className="text-xs text-texto-sec mt-1">{MODALIDAD[l.modalidad] || l.modalidad}</p>
+                                    <p className="text-xs text-texto-sec mt-1">{t(`retos.modalidad.${l.modalidad}`, { defaultValue: l.modalidad })}</p>
                                     {l.fechaCumplimiento && (
-                                        <p className="text-xs text-texto-ter mt-1">Cumplido el {new Date(l.fechaCumplimiento).toLocaleDateString('es-ES')}</p>
+                                        <p className="text-xs text-texto-ter mt-1">{t('retos.cumplidoEl', { fecha: new Date(l.fechaCumplimiento).toLocaleDateString(i18n.language) })}</p>
                                     )}
                                 </div>
                             </article>

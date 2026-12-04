@@ -4,6 +4,8 @@ import com.readingapp.reading_app.config.JwtUtil;
 import com.readingapp.reading_app.config.SecurityUtils;
 import com.readingapp.reading_app.dto.UsuarioDTO;
 import com.readingapp.reading_app.model.Usuario;
+import com.readingapp.reading_app.model.AvatarUsuario;
+import com.readingapp.reading_app.service.AvatarService;
 import com.readingapp.reading_app.service.BloqueoService;
 import com.readingapp.reading_app.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -11,7 +13,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.io.IOException;
+import java.time.Duration;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +32,7 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
     private final JwtUtil jwtUtil;
     private final BloqueoService bloqueoService;
+    private final AvatarService avatarService;
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO.Response> obtenerPorId(@PathVariable Long id) {
@@ -38,6 +47,32 @@ public class UsuarioController {
     @PutMapping("/yo")
     public ResponseEntity<UsuarioDTO.Response> actualizar(@Valid @RequestBody UsuarioDTO.UpdateRequest request) {
         return ResponseEntity.ok(usuarioService.actualizar(SecurityUtils.getUsuarioAutenticadoId(), request));
+    }
+
+    @PostMapping("/yo/avatar")
+    public ResponseEntity<Map<String, String>> subirAvatar(@RequestParam("imagen") MultipartFile imagen) throws IOException {
+        Long id = SecurityUtils.getUsuarioAutenticadoId();
+        // ?v= cambia con cada subida para que navegadores y CDN no sirvan la foto anterior
+        String url = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/usuarios/{id}/avatar").queryParam("v", System.currentTimeMillis())
+                .buildAndExpand(id).toUriString();
+        return ResponseEntity.ok(Map.of("avatar", avatarService.guardar(id, imagen.getBytes(), url)));
+    }
+
+    @DeleteMapping("/yo/avatar")
+    public ResponseEntity<Void> quitarAvatar() {
+        avatarService.quitar(SecurityUtils.getUsuarioAutenticadoId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/avatar")
+    public ResponseEntity<byte[]> verAvatar(@PathVariable Long id) {
+        AvatarUsuario avatar = avatarService.obtener(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(avatar.getTipo()))
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(avatar.getDatos());
     }
 
     @DeleteMapping("/{id}")

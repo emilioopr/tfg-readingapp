@@ -3,28 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import { X } from '@phosphor-icons/react'
-
-const formatearMensaje = (n) => {
-    const quien = n.nombreUsuarioOrigen || 'Alguien'
-    switch (n.tipo) {
-        case 'NUEVO_SEGUIDOR':
-            return { titulo: 'Nuevo seguidor', texto: `${quien} ha empezado a seguirte` }
-        case 'NUEVA_RESENA_SEGUIDO':
-            return { titulo: 'Nueva reseña', texto: `${quien} ha reseñado ${n.tituloLibro || 'un libro'}` }
-        case 'LIKE_RESENA':
-            return { titulo: 'Me gusta', texto: `A ${quien} le ha gustado tu reseña` }
-        case 'LIKE_CITA':
-            return { titulo: 'Me gusta', texto: `A ${quien} le ha gustado tu cita` }
-        case 'LIKE_LISTA':
-            return { titulo: 'Me gusta', texto: `A ${quien} le ha gustado tu lista ${n.nombreLista || ''}`.trim() }
-        case 'NUEVA_RECOMENDACION':
-            return { titulo: 'Recomendación', texto: `${quien} te recomienda ${n.tituloLibro || 'un libro'}` }
-        case 'RETO_CUMPLIDO':
-            return { titulo: 'Reto cumplido', texto: 'Reto cumplido. Buen trabajo.', detalle: n.mensaje }
-        default:
-            return { titulo: 'Aviso', texto: n.mensaje }
-    }
-}
+import { useTranslation } from 'react-i18next'
+import TextoNotificacion from './TextoNotificacion'
 
 const getDestino = (n) => {
     switch (n.tipo) {
@@ -43,6 +23,7 @@ export default function ToastNotificaciones() {
     const { usuario } = useAuth()
     const { noLeidas, cargadas } = useNotificaciones()
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [toasts, setToasts] = useState([])
     const ultimaComprobacion = useRef(null)
 
@@ -62,7 +43,7 @@ export default function ToastNotificaciones() {
         ultimaComprobacion.current = ids
 
         sinVer.forEach(n => {
-            setToasts(prev => [...prev, { id: n.idnotificacion, tipo: n.tipo, mensaje: formatearMensaje(n), destino: getDestino(n) }])
+            setToasts(prev => [...prev, { id: n.idnotificacion, n, destino: getDestino(n) }])
             setTimeout(() => setToasts(prev => prev.filter(t => t.id !== n.idnotificacion)), 5000)
         })
     }, [noLeidas, cargadas, usuario])
@@ -86,11 +67,10 @@ export default function ToastNotificaciones() {
                      onClick={() => handleClick(toast)} onKeyDown={(e) => { if (e.key === 'Enter') handleClick(toast) }}
                      className="animate-tira bg-superficie border border-linea border-t-2 border-t-acento rounded px-4 py-3 flex items-start gap-3 cursor-pointer hover:bg-superficie-alta">
                     <div className="flex-1 min-w-0">
-                        <p className="etiqueta">{toast.mensaje.titulo}</p>
-                        <p className="font-serif text-[17px] leading-snug text-texto mt-1">{toast.mensaje.texto}</p>
-                        {toast.mensaje.detalle && <p className="text-texto-sec text-xs mt-1 truncate">{toast.mensaje.detalle}</p>}
+                        <p className="etiqueta">{t(`notificaciones.aviso.${toast.n.tipo}`, { defaultValue: t('notificaciones.aviso.otro') })}</p>
+                        <p className="font-serif text-[17px] leading-snug text-texto mt-1"><TextoNotificacion n={toast.n} resaltar={false} /></p>
                     </div>
-                    <button onClick={(e) => cerrarToast(e, toast.id)} aria-label="Cerrar aviso"
+                    <button onClick={(e) => cerrarToast(e, toast.id)} aria-label={t('notificaciones.cerrarAviso')}
                             className="text-texto-ter hover:text-texto flex-shrink-0 mt-0.5">
                         <X size={14} />
                     </button>

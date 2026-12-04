@@ -239,6 +239,9 @@ public class NotificacionService {
                 .idlista(notificacion.getLista() != null ? notificacion.getLista().getIdlista() : null)
                 .nombreLista(notificacion.getLista() != null ? notificacion.getLista().getNombre() : null)
                 .idclub(notificacion.getClub() != null ? notificacion.getClub().getIdclub() : null)
+                .nombreClub(notificacion.getClub() != null ? notificacion.getClub().getNombre() : null)
+                .tituloReto(notificacion.getReto() != null ? notificacion.getReto().getTitulo() : null)
+                .retoColaborativo(notificacion.getReto() != null ? notificacion.getReto().getModalidad() == ModalidadReto.COLABORATIVO : null)
                 .build();
     }
 }

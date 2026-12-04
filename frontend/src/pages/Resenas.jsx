@@ -3,9 +3,11 @@ import { useAuth } from '../context/AuthContext'
 import ResenaCard from '../components/ResenaCard'
 import api from '../api/axios'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function Resenas() {
     const { avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [resenasAmigos, setResenasAmigos] = useState([])
     const [resenasPopulares, setResenasPopulares] = useState([])
@@ -19,9 +21,9 @@ export default function Resenas() {
         try {
             const res = await api.get(`/resenas/seguidos/${usuario.id}?size=20`)
             setResenasAmigos(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las reseñas de tus amigos.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.resenasAmigos')) }
         finally { setLoading(false) }
-    }, [avisarCarga, usuario])
+    }, [avisarCarga, usuario, t])
 
     const cargarResenasPopulares = useCallback(async (pagina = 0, acumular = false) => {
         try {
@@ -33,8 +35,8 @@ export default function Resenas() {
                 setResenasPopulares(nuevas)
             }
             setHayMasPopulares(nuevas.length === 20)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las reseñas populares.') }
-    }, [avisarCarga])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.resenasPopulares')) }
+    }, [avisarCarga, t])
 
     useEffect(() => {
         cargarResenasAmigos()
@@ -49,18 +51,18 @@ export default function Resenas() {
         setCargandoMas(false)
     }
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
 
     return (
         <div className="max-w-3xl mx-auto">
-            <h1 className="font-serif text-4xl leading-none text-texto mb-8">Reseñas</h1>
+            <h1 className="font-serif text-4xl leading-none text-texto mb-8">{t('resenasPag.titulo')}</h1>
 
             {usuario && (
                 <section className="border-t border-linea pt-8 mb-12">
-                    <h2 className="etiqueta mb-2">Nuevas reseñas de amigos</h2>
+                    <h2 className="etiqueta mb-2">{t('resenasPag.nuevasAmigos')}</h2>
                     {resenasAmigos.length === 0 ? (
                         <div className="py-6">
-                            <p className="font-serif text-xl text-texto-sec mb-3">Las personas que sigues aún no han reseñado nada.</p>
+                            <p className="font-serif text-xl text-texto-sec mb-3">{t('resenasPag.amigosSin')}</p>
                         </div>
                     ) : (
                         <div>
@@ -73,10 +75,10 @@ export default function Resenas() {
             )}
 
             <section className="border-t border-linea pt-8 mb-12">
-                <h2 className="etiqueta mb-2">Reseñas populares</h2>
+                <h2 className="etiqueta mb-2">{t('resenasPag.populares')}</h2>
                 {resenasPopulares.length === 0 ? (
                     <div className="py-6">
-                        <p className="font-serif text-xl text-texto-sec mb-3">Este mes todavía nadie ha escrito una reseña que destaque.</p>
+                        <p className="font-serif text-xl text-texto-sec mb-3">{t('resenasPag.sinPopulares')}</p>
                     </div>
                 ) : (
                     <>
@@ -89,7 +91,7 @@ export default function Resenas() {
                             <div className="text-center mt-6">
                                 <button onClick={cargarMasPopulares} disabled={cargandoMas}
                                         className="btn-secundario">
-                                    {cargandoMas ? 'Cargando…' : 'Ver más'}
+                                    {cargandoMas ? t('comun.cargando') : t('comun.verMas')}
                                 </button>
                             </div>
                         )}

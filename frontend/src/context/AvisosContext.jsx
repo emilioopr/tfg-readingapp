@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react'
 import { X } from '@phosphor-icons/react'
 import Dialogo from '../components/Dialogo'
+import { useTranslation } from 'react-i18next'
 
 const AvisosContext = createContext(null)
 
@@ -10,6 +11,7 @@ export function AvisosProvider({ children }) {
     const [avisos, setAvisos] = useState([])
     const [pregunta, setPregunta] = useState(null)
     const siguienteId = useRef(0)
+    const { t } = useTranslation()
 
     const quitar = useCallback((id) => setAvisos(prev => prev.filter(a => a.id !== id)), [])
 
@@ -21,8 +23,8 @@ export function AvisosProvider({ children }) {
 
     const avisarCarga = useCallback((err, texto) => {
         if ([403, 404].includes(err?.response?.status)) return
-        avisar(err?.request && !err.response ? 'No hay conexión con el servidor. Comprueba que está en marcha e inténtalo de nuevo.' : texto)
-    }, [avisar])
+        avisar(err?.request && !err.response ? t('comun.sinConexion') : texto)
+    }, [avisar, t])
 
     const confirmar = useCallback((opciones) => new Promise((resolver) => {
         setPregunta({ ...opciones, resolver })
@@ -56,10 +58,10 @@ export function AvisosProvider({ children }) {
             {pregunta && (
                 <Dialogo titulo={pregunta.titulo} onCerrar={() => responder(false)}
                          acciones={<>
-                             <button onClick={() => responder(false)} className="btn-texto px-2">Cancelar</button>
+                             <button onClick={() => responder(false)} className="btn-texto px-2">{t('comun.cancelar')}</button>
                              <button onClick={() => responder(true)} autoFocus
                                      className={pregunta.peligro ? 'btn bg-error text-fondo hover:bg-error/85' : 'btn-acento'}>
-                                 {pregunta.aceptar || 'Aceptar'}
+                                 {pregunta.aceptar || t('comun.aceptar')}
                              </button>
                          </>}>
                     {pregunta.texto}

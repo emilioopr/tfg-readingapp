@@ -5,9 +5,11 @@ import LibroCard from '../components/LibroCard'
 import api from '../api/axios'
 import TextoDesplegable from '../components/TextoDesplegable'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function AutorDetalle() {
     const { avisar, avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { id } = useParams()
     const { usuario } = useAuth()
     const [autor, setAutor] = useState(null)
@@ -17,14 +19,14 @@ export default function AutorDetalle() {
 
     const cargarAutor = useCallback(async () => {
         try { const res = await api.get(`/autores/${id}`); setAutor(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar el autor.') }
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.autor')) }
         finally { setLoading(false) }
-    }, [avisarCarga, id])
+    }, [avisarCarga, id, t])
 
     const cargarLibros = useCallback(async () => {
         try { const res = await api.get(`/libros/autor/${id}`); setLibros(res.data.content || res.data || []) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar sus libros.') }
-    }, [avisarCarga, id])
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.susLibros')) }
+    }, [avisarCarga, id, t])
 
     useEffect(() => { cargarAutor(); cargarLibros() }, [cargarAutor, cargarLibros, id])
 
@@ -33,11 +35,11 @@ export default function AutorDetalle() {
             if (siguiendo) await api.delete(`/autores/${id}/seguir`)
             else await api.post(`/autores/${id}/seguir`)
             setSiguiendo(!siguiendo); cargarAutor()
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
-    if (!autor) return <p className="font-serif text-xl text-texto-sec">Este autor no existe o no se ha podido cargar.</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
+    if (!autor) return <p className="font-serif text-xl text-texto-sec">{t('autor.noExiste')}</p>
 
     return (
         <div className="max-w-4xl mx-auto">
@@ -60,15 +62,15 @@ export default function AutorDetalle() {
                 )}
 
                 <div className="flex items-center justify-center gap-3 mt-3 text-sm text-texto-sec tabular-nums">
-                    <span>{autor.seguidores || 0} seguidores</span>
+                    <span>{t('comun.seguidores', { count: autor.seguidores || 0 })}</span>
                     <span className="text-texto-ter">·</span>
-                    <span>{libros.length} libros</span>
+                    <span>{t('comun.libros', { count: libros.length })}</span>
                 </div>
 
                 {usuario && (
                     <button onClick={toggleSeguir}
                             className={`mt-5 ${siguiendo ? 'btn-secundario' : 'btn-acento'}`}>
-                        {siguiendo ? 'Dejar de seguir' : 'Seguir'}
+                        {siguiendo ? t('perfil.dejarSeguir') : t('comun.seguir')}
                     </button>
                 )}
 
@@ -78,9 +80,9 @@ export default function AutorDetalle() {
             </div>
 
             <div className="border-t border-linea pt-8">
-                <h2 className="etiqueta mb-6">Libros</h2>
+                <h2 className="etiqueta mb-6">{t('autor.libros')}</h2>
                 {libros.length === 0 ? (
-                    <p className="font-serif text-xl text-texto-sec">Todavía no hay libros suyos en el catálogo.</p>
+                    <p className="font-serif text-xl text-texto-sec">{t('autor.sinLibros')}</p>
                 ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-5 gap-y-8">
                         {libros.map((libro) => (

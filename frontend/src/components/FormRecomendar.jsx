@@ -5,6 +5,7 @@ import api from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import Portada from './Portada'
 import BuscadorLibro from './BuscadorLibro'
+import { useTranslation, Trans } from 'react-i18next'
 
 function Inicial({ persona, elegida }) {
     return (
@@ -18,6 +19,7 @@ function Inicial({ persona, elegida }) {
 
 export default function FormRecomendar({ libro: libroFijo = null, idsIniciales = [], onEnviado }) {
     const { usuario } = useAuth()
+    const { t } = useTranslation()
     const [contactos, setContactos] = useState(null)
     const [elegidos, setElegidos] = useState(new Set(idsIniciales))
     const [libro, setLibro] = useState(libroFijo)
@@ -46,20 +48,19 @@ export default function FormRecomendar({ libro: libroFijo = null, idsIniciales =
         const fallos = []
         for (const id of elegidos) {
             try { await api.post('/recomendaciones', { idlibro: libro.idlibro, idusuarioReceptor: id, mensaje: mensaje.trim() }) }
-            catch (err) { fallos.push(err.response?.data?.mensaje || 'No se ha podido enviar') }
+            catch (err) { fallos.push(err.response?.data?.mensaje || t('comun.errorEnviar')) }
         }
         setEnviando(false)
         if (fallos.length === elegidos.size) { setError(fallos[0]); return }
         onEnviado(elegidos.size - fallos.length, [...elegidos])
     }
 
-    if (contactos === null) return <p className="text-texto-sec text-sm">Cargando…</p>
+    if (contactos === null) return <p className="text-texto-sec text-sm">{t('comun.cargando')}</p>
 
     if (contactos.length === 0) {
         return (
             <p className="text-texto-sec text-sm">
-                Solo puedes recomendar libros a personas que os seguís mutuamente, y todavía no tienes a nadie así.{' '}
-                <Link to="/buscar" className="text-texto underline underline-offset-4">Busca lectores</Link> y, cuando os sigáis, aparecerán aquí.
+                <Trans i18nKey="recomendar.sinMutuos" components={{ enlace: <Link to="/buscar" className="text-texto underline underline-offset-4" /> }} />
             </p>
         )
     }
@@ -67,7 +68,7 @@ export default function FormRecomendar({ libro: libroFijo = null, idsIniciales =
     return (
         <form onSubmit={enviar} className="space-y-6">
             <fieldset>
-                <legend className="etiqueta mb-3">¿A quién se lo recomiendas?</legend>
+                <legend className="etiqueta mb-3">{t('recomendar.aQuien')}</legend>
                 <div className="flex flex-wrap gap-2">
                     {contactos.map(p => {
                         const elegida = elegidos.has(p.idusuario)
@@ -81,11 +82,11 @@ export default function FormRecomendar({ libro: libroFijo = null, idsIniciales =
                         )
                     })}
                 </div>
-                {elegidos.size > 1 && <p className="text-texto-ter text-xs mt-2">Le llegará a cada uno por separado.</p>}
+                {elegidos.size > 1 && <p className="text-texto-ter text-xs mt-2">{t('recomendar.porSeparado')}</p>}
             </fieldset>
 
             <div>
-                <p className="etiqueta mb-3">Libro</p>
+                <p className="etiqueta mb-3">{t('comun.libroEtiqueta')}</p>
                 {libroFijo ? (
                     <div className="flex gap-4 items-center">
                         <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} className="w-14 shrink-0" elevar={false} />
@@ -100,15 +101,15 @@ export default function FormRecomendar({ libro: libroFijo = null, idsIniciales =
             </div>
 
             <div>
-                <label htmlFor="mensaje-recomendacion" className="etiqueta block mb-3">Por qué se lo recomiendas <span className="normal-case text-texto-ter">(opcional)</span></label>
+                <label htmlFor="mensaje-recomendacion" className="etiqueta block mb-3">{t('recomendar.porQue')} <span className="normal-case text-texto-ter">{t('comun.opcional')}</span></label>
                 <textarea id="mensaje-recomendacion" value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} maxLength={500}
-                          className="campo" placeholder="Lo que te hizo pensar en esa persona…" />
+                          className="campo" placeholder={t('recomendar.placeholder')} />
                 <p className="text-texto-ter text-xs mt-1 text-right">{mensaje.length}/500</p>
             </div>
 
             {error && <p className="text-error text-sm">{error}</p>}
             <button type="submit" disabled={enviando || elegidos.size === 0 || !libro} className="btn-acento w-full py-2.5">
-                {enviando ? 'Enviando…' : elegidos.size > 1 ? `Recomendar a ${elegidos.size} personas` : 'Enviar recomendación'}
+                {enviando ? t('comun.enviando') : elegidos.size > 1 ? t('recomendar.aVarias', { n: elegidos.size }) : t('recomendar.enviar')}
             </button>
         </form>
     )

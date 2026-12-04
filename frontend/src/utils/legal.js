@@ -5,4 +5,4 @@ export const TITULAR = {
     email: 'emilio.ribadeo@gmail.com',
 }
 
-export const ACTUALIZADO = '2 de diciembre de 2026'
+export const ACTUALIZADO = '2026-12-02'

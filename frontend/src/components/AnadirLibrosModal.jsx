@@ -3,9 +3,11 @@ import api from '../api/axios'
 import { X, Check } from '@phosphor-icons/react'
 import Portada from './Portada'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function AnadirLibrosModal({ idlista, idsEnLista, onCambio, onClose }) {
     const { avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const [query, setQuery] = useState('')
     const [resultados, setResultados] = useState([])
     const [buscando, setBuscando] = useState(false)
@@ -17,16 +19,16 @@ export default function AnadirLibrosModal({ idlista, idsEnLista, onCambio, onClo
         const texto = query.trim()
         if (texto.length < 2) { setResultados([]); return }
         const numero = ++ultimaBusqueda.current
-        const t = setTimeout(async () => {
+        const id = setTimeout(async () => {
             setBuscando(true)
             try {
                 const res = await api.get(`/libros/buscar?titulo=${encodeURIComponent(texto)}&page=0&size=12`)
                 if (numero === ultimaBusqueda.current) setResultados(res.data.content || res.data || [])
-            } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido buscar. Inténtalo de nuevo.') }
+            } catch (err) { console.error('Error:', err); avisarCarga(err, t('comun.errorBuscar')) }
             finally { if (numero === ultimaBusqueda.current) setBuscando(false) }
         }, 300)
-        return () => clearTimeout(t)
-    }, [avisarCarga, query])
+        return () => clearTimeout(id)
+    }, [avisarCarga, query, t])
 
     useEffect(() => {
         const alPulsar = (e) => { if (e.key === 'Escape') onClose() }
@@ -46,29 +48,29 @@ export default function AnadirLibrosModal({ idlista, idsEnLista, onCambio, onClo
                 return s
             })
             onCambio()
-        } catch (err) { setError(err.response?.data?.mensaje || 'No se ha podido guardar el cambio') }
+        } catch (err) { setError(err.response?.data?.mensaje || t('comun.errorGuardarCambio')) }
     }
 
     return (
         <div className="fixed inset-0 bg-fondo/70 flex items-start sm:items-center justify-center z-50 px-4 pt-16 sm:pt-0" onClick={onClose}>
             <div className="bg-superficie border border-linea rounded w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between px-5 pt-5 pb-3">
-                    <h2 className="font-serif text-2xl text-texto">Añadir libros</h2>
-                    <button onClick={onClose} className="text-texto-sec hover:text-texto" aria-label="Cerrar"><X size={18} /></button>
+                    <h2 className="font-serif text-2xl text-texto">{t('anadirLibros.titulo')}</h2>
+                    <button onClick={onClose} className="text-texto-sec hover:text-texto" aria-label={t('comun.cerrar')}><X size={18} /></button>
                 </div>
                 <div className="px-5">
-                    <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Busca por título…" aria-label="Buscar libros por título"
+                    <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('anadirLibros.placeholder')} aria-label={t('anadirLibros.aria')}
                            className="campo" />
                 </div>
                 {error && <p className="text-error text-xs px-5 pt-2">{error}</p>}
 
                 <div className="max-h-96 overflow-y-auto p-2 mt-2">
                     {query.trim().length < 2 ? (
-                        <p className="text-texto-sec text-sm px-3 py-6 text-center">Escribe al menos dos letras del título</p>
+                        <p className="text-texto-sec text-sm px-3 py-6 text-center">{t('anadirLibros.dosLetras')}</p>
                     ) : buscando && resultados.length === 0 ? (
-                        <p className="text-texto-sec text-sm px-3 py-6 text-center">Buscando…</p>
+                        <p className="text-texto-sec text-sm px-3 py-6 text-center">{t('comun.buscando')}</p>
                     ) : resultados.length === 0 ? (
-                        <p className="text-texto-sec text-sm px-3 py-6 text-center">No hay libros con ese título en el catálogo</p>
+                        <p className="text-texto-sec text-sm px-3 py-6 text-center">{t('anadirLibros.ninguno')}</p>
                     ) : (
                         resultados.map((libro) => {
                             const esta = enLista.has(libro.idlibro)
@@ -81,8 +83,8 @@ export default function AnadirLibrosModal({ idlista, idsEnLista, onCambio, onClo
                                     </div>
                                     <button onClick={() => alternar(libro)}
                                             className={`flex-shrink-0 px-3 py-1.5 text-xs ${esta ? 'btn-secundario' : 'btn-acento'}`}
-                                            title={esta ? 'Quitar de la lista' : 'Añadir a la lista'}>
-                                        {esta ? <><Check size={12} /> En la lista</> : 'Añadir'}
+                                            title={esta ? t('anadirLibros.quitar') : t('anadirLibros.anadir')}>
+                                        {esta ? <><Check size={12} /> {t('anadirLibros.enLista')}</> : t('comun.anadir')}
                                     </button>
                                 </div>
                             )

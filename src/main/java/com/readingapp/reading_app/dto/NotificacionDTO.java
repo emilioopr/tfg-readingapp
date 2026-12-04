@@ -23,6 +23,9 @@ public class NotificacionDTO {
         private Long idlista;
         private String nombreLista;
         private Long idclub;
+        private String nombreClub;
+        private String tituloReto;
+        private Boolean retoColaborativo;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder

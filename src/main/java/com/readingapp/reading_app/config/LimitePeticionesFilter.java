@@ -35,7 +35,10 @@ public class LimitePeticionesFilter extends OncePerRequestFilter {
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
-            response.getWriter().write("{\"status\":429,\"mensaje\":\"Demasiadas peticiones. Espera un poco e inténtalo de nuevo\"}");
+            String mensaje = TraductorMensajes.enIngles(request)
+                    ? "Too many requests. Wait a moment and try again"
+                    : "Demasiadas peticiones. Espera un poco e inténtalo de nuevo";
+            response.getWriter().write("{\"status\":429,\"mensaje\":\"" + mensaje + "\"}");
             return;
         }
         filterChain.doFilter(request, response);

@@ -6,9 +6,11 @@ import { Heart, BookmarkSimple, Flag } from '@phosphor-icons/react'
 import Portada from './Portada'
 import BotonDenunciar from './BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation, Trans } from 'react-i18next'
 
 export default function TarjetaCita({ cita, esMia, onGuardar }) {
     const { avisar } = useAvisos()
+    const { t } = useTranslation()
     const [likeada, setLikeada] = useState(!!cita.likeada)
     const [likes, setLikes] = useState(cita.likes || 0)
 
@@ -18,7 +20,7 @@ export default function TarjetaCita({ cita, esMia, onGuardar }) {
             else await api.post(`/citas/${cita.idanotacion}/like`)
             setLikes(n => likeada ? Math.max(n - 1, 0) : n + 1)
             setLikeada(!likeada)
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     return (
@@ -44,17 +46,17 @@ export default function TarjetaCita({ cita, esMia, onGuardar }) {
             </div>
 
             <div className="flex items-center justify-between gap-4 mt-4 text-xs">
-                <Link to={`/usuario/${cita.idusuario}`} className="text-texto-ter hover:text-acento truncate" title={`Compartida por ${cita.nombreUsuario}`}>
-                    Subrayada por <span className="text-texto-sec">{cita.nombreUsuario}</span>
+                <Link to={`/usuario/${cita.idusuario}`} className="text-texto-ter hover:text-acento truncate" title={t('cita.compartidaPor', { nombre: cita.nombreUsuario })}>
+                    <Trans i18nKey="cita.subrayadaPor" values={{ nombre: cita.nombreUsuario }} components={{ nombre: <span className="text-texto-sec" /> }} />
                 </Link>
                 <div className="flex items-center gap-4 flex-shrink-0">
-                    <button onClick={toggleLike} title={likeada ? 'Quitar me gusta' : 'Me gusta'} aria-label={likeada ? 'Quitar me gusta' : 'Me gusta'}
+                    <button onClick={toggleLike} title={likeada ? t('comun.quitarMeGusta') : t('comun.meGusta')} aria-label={likeada ? t('comun.quitarMeGusta') : t('comun.meGusta')}
                             className={`flex items-center gap-1 ${likeada ? 'text-acento' : 'text-texto-sec hover:text-acento'}`}>
                         <Heart size={16} weight={likeada ? 'fill' : 'regular'} />
                         <span className="tabular-nums">{likes}</span>
                     </button>
-                    <button onClick={() => onGuardar(cita)} title={cita.guardada ? 'Quitar de tu mural' : 'Añadir a tu mural'}
-                            aria-label={cita.guardada ? 'Quitar de tu mural' : 'Añadir a tu mural'}
+                    <button onClick={() => onGuardar(cita)} title={cita.guardada ? t('cita.quitarMural') : t('cita.anadirMural')}
+                            aria-label={cita.guardada ? t('cita.quitarMural') : t('cita.anadirMural')}
                             className={`flex items-center gap-1 ${cita.guardada ? 'text-acento' : 'text-texto-sec hover:text-acento'}`}>
                         <BookmarkSimple size={16} weight={cita.guardada ? 'fill' : 'regular'} />
                         <span className="tabular-nums">{cita.vecesGuardada || 0}</span>
@@ -62,7 +64,7 @@ export default function TarjetaCita({ cita, esMia, onGuardar }) {
                     {!esMia && (
                         <BotonDenunciar tipo="ANOTACION" idcontenido={cita.idanotacion} idautor={cita.idusuario}
                                         className="flex items-center text-texto-ter hover:text-error">
-                            <Flag size={15} aria-label="Denunciar" />
+                            <Flag size={15} aria-label={t('comun.denunciar')} />
                         </BotonDenunciar>
                     )}
                 </div>

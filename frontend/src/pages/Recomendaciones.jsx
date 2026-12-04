@@ -2,10 +2,12 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
-import { CaretLeft, EnvelopeSimple, Check, Plus, PaperPlaneTilt, X } from '@phosphor-icons/react'
+import { CaretLeft, ChatsCircle, Check, Plus, PaperPlaneTilt, X } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
 import FormRecomendar from '../components/FormRecomendar'
 import { useAvisos } from '../context/AvisosContext'
+import i18n from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 const mismoDia = (a, b) => a.toDateString() === b.toDateString()
 
@@ -13,9 +15,9 @@ const etiquetaDia = (fecha) => {
     const d = new Date(fecha)
     const hoy = new Date()
     const ayer = new Date(); ayer.setDate(hoy.getDate() - 1)
-    if (mismoDia(d, hoy)) return 'Hoy'
-    if (mismoDia(d, ayer)) return 'Ayer'
-    return d.toLocaleDateString('es-ES', {
+    if (mismoDia(d, hoy)) return i18n.t('fechas.hoy')
+    if (mismoDia(d, ayer)) return i18n.t('fechas.ayer')
+    return d.toLocaleDateString(i18n.language, {
         day: 'numeric', month: 'short', year: d.getFullYear() === hoy.getFullYear() ? undefined : 'numeric',
     })
 }
@@ -23,11 +25,10 @@ const etiquetaDia = (fecha) => {
 const fechaCorta = (fecha) => {
     const d = new Date(fecha)
     return mismoDia(d, new Date())
-        ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        ? d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
         : etiquetaDia(fecha)
 }
 
-const ESTADO_LIBRO = { PENDIENTE: 'En tu lista de Quiero leer', LEYENDO: 'Lo estás leyendo', LEIDO: 'Ya lo has leído', ABANDONADO: 'Lo dejaste' }
 
 function Avatar({ nombre, avatar, size = 'w-10 h-10 text-base' }) {
     return avatar ? (
@@ -58,6 +59,7 @@ function agrupar(todas, idUsuario) {
 }
 
 function Modal({ titulo, onClose, children }) {
+    const { t } = useTranslation()
     useEffect(() => {
         const alPulsar = (e) => { if (e.key === 'Escape') onClose() }
         window.addEventListener('keydown', alPulsar)
@@ -69,7 +71,7 @@ function Modal({ titulo, onClose, children }) {
                  onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-6">
                     <h2 className="font-serif text-3xl text-texto leading-none">{titulo}</h2>
-                    <button onClick={onClose} className="text-texto-sec hover:text-texto" aria-label="Cerrar"><X size={20} /></button>
+                    <button onClick={onClose} className="text-texto-sec hover:text-texto" aria-label={t('comun.cerrar')}><X size={20} /></button>
                 </div>
                 {children}
             </div>
@@ -78,12 +80,13 @@ function Modal({ titulo, onClose, children }) {
 }
 
 function Tarjeta({ m, esMio, estado, onQuieroLeer }) {
+    const { t } = useTranslation()
     return (
         <div className={`w-80 max-w-[88%] rounded p-3.5 border ${esMio ? 'bg-acento-suave/70 border-acento-suave' : 'bg-superficie border-linea'}`}>
             <Link to={`/libro/${m.idlibro}`} className="group flex gap-3">
                 <Portada src={m.portadaLibro} titulo={m.tituloLibro} autor={m.nombreAutorLibro} id={m.idlibro} className="w-16 flex-shrink-0" />
                 <div className="min-w-0 py-0.5">
-                    <p className="etiqueta mb-1">{esMio ? 'Recomendaste' : 'Te recomienda'}</p>
+                    <p className="etiqueta mb-1">{esMio ? t('recos.recomendaste') : t('recos.teRecomienda')}</p>
                     <p className="font-serif text-lg text-texto leading-snug line-clamp-2 group-hover:text-acento">{m.tituloLibro}</p>
                     {m.nombreAutorLibro && <p className="text-texto-sec text-xs mt-0.5 truncate">{m.nombreAutorLibro}</p>}
                 </div>
@@ -92,15 +95,15 @@ function Tarjeta({ m, esMio, estado, onQuieroLeer }) {
             <div className="flex items-center justify-between gap-3 mt-3">
                 {!esMio ? (
                     estado ? (
-                        <span className="text-xs text-texto-sec flex items-center gap-1"><Check size={12} /> {ESTADO_LIBRO[estado]}</span>
+                        <span className="text-xs text-texto-sec flex items-center gap-1"><Check size={12} /> {t(`recos.estado.${estado}`)}</span>
                     ) : (
                         <button onClick={onQuieroLeer} className="text-xs text-texto border border-linea hover:border-texto-ter rounded-full px-3 py-1 flex items-center gap-1">
-                            <Plus size={12} /> Quiero leerlo
+                            <Plus size={12} /> {t('recos.quieroLeerlo')}
                         </button>
                     )
                 ) : <span />}
                 <span className="text-[11px] text-texto-ter">
-                    {new Date(m.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(m.fecha).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
                 </span>
             </div>
         </div>
@@ -109,6 +112,7 @@ function Tarjeta({ m, esMio, estado, onQuieroLeer }) {
 
 export default function Recomendaciones() {
     const { avisar, avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [params, setParams] = useSearchParams()
     const [todas, setTodas] = useState([])
@@ -153,9 +157,9 @@ export default function Recomendaciones() {
             const lista = agrupar(datos, usuario.id)
             const aAbrir = lista.find(c => c.id === abrirId) ?? (window.matchMedia('(min-width: 768px)').matches ? lista[0] : null)
             if (aAbrir) { setSeleccionadoId(aAbrir.id); marcarVistas(aAbrir) }
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar tus recomendaciones.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.recomendaciones')) }
         finally { setLoading(false) }
-    }, [avisarCarga, marcarVistas, usuario.id])
+    }, [avisarCarga, marcarVistas, usuario.id, t])
 
     useEffect(() => {
         cargar(params.get('con') ? Number(params.get('con')) : null)
@@ -170,31 +174,31 @@ export default function Recomendaciones() {
         try {
             await api.post('/seguimientos', { estado: 'PENDIENTE', idlibro: m.idlibro })
             setEstados(prev => ({ ...prev, [m.idlibro]: 'PENDIENTE' }))
-            avisar('Añadido a Quiero leer', 'info')
-        } catch (err) { avisar(err.response?.data?.mensaje || 'No se ha podido añadir') }
+            avisar(t('recos.anadido'), 'info')
+        } catch (err) { avisar(err.response?.data?.mensaje || t('recos.errorAnadir')) }
     }
 
     const alEnviar = (n, ids) => {
         setRedactando(null)
-        avisar(n === 1 ? 'Recomendación enviada' : `Recomendación enviada a ${n} personas`, 'info')
+        avisar(n === 1 ? t('recos.enviada') : t('recos.enviadaVarias', { n }), 'info')
         if (params.get('con')) setParams({}, { replace: true })
         cargar(ids[0])
     }
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
 
     const cabecera = (
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
-                <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto">Recomendaciones</h1>
-                <p className="text-texto-sec mt-2">Libros que os pasáis de persona a persona, sin algoritmos.</p>
+                <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto">{t('recos.titulo')}</h1>
+                <p className="text-texto-sec mt-2">{t('recos.sub')}</p>
             </div>
-            <button onClick={() => setRedactando({ ids: [] })} className="btn-acento"><PaperPlaneTilt size={16} /> Recomendar un libro</button>
+            <button onClick={() => setRedactando({ ids: [] })} className="btn-acento"><PaperPlaneTilt size={16} /> {t('recos.recomendarLibro')}</button>
         </div>
     )
 
     const modal = redactando && (
-        <Modal titulo={redactando.nombre ? `Recomendar a ${redactando.nombre}` : 'Recomendar un libro'} onClose={() => setRedactando(null)}>
+        <Modal titulo={redactando.nombre ? t('recos.recomendarA', { nombre: redactando.nombre }) : t('recos.recomendarLibro')} onClose={() => setRedactando(null)}>
             <FormRecomendar idsIniciales={redactando.ids} onEnviado={alEnviar} />
         </Modal>
     )
@@ -204,10 +208,10 @@ export default function Recomendaciones() {
             <div className="max-w-5xl mx-auto">
                 {cabecera}
                 <div className="border-y border-linea py-12 text-center">
-                    <EnvelopeSimple size={40} weight="light" className="text-texto-ter mx-auto mb-4" />
-                    <p className="font-serif text-2xl text-texto">Nadie te ha pasado un libro todavía.</p>
+                    <ChatsCircle size={40} weight="light" className="text-texto-ter mx-auto mb-4" />
+                    <p className="font-serif text-2xl text-texto">{t('recos.nadie')}</p>
                     <p className="text-texto-sec text-sm mt-2 max-w-md mx-auto">
-                        Recomienda uno a alguien con quien os sigáis y empezará la conversación. También puedes hacerlo desde la página de cualquier libro.
+                        {t('recos.nadieTexto')}
                     </p>
                 </div>
                 {modal}
@@ -239,7 +243,7 @@ export default function Recomendaciones() {
                                                 <span className={`text-[11px] flex-shrink-0 ${c.noVistas ? 'text-acento' : 'text-texto-sec'}`}>{fechaCorta(c.ultima.fecha)}</span>
                                             </div>
                                             <p className={`text-xs truncate mt-0.5 ${c.noVistas ? 'text-texto' : 'text-texto-sec'}`}>
-                                                {ultimaEnviada ? 'Le recomendaste ' : 'Te recomienda '}
+                                                {ultimaEnviada ? t('recos.leRecomendaste') : t('recos.teRecomiendaPrevia')}
                                                 <span className="italic">{c.ultima.tituloLibro}</span>
                                             </p>
                                         </div>
@@ -253,20 +257,20 @@ export default function Recomendaciones() {
                 <div className={`flex-1 border border-linea rounded flex-col overflow-hidden h-[calc(100dvh-180px)] md:h-auto ${seleccionado ? 'flex' : 'hidden md:flex'}`}>
                     {!seleccionado ? (
                         <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-                            <EnvelopeSimple size={40} weight="light" className="text-texto-ter mb-3" />
-                            <p className="font-serif text-xl text-texto-sec">Elige una conversación</p>
+                            <ChatsCircle size={40} weight="light" className="text-texto-ter mb-3" />
+                            <p className="font-serif text-xl text-texto-sec">{t('recos.elige')}</p>
                         </div>
                     ) : (
                         <>
                             <div className="px-5 py-3.5 border-b border-linea flex items-center gap-3">
-                                <button onClick={() => setSeleccionadoId(null)} className="md:hidden text-texto-sec hover:text-texto -ml-1 mr-1" aria-label="Volver">
+                                <button onClick={() => setSeleccionadoId(null)} className="md:hidden text-texto-sec hover:text-texto -ml-1 mr-1" aria-label={t('recos.volver')}>
                                     <CaretLeft size={20} />
                                 </button>
                                 <Avatar nombre={seleccionado.nombre} avatar={seleccionado.avatar} size="w-9 h-9 text-sm" />
                                 <div className="min-w-0">
                                     <Link to={`/usuario/${seleccionado.id}`} className="text-texto font-semibold text-sm hover:text-acento">{seleccionado.nombre}</Link>
                                     <p className="text-texto-sec text-xs">
-                                        {seleccionado.mensajes.length} {seleccionado.mensajes.length === 1 ? 'libro recomendado' : 'libros recomendados'}
+                                        {t('recos.librosRecomendados', { count: seleccionado.mensajes.length })}
                                     </p>
                                 </div>
                             </div>
@@ -295,7 +299,7 @@ export default function Recomendaciones() {
                             <div className="px-4 py-3 border-t border-linea">
                                 <button onClick={() => setRedactando({ ids: [seleccionado.id], nombre: seleccionado.nombre })}
                                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded border border-linea text-sm text-texto hover:border-texto-ter">
-                                    <PaperPlaneTilt size={16} /> Recomendar un libro a {seleccionado.nombre}
+                                    <PaperPlaneTilt size={16} /> {t('recos.recomendarLibroA', { nombre: seleccionado.nombre })}
                                 </button>
                             </div>
                         </>

@@ -1,20 +1,23 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
-    MagnifyingGlass, EnvelopeSimple, CaretDown, List, X, User, Users, Bell, Star, Books,
-    Heart, GearSix, SignOut, ShieldCheck, CalendarBlank, Timer,
+    MagnifyingGlass, ChatsCircle, CaretDown, List, X, User, Users, Bell, Star,
+    Heart, GearSix, SignOut, ShieldCheck, Books, Timer,
 } from '@phosphor-icons/react'
 import { EXPLORAR } from '../utils/navegacion'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import { RachaNavbar } from './Racha'
 import { useNotificaciones } from '../context/NotificacionesContext'
-
+import { useTranslation } from 'react-i18next'
 
 const DIRECTOS = [
-    { ruta: '/clubs', nombre: 'Clubs' },
-    { ruta: '/retos', nombre: 'Retos' },
+    { ruta: '/clubs', clave: 'clubs' },
+    { ruta: '/retos', clave: 'retos' },
+    { ruta: '/calendario', clave: 'calendario' },
 ]
+
+const estaActivo = (e, location) => e.activa ? e.activa(location) : location.pathname.startsWith(e.ruta)
 
 const claseEnlace = ({ isActive }) =>
     `text-sm whitespace-nowrap transition-colors ${isActive ? 'text-acento' : 'text-texto-sec hover:text-texto'}`
@@ -29,6 +32,7 @@ function useClicFuera(ref, alSalir) {
 
 function Buscador({ onBuscar, autoFocus = false, className = '' }) {
     const [texto, setTexto] = useState('')
+    const { t } = useTranslation()
     const enviar = (e) => {
         e.preventDefault()
         if (!texto.trim()) return
@@ -39,7 +43,7 @@ function Buscador({ onBuscar, autoFocus = false, className = '' }) {
         <form onSubmit={enviar} role="search" className={`relative ${className}`}>
             <MagnifyingGlass aria-hidden size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-texto-ter pointer-events-none" />
             <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} autoFocus={autoFocus}
-                   placeholder="Libros, autores o usuarios" aria-label="Buscar libros, autores o usuarios"
+                   placeholder={t('nav.buscadorPlaceholder')} aria-label={t('nav.buscadorAria')}
                    className="w-full bg-superficie border border-linea rounded pl-9 pr-3 py-1.5 text-sm text-texto placeholder-texto-ter focus:border-acento focus:outline-none" />
         </form>
     )
@@ -59,6 +63,7 @@ function ElementoMenu({ icono: Icono, children, onClick, peligro = false, extra 
 function MenuExplorar({ secciones }) {
     const [abierto, setAbierto] = useState(false)
     const ref = useRef()
+    const { t } = useTranslation()
     const location = useLocation()
     useClicFuera(ref, useCallback(() => setAbierto(false), []))
     useEffect(() => { setAbierto(false) }, [location.pathname])
@@ -68,16 +73,16 @@ function MenuExplorar({ secciones }) {
         <div className="relative" ref={ref}>
             <button onClick={() => setAbierto(v => !v)} aria-expanded={abierto} aria-haspopup="true"
                     className={`flex items-center gap-1 text-sm transition-colors ${activo ? 'text-acento' : 'text-texto-sec hover:text-texto'}`}>
-                Explorar <CaretDown aria-hidden size={12} className={`transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
+                {t('nav.explorar')} <CaretDown aria-hidden size={12} className={`transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
             </button>
             {abierto && (
                 <div className="absolute left-0 top-9 bg-superficie border border-linea rounded w-80 p-2 z-50">
-                    {secciones.map(({ ruta, nombre, descripcion, icono: Icono }) => (
+                    {secciones.map(({ ruta, clave, icono: Icono }) => (
                         <Link key={ruta} to={ruta} className="flex gap-3 p-3 rounded hover:bg-superficie-alta group">
                             <Icono size={20} className="text-texto-sec group-hover:text-acento shrink-0 mt-0.5" />
                             <span>
-                                <span className="block text-sm text-texto">{nombre}</span>
-                                <span className="block text-xs text-texto-sec mt-0.5">{descripcion}</span>
+                                <span className="block text-sm text-texto">{t(`nav.${clave}`)}</span>
+                                <span className="block text-xs text-texto-sec mt-0.5">{t(`nav.${clave}Desc`)}</span>
                             </span>
                         </Link>
                     ))}
@@ -89,6 +94,7 @@ function MenuExplorar({ secciones }) {
 
 export default function Navbar() {
     const { usuario, logout } = useAuth()
+    const { t } = useTranslation()
     const [avatar, setAvatar] = useState(null)
     const [menuAbierto, setMenuAbierto] = useState(false)
     const [menuMovilAbierto, setMenuMovilAbierto] = useState(false)
@@ -131,14 +137,15 @@ export default function Navbar() {
     return (
         <nav className="bg-fondo border-b border-linea sticky top-0 z-50 px-4 sm:px-6">
             <div className="max-w-7xl mx-auto h-14 flex items-center gap-7">
-                <Link to="/" className="flex items-center gap-2 flex-shrink-0 text-texto hover:text-texto" aria-label="Bookmark, inicio">
+                <Link to="/" className="flex items-center gap-2 flex-shrink-0 text-texto hover:text-texto" aria-label={t('nav.inicioAria')}>
                     <span className="font-serif text-2xl leading-none tracking-tight">Bookmark</span>
                 </Link>
 
                 <div className="hidden lg:flex items-center gap-6">
                     <MenuExplorar secciones={explorar} />
                     {directos.map((e) => (
-                        <NavLink key={e.ruta} to={e.ruta} className={claseEnlace}>{e.nombre}</NavLink>
+                        <Link key={e.ruta} to={e.ruta} aria-current={estaActivo(e, location) ? 'page' : undefined}
+                              className={claseEnlace({ isActive: estaActivo(e, location) })}>{t(`nav.${e.clave}`)}</Link>
                     ))}
                 </div>
 
@@ -146,7 +153,7 @@ export default function Navbar() {
                     <Buscador onBuscar={buscar} className="hidden lg:block w-52 xl:w-72" />
                     {!usuario && (
                         <button onClick={() => setBuscadorMovil(v => !v)} className="lg:hidden text-texto-sec hover:text-texto"
-                                aria-label="Buscar" aria-expanded={buscadorMovil}>
+                                aria-label={t('nav.buscar')} aria-expanded={buscadorMovil}>
                             <MagnifyingGlass size={20} />
                         </button>
                     )}
@@ -155,12 +162,12 @@ export default function Navbar() {
                         <>
                             <RachaNavbar />
 
-                            <Link to="/recomendaciones" className="text-texto-sec hover:text-texto" title="Recomendaciones" aria-label="Recomendaciones">
-                                <EnvelopeSimple size={20} />
+                            <Link to="/recomendaciones" className="text-texto-sec hover:text-texto" title={t('nav.recomendaciones')} aria-label={t('nav.recomendaciones')}>
+                                <ChatsCircle size={20} />
                             </Link>
 
                             <div className="relative" ref={menuRef}>
-                                <button onClick={() => setMenuAbierto(v => !v)} aria-expanded={menuAbierto} aria-label="Tu menú"
+                                <button onClick={() => setMenuAbierto(v => !v)} aria-expanded={menuAbierto} aria-label={t('nav.tuMenu')}
                                         className="flex items-center gap-1 relative">
                                     {avatar ? (
                                         <img src={avatar} alt={usuario.nombre} className="w-8 h-8 rounded-full object-cover" />
@@ -181,29 +188,28 @@ export default function Navbar() {
                                             <p className="text-texto text-sm truncate">{usuario.nombre}</p>
                                             <p className="text-texto-ter text-xs truncate">{usuario.email}</p>
                                         </div>
-                                        <ElementoMenu icono={User} onClick={() => irA('/perfil')}>Perfil</ElementoMenu>
+                                        <ElementoMenu icono={User} onClick={() => irA('/perfil')}>{t('nav.perfil')}</ElementoMenu>
                                         <ElementoMenu icono={Bell} onClick={() => irA('/notificaciones')}
                                                       extra={noLeidas > 0 && (
                                                           <span className="ml-auto min-w-5 h-5 px-1 bg-acento rounded-full flex items-center justify-center text-fondo text-xs font-medium">
                                                               {noLeidas > 9 ? '9+' : noLeidas}
                                                           </span>
                                                       )}>
-                                            Notificaciones
+                                            {t('nav.notificaciones')}
                                         </ElementoMenu>
-                                        <ElementoMenu icono={Users} onClick={() => irA('/conexiones')}>Seguidores y seguidos</ElementoMenu>
+                                        <ElementoMenu icono={Users} onClick={() => irA('/conexiones')}>{t('nav.conexiones')}</ElementoMenu>
                                         <div className="border-t border-linea my-1" />
-                                        <ElementoMenu icono={Books} onClick={() => irA('/perfil?tab=estanteria')}>Estantería</ElementoMenu>
-                                        <ElementoMenu icono={Timer} onClick={() => irA('/timer')}>Sesión de lectura</ElementoMenu>
-                                        <ElementoMenu icono={CalendarBlank} onClick={() => irA('/calendario')}>Calendario</ElementoMenu>
-                                        <ElementoMenu icono={Star} onClick={() => irA('/mis-resenas')}>Mis reseñas</ElementoMenu>
-                                        <ElementoMenu icono={Heart} onClick={() => irA('/mis-likes')}>Lo que me gusta</ElementoMenu>
+                                        <ElementoMenu icono={Books} onClick={() => irA('/perfil?tab=estanteria')}>{t('nav.estanteria')}</ElementoMenu>
+                                        <ElementoMenu icono={Timer} onClick={() => irA('/timer')}>{t('nav.sesion')}</ElementoMenu>
+                                        <ElementoMenu icono={Star} onClick={() => irA('/mis-resenas')}>{t('nav.misResenas')}</ElementoMenu>
+                                        <ElementoMenu icono={Heart} onClick={() => irA('/mis-likes')}>{t('nav.meGusta')}</ElementoMenu>
                                         <div className="border-t border-linea my-1" />
                                         {usuario.rol === 'ADMIN' && (
-                                            <ElementoMenu icono={ShieldCheck} onClick={() => irA('/admin')}>Administración</ElementoMenu>
+                                            <ElementoMenu icono={ShieldCheck} onClick={() => irA('/admin')}>{t('nav.admin')}</ElementoMenu>
                                         )}
-                                        <ElementoMenu icono={GearSix} onClick={() => irA('/ajustes')}>Ajustes</ElementoMenu>
+                                        <ElementoMenu icono={GearSix} onClick={() => irA('/ajustes')}>{t('nav.ajustes')}</ElementoMenu>
                                         <ElementoMenu icono={SignOut} peligro onClick={() => { setMenuAbierto(false); logout() }}>
-                                            Cerrar sesión
+                                            {t('nav.cerrarSesion')}
                                         </ElementoMenu>
                                     </div>
                                 )}
@@ -211,15 +217,15 @@ export default function Navbar() {
                         </>
                     ) : (
                         <>
-                            <Link to="/login" className="text-texto-sec hover:text-texto text-sm whitespace-nowrap">Iniciar sesión</Link>
+                            <Link to="/login" className="text-texto-sec hover:text-texto text-sm whitespace-nowrap">{t('nav.iniciarSesion')}</Link>
                             <Link to="/registro" className="hidden sm:inline-block bg-texto hover:bg-texto/90 text-fondo px-4 py-1.5 rounded text-sm">
-                                Crear cuenta
+                                {t('nav.crearCuenta')}
                             </Link>
                         </>
                     )}
 
                     <button onClick={() => setMenuMovilAbierto(v => !v)} className="lg:hidden text-texto-sec hover:text-texto"
-                            aria-label="Más secciones" aria-expanded={menuMovilAbierto}>
+                            aria-label={t('nav.masSecciones')} aria-expanded={menuMovilAbierto}>
                         {menuMovilAbierto ? <X size={22} /> : <List size={22} />}
                     </button>
                 </div>
@@ -234,10 +240,10 @@ export default function Navbar() {
             {menuMovilAbierto && (
                 <div className="lg:hidden max-w-7xl mx-auto pb-3 pt-2 border-t border-linea grid grid-cols-2 gap-x-4">
                     {[...explorar, ...directos].map((e) => (
-                        <NavLink key={e.ruta} to={e.ruta} className={({ isActive }) => `py-2.5 ${claseEnlace({ isActive })}`}>{e.nombre}</NavLink>
+                        <Link key={e.ruta} to={e.ruta} className={`py-2.5 ${claseEnlace({ isActive: estaActivo(e, location) })}`}>{t(`nav.${e.clave}`)}</Link>
                     ))}
                     {!usuario && (
-                        <Link to="/registro" className="sm:hidden py-2.5 text-sm text-acento">Crear cuenta</Link>
+                        <Link to="/registro" className="sm:hidden py-2.5 text-sm text-acento">{t('nav.crearCuenta')}</Link>
                     )}
                 </div>
             )}

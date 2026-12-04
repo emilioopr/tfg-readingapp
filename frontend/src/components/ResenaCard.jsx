@@ -8,10 +8,12 @@ import { Heart, ChatCircle } from '@phosphor-icons/react'
 import Portada from './Portada'
 import BotonDenunciar from './BotonDenunciar'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true, mostrarUsuario = true }) {
     const { avisar, confirmar, avisarCarga } = useAvisos()
     const { usuario } = useAuth()
+    const { t, i18n } = useTranslation()
     const navigate = useNavigate()
     const [resena, setResena] = useState(resenaInicial)
     const [liked, setLiked] = useState(false)
@@ -43,7 +45,7 @@ export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true,
                 setLiked(true)
                 setResena(prev => ({ ...prev, numLikes: (prev.numLikes || 0) + 1 }))
             }
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido guardar el me gusta.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('resena.errorLike')) }
     }
 
     const irADetalle = () => {
@@ -52,12 +54,12 @@ export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true,
 
     const eliminarResena = async (e) => {
         e.stopPropagation()
-        if (!await confirmar({ titulo: '¿Eliminar esta reseña?', texto: 'Se borrará para siempre. No se puede deshacer.', aceptar: 'Eliminar', peligro: true })) return
+        if (!await confirmar({ titulo: t('resena.eliminarTitulo'), texto: t('resena.eliminarTexto'), aceptar: t('comun.eliminar'), peligro: true })) return
         try {
             await api.delete(`/resenas/${resena.idresena}`)
             window.location.reload()
         } catch (err) {
-            avisar(err.response?.data?.mensaje || 'Error al eliminar')
+            avisar(err.response?.data?.mensaje || t('comun.errorEliminar'))
         }
     }
 
@@ -109,19 +111,19 @@ export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true,
                     </SpoilerOculto>
                 )}
                 {resena.tieneSpoiler && usuario?.id === resena.idusuario && (
-                    <p className="text-acento text-xs mt-1">Marcada con spoilers</p>
+                    <p className="text-acento text-xs mt-1">{t('resena.marcadaSpoilers')}</p>
                 )}
 
                 <div className="flex items-center justify-between mt-4">
                     <div className="flex items-center gap-4 text-xs">
                         <button onClick={toggleLike} disabled={!usuario || resena.idusuario === usuario?.id}
-                                aria-label={liked ? 'Quitar me gusta' : 'Me gusta'}
+                                aria-label={liked ? t('comun.quitarMeGusta') : t('comun.meGusta')}
                                 className={`flex items-center gap-1 ${liked ? 'text-acento' : 'text-texto-sec enabled:hover:text-acento'}`}>
                             <Heart size={15} weight={liked ? 'fill' : 'regular'} />
                             <span className="tabular-nums">{resena.numLikes || 0}</span>
                         </button>
                         {resena.numComentarios > 0 && (
-                            <span className="flex items-center gap-1 text-texto-sec" title="Comentarios">
+                            <span className="flex items-center gap-1 text-texto-sec" title={t('comun.comentarios')}>
                                 <ChatCircle size={15} />
                                 <span className="tabular-nums">{resena.numComentarios}</span>
                             </span>
@@ -129,18 +131,18 @@ export default function ResenaCard({ resena: resenaInicial, mostrarLibro = true,
                         {usuario && usuario.id === resena.idusuario && (
                             <button onClick={(e) => { e.stopPropagation(); navigate(`/libro/${resena.idlibro}/resena?editar=${resena.idresena}`) }}
                                     className="text-texto-sec hover:text-texto">
-                                Editar
+                                {t('comun.editar')}
                             </button>
                         )}
                         {usuario && (usuario.id === resena.idusuario || usuario.rol === 'ADMIN') && (
                             <button onClick={eliminarResena} className="text-texto-ter hover:text-error">
-                                Eliminar
+                                {t('comun.eliminar')}
                             </button>
                         )}
                         <BotonDenunciar tipo="RESENA" idcontenido={resena.idresena} idautor={resena.idusuario} />
                     </div>
                     <span className="text-texto-ter text-xs">
-                        {new Date(resena.fechaCreacion).toLocaleDateString('es-ES')}
+                        {new Date(resena.fechaCreacion).toLocaleDateString(i18n.language)}
                     </span>
                 </div>
             </div>

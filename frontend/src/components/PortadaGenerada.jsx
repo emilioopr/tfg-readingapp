@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 const COLORES = ['#5E2A36', '#233B57', '#2F4A3A', '#46395A', '#3B3530']
 
 function indiceColor(id, titulo) {
@@ -8,8 +10,9 @@ function indiceColor(id, titulo) {
 }
 
 export default function PortadaGenerada({ id, titulo, autor, className = '' }) {
+    const { t } = useTranslation()
     return (
-        <div role="img" aria-label={`Portada de ${titulo || 'libro sin título'}`}
+        <div role="img" aria-label={t('comun.portadaDe', { titulo: titulo || t('comun.sinTitulo') })}
              className={`@container relative overflow-hidden rounded-[2px] text-texto ${className}`}
              style={{ backgroundColor: COLORES[indiceColor(id, titulo)] }}>
             <span aria-hidden className="absolute inset-y-0 left-0 w-[6%] bg-fondo/25" />

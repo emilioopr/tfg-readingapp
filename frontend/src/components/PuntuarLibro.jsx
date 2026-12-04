@@ -3,16 +3,18 @@ import { Link } from 'react-router-dom'
 import api from '../api/axios'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoMedia } from '../utils/notas'
+import { useTranslation } from 'react-i18next'
 
 export function Estrellas5({ valor, activas, onElegir, tamano = 'text-3xl' }) {
     const [hover, setHover] = useState(0)
     const mostrada = (activas && hover) || valor || 0
+    const { t } = useTranslation()
     return (
         <div className={`flex items-center justify-center rounded ${activas ? '' : 'opacity-40'}`} onMouseLeave={() => setHover(0)}
              {...(activas && {
-                 role: 'slider', tabIndex: 0, 'aria-label': 'Tu nota (flechas para elegir, Enter para guardar)',
+                 role: 'slider', tabIndex: 0, 'aria-label': t('puntuar.aria'),
                  'aria-valuemin': 0.5, 'aria-valuemax': 5, 'aria-valuenow': mostrada || undefined,
-                 'aria-valuetext': mostrada ? `${formatoMedia(mostrada)} de 5 estrellas` : 'Sin nota',
+                 'aria-valuetext': mostrada ? t('puntuar.deCinco', { nota: formatoMedia(mostrada) }) : t('puntuar.sinNota'),
                  onBlur: () => setHover(0),
                  onKeyDown: (e) => {
                      const pasos = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }
@@ -45,6 +47,7 @@ export function Estrellas5({ valor, activas, onElegir, tamano = 'text-3xl' }) {
 
 export default function PuntuarLibro({ idlibro, estado, lecturaAntigua, miResena, onCambio }) {
     const { avisar } = useAvisos()
+    const { t } = useTranslation()
     const [valoracion, setValoracion] = useState(null)
     const [guardando, setGuardando] = useState(false)
 
@@ -61,7 +64,7 @@ export default function PuntuarLibro({ idlibro, estado, lecturaAntigua, miResena
         if (guardando) return
         setGuardando(true)
         try { await accion(); onCambio?.() }
-        catch (err) { avisar(err.response?.data?.mensaje || 'Error al guardar la nota') }
+        catch (err) { avisar(err.response?.data?.mensaje || t('puntuar.errorGuardar')) }
         finally { setGuardando(false) }
     }
 
@@ -85,27 +88,27 @@ export default function PuntuarLibro({ idlibro, estado, lecturaAntigua, miResena
 
     let titulo, detalle
     if (leyendo) {
-        titulo = nota ? 'Tu nota anterior' : 'Tu nota'
-        detalle = <span>Podrás puntuarlo cuando lo termines</span>
+        titulo = nota ? t('puntuar.notaAnterior') : t('puntuar.tuNota')
+        detalle = <span>{t('puntuar.cuandoTermines')}</span>
     } else if (miResena) {
-        titulo = 'Tu nota'
-        detalle = <Link to={`/resena/${miResena.idresena}`} className="hover:text-acento transition-colors">Ver tu reseña</Link>
+        titulo = t('puntuar.tuNota')
+        detalle = <Link to={`/resena/${miResena.idresena}`} className="hover:text-acento transition-colors">{t('puntuar.verResena')}</Link>
     } else if (leido) {
-        titulo = nota ? (lecturaAntigua ? 'Tu nota · leído hace tiempo' : 'Tu nota') : '¿Qué te ha parecido?'
+        titulo = nota ? (lecturaAntigua ? t('puntuar.haceTiempo') : t('puntuar.tuNota')) : t('puntuar.queTalSi')
         detalle = (
             <span className="flex items-center justify-center gap-2">
-                <Link to={`/libro/${idlibro}/resena`} className="text-acento hover:text-acento-hover transition-colors">Escribir reseña</Link>
+                <Link to={`/libro/${idlibro}/resena`} className="text-acento hover:text-acento-hover transition-colors">{t('puntuar.escribirResena')}</Link>
                 {nota != null && (
                     <>
                         <span aria-hidden>·</span>
-                        <button onClick={quitar} className="hover:text-error transition-colors">Quitar nota</button>
+                        <button onClick={quitar} className="hover:text-error transition-colors">{t('puntuar.quitarNota')}</button>
                     </>
                 )}
             </span>
         )
     } else {
-        titulo = '¿Ya lo leíste?'
-        detalle = <span>Puntúalo y pasará a tus leídos</span>
+        titulo = t('puntuar.yaLeiste')
+        detalle = <span>{t('puntuar.pasaraLeidos')}</span>
     }
 
     return (

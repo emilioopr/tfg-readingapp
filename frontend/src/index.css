@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-    --color-fondo: #100F0D;
-    --color-superficie: #1A1815;
-    --color-superficie-alta: #221F1B;
-    --color-linea: #2A2723;
+    --color-fondo: #0F1114;
+    --color-superficie: #171A1F;
+    --color-superficie-alta: #1F232A;
+    --color-linea: #2A2F37;
 
-    --color-texto: #F5F1E6;
-    --color-texto-sec: #A89F8E;
-    --color-texto-ter: #6E665A;
+    --color-texto: #EEF0F3;
+    --color-texto-sec: #9AA1AC;
+    --color-texto-ter: #626A75;
 
-    --color-acento: #F5F1E6;
-    --color-acento-hover: #FFFFFF;
-    --color-acento-suave: #2A2723;
-    --color-exito: #7E9A58;
+    --color-acento: #5EE6C7;
+    --color-acento-hover: #8AF0DA;
+    --color-acento-suave: #143029;
+    --color-exito: #3DDC97;
     --color-error: #D9646E;
 
-    --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+    --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif; /* alias de titulares: la clase font-serif se usa en toda la app */
     --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -126,4 +126,16 @@ a, button {
 @media (prefers-reduced-motion: reduce) {
     .animate-tira, .animate-slide-in { animation: none; }
     *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+/* degradado aurora en los fondos de acento (barras, puntos y botones); texto e iconos usan el sólido */
+:root {
+    --aurora: linear-gradient(100deg, #3DDC97 0%, #4FD8E0 50%, #8B7CFF 100%);
+}
+.bg-acento,
+.btn-acento {
+    background-image: var(--aurora);
+}
+.btn-acento:hover {
+    filter: brightness(1.1);
 }

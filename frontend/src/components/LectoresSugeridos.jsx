@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/axios'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function LectoresSugeridos({ limite = 12, vacio = null }) {
     const { avisar } = useAvisos()
+    const { t } = useTranslation()
     const [lectores, setLectores] = useState(null)
     const [siguiendo, setSiguiendo] = useState(new Set())
 
@@ -20,10 +22,10 @@ export default function LectoresSugeridos({ limite = 12, vacio = null }) {
             if (sigo) await api.delete(`/usuarios/${id}/seguir`)
             else await api.post(`/usuarios/${id}/seguir`)
             setSiguiendo(prev => { const s = new Set(prev); if (sigo) s.delete(id); else s.add(id); return s })
-        } catch (err) { avisar(err.response?.data?.mensaje || 'No se ha podido seguir') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorSeguir')) }
     }
 
-    if (lectores === null) return <p className="text-texto-sec text-sm">Cargando…</p>
+    if (lectores === null) return <p className="text-texto-sec text-sm">{t('comun.cargando')}</p>
     if (lectores.length === 0) return vacio && <p className="text-texto-sec text-sm">{vacio}</p>
 
     return (
@@ -40,11 +42,11 @@ export default function LectoresSugeridos({ limite = 12, vacio = null }) {
                     <div className="flex-1 min-w-0">
                         <Link to={`/usuario/${l.idusuario}`} className="text-texto hover:text-acento truncate block">{l.nombre}</Link>
                         <p className="text-texto-sec text-xs truncate">
-                            {l.seguidores} {l.seguidores === 1 ? 'seguidor' : 'seguidores'}{l.biografia && ` · ${l.biografia}`}
+                            {t('comun.seguidores', { count: l.seguidores })}{l.biografia && ` · ${l.biografia}`}
                         </p>
                     </div>
                     <button onClick={() => alternar(l.idusuario)} className={siguiendo.has(l.idusuario) ? 'btn-secundario' : 'btn-acento'}>
-                        {siguiendo.has(l.idusuario) ? 'Siguiendo' : 'Seguir'}
+                        {siguiendo.has(l.idusuario) ? t('comun.siguiendo') : t('comun.seguir')}
                     </button>
                 </li>
             ))}

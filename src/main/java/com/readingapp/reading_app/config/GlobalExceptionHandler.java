@@ -45,7 +45,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errores = new HashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error ->
-                errores.put(error.getField(), error.getDefaultMessage())
+                errores.put(error.getField(), TraductorMensajes.traducir(error.getDefaultMessage()))
         );
 
         Map<String, Object> body = new HashMap<>();
@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
         body.put("status", status.value());
-        body.put("mensaje", mensaje);
+        body.put("mensaje", TraductorMensajes.traducir(mensaje));
         return ResponseEntity.status(status).body(body);
     }
 }

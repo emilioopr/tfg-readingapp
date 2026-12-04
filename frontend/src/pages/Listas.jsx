@@ -6,9 +6,11 @@ import { Plus } from '@phosphor-icons/react'
 import ListaCard from '../components/ListaCard'
 import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
+import { useTranslation } from 'react-i18next'
 
 export default function Listas() {
     const { avisarCarga } = useAvisos()
+    const { t } = useTranslation()
     const { usuario } = useAuth()
     const [publicas, setPublicas] = useState([])
     const [misListas, setMisListas] = useState([])
@@ -21,16 +23,16 @@ export default function Listas() {
             const res = await api.get('/listas/publicas')
             const todas = res.data.content || res.data || []
             setPublicas(todas.filter(l => !usuario || l.idusuario !== usuario.id))
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las listas.') }
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.listas')) }
         finally { setLoading(false) }
-    }, [avisarCarga, usuario])
+    }, [avisarCarga, usuario, t])
 
     const cargarMisListas = useCallback(async () => {
         try {
             const res = await api.get(`/listas/usuario/${usuario.id}`)
             setMisListas(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las listas.') }
-    }, [avisarCarga, usuario])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.listas')) }
+    }, [avisarCarga, usuario, t])
 
     const cargarListasAmigos = useCallback(async () => {
         try {
@@ -47,8 +49,8 @@ export default function Listas() {
                 } catch { continue }
             }
             setListasAmigos(todasListas)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las listas.') }
-    }, [avisarCarga, usuario])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.listas')) }
+    }, [avisarCarga, usuario, t])
 
     useEffect(() => {
         cargarPublicas()
@@ -59,20 +61,20 @@ export default function Listas() {
     }, [cargarListasAmigos, cargarMisListas, cargarPublicas, usuario])
 
     const tabs = [
-        { key: 'explorar', label: 'Explorar' },
-        ...(usuario ? [{ key: 'amigos', label: 'Listas de amigos' }] : []),
-        ...(usuario ? [{ key: 'mis-listas', label: 'Mis listas' }] : []),
+        { key: 'explorar', label: t('listas.explorar') },
+        ...(usuario ? [{ key: 'amigos', label: t('listas.deAmigos') }] : []),
+        ...(usuario ? [{ key: 'mis-listas', label: t('listas.mias') }] : []),
     ]
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
 
     return (
         <div className="max-w-4xl mx-auto">
             <div className="flex items-center justify-between mb-6">
-                <h1 className="font-serif text-4xl leading-none text-texto">Listas</h1>
+                <h1 className="font-serif text-4xl leading-none text-texto">{t('listas.titulo')}</h1>
                 {usuario && (
                     <Link to="/crear-lista" className="btn-acento">
-                        <Plus size={14} /> Nueva lista
+                        <Plus size={14} /> {t('listas.nueva')}
                     </Link>
                 )}
             </div>
@@ -85,7 +87,7 @@ export default function Listas() {
                 <>
                     {publicas.length === 0 ? (
                         <div className="py-6">
-                            <p className="font-serif text-xl text-texto-sec mb-3">Nadie ha publicado una lista todavía. Puedes ser la primera persona.</p>
+                            <p className="font-serif text-xl text-texto-sec mb-3">{t('listas.nadiePublica')}</p>
                         </div>
                     ) : (
                         <div className="border-t border-linea">
@@ -101,7 +103,7 @@ export default function Listas() {
                 <>
                     {listasAmigos.length === 0 ? (
                         <div className="py-6">
-                            <p className="font-serif text-xl text-texto-sec mb-3">Tus amigos no tienen listas públicas</p>
+                            <p className="font-serif text-xl text-texto-sec mb-3">{t('listas.amigosSinListas')}</p>
                         </div>
                     ) : (
                         <div className="border-t border-linea">
@@ -117,9 +119,9 @@ export default function Listas() {
                 <>
                     {misListas.length === 0 ? (
                         <div className="py-6">
-                            <p className="font-serif text-xl text-texto-sec mb-3">Todavía no has hecho ninguna lista.</p>
+                            <p className="font-serif text-xl text-texto-sec mb-3">{t('listas.sinListas')}</p>
                             <Link to="/crear-lista" className="text-acento hover:text-acento-hover text-sm transition-colors">
-                                Crear tu primera lista
+                                {t('listas.crearPrimera')}
                             </Link>
                         </div>
                     ) : (

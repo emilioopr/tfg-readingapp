@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import api from '../api/axios'
 import { Heart } from '@phosphor-icons/react'
 import Portada from './Portada'
+import { useTranslation, Trans } from 'react-i18next'
 
 export default function ListaCard({ lista }) {
     const [libros, setLibros] = useState([])
+    const { t } = useTranslation()
 
     const cargarLibros = useCallback(async () => {
         try {
@@ -32,7 +34,7 @@ export default function ListaCard({ lista }) {
                     ))
                 ) : (
                     <div className="w-16 aspect-[2/3] border border-dashed border-linea rounded-[2px] flex items-center justify-center">
-                        <span className="text-texto-ter text-[11px]">Vacía</span>
+                        <span className="text-texto-ter text-[11px]">{t('comun.vacia')}</span>
                     </div>
                 )}
             </div>
@@ -43,10 +45,10 @@ export default function ListaCard({ lista }) {
                     <p className="text-texto-sec text-sm mt-1 line-clamp-2">{lista.descripcion}</p>
                 )}
                 <p className="text-texto-ter text-xs mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {lista.nombreUsuario && <span>de <span className="text-texto-sec">{lista.nombreUsuario}</span></span>}
-                    <span>{total} {total === 1 ? 'libro' : 'libros'}</span>
+                    {lista.nombreUsuario && <span><Trans i18nKey="comun.deUsuario" values={{ nombre: lista.nombreUsuario }} components={{ nombre: <span className="text-texto-sec" /> }} /></span>}
+                    <span>{t('comun.libros', { count: total })}</span>
                     {lista.numLikes > 0 && (
-                        <span className={`flex items-center gap-1 ${lista.likeada ? 'text-acento' : ''}`} title={`${lista.numLikes} me gusta`}>
+                        <span className={`flex items-center gap-1 ${lista.likeada ? 'text-acento' : ''}`} title={t('comun.nMeGusta', { count: lista.numLikes })}>
                             <Heart size={12} weight="fill" /> {lista.numLikes}
                         </span>
                     )}

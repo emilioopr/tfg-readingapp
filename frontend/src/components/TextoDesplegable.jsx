@@ -1,8 +1,10 @@
 import { useRef, useState, useLayoutEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export default function TextoDesplegable({ texto, lineas = 6, className = '' }) {
     const ref = useRef(null)
     const [abierto, setAbierto] = useState(false)
+    const { t } = useTranslation()
     const [recortado, setRecortado] = useState(false)
 
     useLayoutEffect(() => {
@@ -24,7 +26,7 @@ export default function TextoDesplegable({ texto, lineas = 6, className = '' }) 
             {(recortado || abierto) && (
                 <button onClick={() => setAbierto(!abierto)} aria-expanded={abierto}
                         className="font-sans text-sm text-texto-sec hover:text-texto underline underline-offset-4 decoration-linea hover:decoration-texto-sec mt-3">
-                    {abierto ? 'Ver menos' : 'Ver más'}
+                    {abierto ? t('comun.verMenos') : t('comun.verMas')}
                 </button>
             )}
         </div>

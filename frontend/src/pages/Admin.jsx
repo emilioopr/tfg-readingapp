@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import PanelDenuncias from '../components/PanelDenuncias'
+import { useTranslation } from 'react-i18next'
 
 const GENEROS = [
     'fiction', 'fantasy', 'romance', 'science', 'history',
@@ -23,6 +24,7 @@ async function esperarCarga() {
 
 export default function Admin() {
     const { usuario } = useAuth()
+    const { t } = useTranslation()
     const [cantidad, setCantidad] = useState(20)
     const [idioma, setIdioma] = useState('es')
     const [generosSeleccionados, setGenerosSeleccionados] = useState([])
@@ -37,7 +39,7 @@ export default function Admin() {
     const [resultadoInicial, setResultadoInicial] = useState(null)
     const [errorInicial, setErrorInicial] = useState('')
 
-    if (!usuario || usuario.rol !== 'ADMIN') return <p className="text-error">No tienes permisos de administrador</p>
+    if (!usuario || usuario.rol !== 'ADMIN') return <p className="text-error">{t('admin.sinPermisos')}</p>
 
     const toggleGenero = (g) => { setGenerosSeleccionados(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]) }
 
@@ -51,14 +53,14 @@ export default function Admin() {
 
     const handleCargaMasiva = async (e) => {
         e.preventDefault(); setError(''); setResultado('')
-        if (generosSeleccionados.length === 0) { setError('Selecciona al menos un género'); return }
+        if (generosSeleccionados.length === 0) { setError(t('admin.seleccionaGenero')); return }
         setCargando(true)
         try {
             await api.post(`/carga/masiva?cantidad=${cantidad}&idioma=${idioma}`, generosSeleccionados)
             const estado = await esperarCarga()
-            if (estado.error) setError(estado.error)
-            else setResultado(estado.importados === 1 ? 'Carga completada: 1 libro importado.' : `Carga completada: ${estado.importados} libros importados.`)
-        } catch (err) { setError(err.response?.data?.mensaje || 'Error en la carga') }
+            if (estado.error) setError(t('admin.interrumpida', { detalle: estado.error.replace(/^La carga se ha interrumpido: /, '') }))
+            else setResultado(t('admin.completada', { count: estado.importados }))
+        } catch (err) { setError(err.response?.data?.mensaje || t('admin.errorCarga')) }
         finally { setCargando(false) }
     }
 
@@ -68,9 +70,9 @@ export default function Admin() {
         try {
             await api.post('/carga/inicial')
             const estado = await esperarCarga()
-            if (estado.error) setErrorInicial(estado.error)
+            if (estado.error) setErrorInicial(t('admin.interrumpida', { detalle: estado.error.replace(/^La carga se ha interrumpido: /, '') }))
             else setResultadoInicial(estado)
-        } catch (err) { setErrorInicial(err.response?.data?.mensaje || 'Error en la carga') }
+        } catch (err) { setErrorInicial(err.response?.data?.mensaje || t('admin.errorCarga')) }
         finally { setCargandoInicial(false) }
     }
 
@@ -80,32 +82,31 @@ export default function Admin() {
         try {
             const res = await api.post('/carga/autores/enriquecer')
             const n = res.data?.autoresEnriquecidos ?? 0
-            setResultadoAutores(n === 1 ? 'Se ha completado 1 autor.' : `Se han completado ${n} autores.`)
-        } catch (err) { setErrorAutores(err.response?.data?.mensaje || 'Error al completar los autores') }
+            setResultadoAutores(t('admin.autoresCompletados', { count: n }))
+        } catch (err) { setErrorAutores(err.response?.data?.mensaje || t('admin.errorAutores')) }
         finally { setEnriqueciendo(false) }
     }
 
     return (
         <div className="max-w-2xl mx-auto">
-            <h1 className="font-serif text-4xl leading-none text-texto mb-6">Panel de administración</h1>
+            <h1 className="font-serif text-4xl leading-none text-texto mb-6">{t('admin.titulo')}</h1>
             <PanelDenuncias />
             <div className="border border-linea rounded p-6 mb-6">
-                <h2 className="text-lg font-semibold text-acento mb-4">Catálogo inicial</h2>
+                <h2 className="text-lg font-semibold text-acento mb-4">{t('admin.inicial')}</h2>
                 <p className="text-texto-sec text-sm mb-4">
-                    Importa la lista curada de libros conocidos, cada uno en su mejor edición en español con portada y sinopsis.
-                    Los que ya están en el catálogo se saltan. Tarda unos minutos.
+                    {t('admin.inicialTexto')}
                 </p>
                 {errorInicial && <p className="text-error text-sm mb-4">{errorInicial}</p>}
                 {resultadoInicial && (
                     <div className="text-sm mb-4">
                         <p className="text-exito">
-                            {resultadoInicial.importados} importados, {resultadoInicial.existentes} ya estaban
-                            {resultadoInicial.reclasificados > 0 && ` (${resultadoInicial.reclasificados} cambiados de categoría)`}
-                            {' '}y {resultadoInicial.noEncontrados.length} sin edición válida en español.
+                            {t('admin.resultadoInicial', { importados: resultadoInicial.importados, existentes: resultadoInicial.existentes })}
+                            {resultadoInicial.reclasificados > 0 && t('admin.reclasificados', { n: resultadoInicial.reclasificados })}
+                            {t('admin.sinEdicion', { n: resultadoInicial.noEncontrados.length })}
                         </p>
                         {resultadoInicial.noEncontrados.length > 0 && (
                             <details className="mt-2 text-texto-sec">
-                                <summary className="cursor-pointer">Ver los no encontrados</summary>
+                                <summary className="cursor-pointer">{t('admin.verNoEncontrados')}</summary>
                                 <ul className="mt-2 list-disc pl-5">
                                     {resultadoInicial.noEncontrados.map(l => <li key={l}>{l}</li>)}
                                 </ul>
@@ -114,16 +115,16 @@ export default function Admin() {
                     </div>
                 )}
                 <button type="button" onClick={handleCatalogoInicial} disabled={cargandoInicial || cargando} className="btn-acento">
-                    {cargandoInicial ? 'Importando…' : 'Importar catálogo inicial'}</button>
+                    {cargandoInicial ? t('admin.importando') : t('admin.importarInicial')}</button>
             </div>
             <div className="border border-linea rounded p-6">
-                <h2 className="text-lg font-semibold text-acento mb-4">Carga masiva de libros</h2>
-                <p className="text-texto-sec text-sm mb-4">Importa libros desde Google Books por género e idioma.</p>
+                <h2 className="text-lg font-semibold text-acento mb-4">{t('admin.masiva')}</h2>
+                <p className="text-texto-sec text-sm mb-4">{t('admin.masivaTexto')}</p>
                 {error && <p className="text-error text-sm mb-4">{error}</p>}
                 {resultado && <p className="text-exito text-sm mb-4">{resultado}</p>}
                 <form onSubmit={handleCargaMasiva} className="space-y-4">
                     <div>
-                        <label className="etiqueta block mb-2">Géneros ({generosSeleccionados.length} seleccionados)</label>
+                        <label className="etiqueta block mb-2">{t('admin.generos', { n: generosSeleccionados.length })}</label>
                         <div className="flex flex-wrap gap-2">
                             {[...GENEROS, ...generosPropios].map((g) => (
                                 <button key={g} type="button" onClick={() => toggleGenero(g)}
@@ -134,43 +135,42 @@ export default function Admin() {
                         <div className="flex gap-2 mt-3">
                             <input id="otro-genero" value={otroGenero} onChange={(e) => setOtroGenero(e.target.value)}
                                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); anadirGenero() } }}
-                                   placeholder="Otro género (p. ej. Science Fiction)" aria-label="Otro género"
+                                   placeholder={t('admin.otroGenero')} aria-label={t('admin.otroGeneroAria')}
                                    className="campo flex-1 min-w-0" />
-                            <button type="button" onClick={anadirGenero} disabled={!otroGenero.trim()} className="btn-secundario">Añadir</button>
+                            <button type="button" onClick={anadirGenero} disabled={!otroGenero.trim()} className="btn-secundario">{t('comun.anadir')}</button>
                         </div>
                         <p className="text-texto-ter text-xs mt-1">
-                            Cualquier categoría de Google Books, en inglés: Juvenile Fiction, Literary Criticism, True Crime…
+                            {t('admin.otroGeneroAyuda')}
                         </p>
                     </div>
                     <div className="flex gap-4">
                         <div>
-                            <label className="etiqueta block mb-2">Cantidad por género</label>
+                            <label className="etiqueta block mb-2">{t('admin.cantidad')}</label>
                             <input type="number" value={cantidad} onChange={(e) => setCantidad(e.target.value)} min="1" max="40"
                                    className="campo w-32" />
                         </div>
                         <div>
-                            <label className="etiqueta block mb-2">Idioma</label>
+                            <label className="etiqueta block mb-2">{t('admin.idioma')}</label>
                             <select value={idioma} onChange={(e) => setIdioma(e.target.value)}
                                     className="campo w-auto">
-                                <option value="es">Español</option><option value="en">Inglés</option><option value="fr">Francés</option>
-                                <option value="de">Alemán</option><option value="it">Italiano</option><option value="pt">Portugués</option>
+                                {['es', 'en', 'fr', 'de', 'it', 'pt'].map(c => <option key={c} value={c}>{t(`idiomaLibro.${c}`)}</option>)}
                             </select>
                         </div>
                     </div>
                     <button type="submit" disabled={cargando}
                             className="btn-acento">
-                        {cargando ? 'Cargando…' : 'Iniciar carga masiva'}</button>
+                        {cargando ? t('admin.cargando') : t('admin.iniciarMasiva')}</button>
                 </form>
             </div>
             <div className="border border-linea rounded p-6 mt-6">
-                <h2 className="text-lg font-semibold text-acento mb-4">Completar autores</h2>
+                <h2 className="text-lg font-semibold text-acento mb-4">{t('admin.autores')}</h2>
                 <p className="text-texto-sec text-sm mb-4">
-                    Busca en Open Library la foto y la biografía de los autores que no tienen foto. Puede tardar un poco si son muchos.
+                    {t('admin.autoresTexto')}
                 </p>
                 {errorAutores && <p className="text-error text-sm mb-4">{errorAutores}</p>}
                 {resultadoAutores && <p className="text-exito text-sm mb-4">{resultadoAutores}</p>}
                 <button type="button" onClick={handleEnriquecerAutores} disabled={enriqueciendo} className="btn-acento">
-                    {enriqueciendo ? 'Completando…' : 'Completar autores sin foto'}</button>
+                    {enriqueciendo ? t('admin.completando') : t('admin.completarAutores')}</button>
             </div>
         </div>
     )

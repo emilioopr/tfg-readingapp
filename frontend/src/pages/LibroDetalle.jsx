@@ -17,17 +17,19 @@ import BotonDenunciar from '../components/BotonDenunciar'
 import Pestanas from '../components/Pestanas'
 import TextoDesplegable from '../components/TextoDesplegable'
 import { formatoMedia } from '../utils/notas'
-import { FRASES_RITMO, nivelRitmo } from '../utils/ritmo'
+import { fraseRitmo, nivelRitmo } from '../utils/ritmo'
 import { useAvisos } from '../context/AvisosContext'
 import { nombreEtiqueta } from '../utils/etiquetas'
+import { useTranslation } from 'react-i18next'
 
 function Filtros({ opciones, activo, onCambiar }) {
+    const { t } = useTranslation()
     return (
-        <div className="flex gap-5 mb-6 text-sm" role="group" aria-label="Filtrar">
-            {opciones.map((t) => (
-                <button key={t.key} onClick={() => onCambiar(t.key)} aria-pressed={activo === t.key}
-                        className={activo === t.key ? 'text-texto font-medium' : 'text-texto-sec hover:text-texto'}>
-                    {t.label}
+        <div className="flex gap-5 mb-6 text-sm" role="group" aria-label={t('comun.filtrar')}>
+            {opciones.map((o) => (
+                <button key={o.key} onClick={() => onCambiar(o.key)} aria-pressed={activo === o.key}
+                        className={activo === o.key ? 'text-texto font-medium' : 'text-texto-sec hover:text-texto'}>
+                    {o.label}
                 </button>
             ))}
         </div>
@@ -36,6 +38,7 @@ function Filtros({ opciones, activo, onCambiar }) {
 
 export default function LibroDetalle() {
     const { avisar, confirmar, avisarCarga } = useAvisos()
+    const { t, i18n } = useTranslation()
     const { id } = useParams()
     const { usuario } = useAuth()
     const navigate = useNavigate()
@@ -63,17 +66,17 @@ export default function LibroDetalle() {
 
     const cargarLibro = useCallback(async () => {
         try { const res = await api.get(`/libros/${id}`); setLibro(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, 'No se ha podido cargar el libro.') }
+        catch (err) { console.error('Error:', err); avisarCarga(err, t('libro.errorCargar')) }
         finally { setLoading(false) }
-    }, [avisarCarga, id])
+    }, [avisarCarga, id, t])
 
     const cargarResenas = useCallback(async () => {
         try {
             const res = await api.get(`/resenas/libro/${id}?size=5`)
             setResenas(res.data.content || res.data || [])
             setTotalResenas(res.data.totalElements || res.data.length || 0)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las reseñas.') }
-    }, [avisarCarga, id])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('libro.errorResenas')) }
+    }, [avisarCarga, id, t])
 
     const cargarEstado = useCallback(async () => {
         if (!usuario) return
@@ -101,8 +104,8 @@ export default function LibroDetalle() {
         try {
             const res = await api.get(`/anotaciones/libro/${id}/publicas`)
             setAnotacionesPublicas(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, 'No se han podido cargar las anotaciones.') }
-    }, [avisarCarga, id])
+        } catch (err) { console.error('Error:', err); avisarCarga(err, t('libro.errorAnotaciones')) }
+    }, [avisarCarga, id, t])
 
     const cargarResenasLibro = useCallback(async () => {
         if (!usuario) return
@@ -164,21 +167,21 @@ export default function LibroDetalle() {
                 setNumFavoritos(prev => prev - 1)
             } else {
                 if (numFavoritos >= 5) {
-                    avisar('Ya tienes 5 libros favoritos. Quita uno para añadir otro.', 'info')
+                    avisar(t('libro.maxFavoritos'), 'info')
                     return
                 }
                 await api.post(`/libros/${id}/favorito`)
                 setEsFavorito(true)
                 setNumFavoritos(prev => prev + 1)
             }
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
     const marcarLeyendo = async () => {
         try {
             await api.post('/seguimientos', { estado: 'LEYENDO', idlibro: parseInt(id) })
             setEstadoLibro('LEYENDO')
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
         navigate('/')
     }
 
@@ -186,11 +189,11 @@ export default function LibroDetalle() {
         try {
             await api.post('/seguimientos', { estado: 'PENDIENTE', idlibro: parseInt(id) })
             setEstadoLibro('PENDIENTE')
-        } catch (err) { avisar(err.response?.data?.mensaje || 'Algo ha fallado. Inténtalo de nuevo.') }
+        } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 
-    if (loading) return <p className="text-texto-sec">Cargando…</p>
-    if (!libro) return <p className="font-serif text-xl text-texto-sec">Este libro no existe o no se ha podido cargar.</p>
+    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
+    if (!libro) return <p className="font-serif text-xl text-texto-sec">{t('libro.noExiste')}</p>
 
     const dist = libro.distribucionNotas || {}
     const distKeys = ['0.5', '1.0', '1.5', '2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0']
@@ -201,15 +204,15 @@ export default function LibroDetalle() {
     const miResena = [...misResenas].sort((a, b) => new Date(b.fechaCreacion) - new Date(a.fechaCreacion))[0]
 
     const opcionesFiltro = [
-        { key: 'todas', label: 'Todas' },
-        ...(usuario ? [{ key: 'amigos', label: 'De amigos' }, { key: 'mias', label: 'Mías' }] : []),
+        { key: 'todas', label: t('comun.todas') },
+        ...(usuario ? [{ key: 'amigos', label: t('comun.deAmigos') }, { key: 'mias', label: t('comun.mias') }] : []),
     ]
     const ficha = [
-        ['Autor', libro.nombreAutor && <Link to={`/autor/${libro.idautor}`} className="hover:text-acento">{libro.nombreAutor}</Link>],
-        ['Páginas', libro.numPaginas],
-        ['Publicado', libro.anioPublicacion],
-        ['Género', libro.genero],
-        ['ISBN', libro.isbn],
+        [t('libro.autor'), libro.nombreAutor && <Link to={`/autor/${libro.idautor}`} className="hover:text-acento">{libro.nombreAutor}</Link>],
+        [t('libro.paginas'), libro.numPaginas],
+        [t('libro.publicado'), libro.anioPublicacion],
+        [t('libro.genero'), libro.genero],
+        [t('libro.isbn'), libro.isbn],
     ].filter(([, valor]) => valor)
 
     return (
@@ -232,7 +235,7 @@ export default function LibroDetalle() {
                             {libro.nombreAutor}
                         </Link>
                         {usuario && usuario.rol === 'ADMIN' && (
-                            <Link to={`/libro/${id}/editar`} className="block text-texto-ter hover:text-acento text-sm mt-1">Editar libro</Link>
+                            <Link to={`/libro/${id}/editar`} className="block text-texto-ter hover:text-acento text-sm mt-1">{t('libro.editar')}</Link>
                         )}
 
                         <div className="flex items-end gap-4 mt-8">
@@ -242,59 +245,59 @@ export default function LibroDetalle() {
                                     <div className="pb-1">
                                         <Estrellas puntuacion={notaMedia} />
                                         <p className="text-texto-sec text-xs mt-1">
-                                            {libro.numValoraciones} {libro.numValoraciones === 1 ? 'valoración' : 'valoraciones'}
+                                            {t('libro.valoraciones', { count: libro.numValoraciones })}
                                         </p>
                                     </div>
                                 </>
                             ) : (
-                                <p className="text-texto-sec text-sm">Nadie lo ha valorado todavía.</p>
+                                <p className="text-texto-sec text-sm">{t('libro.sinValorar')}</p>
                             )}
                         </div>
 
                         {usuario && (
                             <div className="flex flex-wrap items-center gap-3 mt-8">
                                 {estadoLibro === 'LEYENDO' ? (
-                                    <button onClick={() => navigate('/')} className="btn-acento">Actualizar progreso</button>
+                                    <button onClick={() => navigate('/')} className="btn-acento">{t('libro.actualizarProgreso')}</button>
                                 ) : (
                                     <button onClick={() => setMostrarConfirmacion(true)} className="btn-acento">
-                                        {estadoLibro === 'LEIDO' ? 'Releer' : 'Empezar a leer'}
+                                        {estadoLibro === 'LEIDO' ? t('libro.releer') : t('libro.empezar')}
                                     </button>
                                 )}
                                 {!estadoLibro && (
-                                    <button onClick={agregarAWishlist} className="btn-secundario">Quiero leer</button>
+                                    <button onClick={agregarAWishlist} className="btn-secundario">{t('libro.quieroLeer')}</button>
                                 )}
                                 {estadoLibro === 'PENDIENTE' && (
-                                    <span className="text-texto-sec text-sm flex items-center gap-1.5"><Check size={14} /> En tu pila de pendientes</span>
+                                    <span className="text-texto-sec text-sm flex items-center gap-1.5"><Check size={14} /> {t('libro.enPila')}</span>
                                 )}
                                 <span className="flex items-center gap-4 ml-1 text-texto-sec">
-                                    <button onClick={toggleFavorito} title={esFavorito ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-                                            aria-label={esFavorito ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+                                    <button onClick={toggleFavorito} title={esFavorito ? t('libro.quitarFavorito') : t('libro.anadirFavorito')}
+                                            aria-label={esFavorito ? t('libro.quitarFavorito') : t('libro.anadirFavorito')}
                                             className={esFavorito ? 'text-acento' : 'hover:text-acento'}>
                                         <Star size={22} weight={esFavorito ? 'fill' : 'regular'} />
                                     </button>
                                     {puedeRecomendar && (
-                                        <button onClick={() => navigate(`/libro/${id}/recomendar`)} title="Recomendar" aria-label="Recomendar"
+                                        <button onClick={() => navigate(`/libro/${id}/recomendar`)} title={t('libro.recomendar')} aria-label={t('libro.recomendar')}
                                                 className="hover:text-texto">
                                             <PaperPlaneTilt size={22} />
                                         </button>
                                     )}
-                                    <button onClick={() => setMostrarListas(true)} title="Guardar en lista" aria-label="Guardar en lista"
+                                    <button onClick={() => setMostrarListas(true)} title={t('libro.guardarLista')} aria-label={t('libro.guardarLista')}
                                             className="hover:text-texto">
                                         <ListPlus size={22} />
                                     </button>
-                                    <BotonCompartir titulo={`${libro.titulo}, de ${libro.nombreAutor}`} />
+                                    <BotonCompartir titulo={t('libro.compartirTitulo', { titulo: libro.titulo, autor: libro.nombreAutor })} />
                                 </span>
                             </div>
                         )}
 
                         {miLectura && (
                             <p className="text-texto-sec text-sm mt-4">
-                                Tu edición: {miLectura.idExternoEdicion
-                                    ? [miLectura.editorialEdicion, miLectura.anioEdicion].filter(Boolean).join(', ') || 'elegida por ti'
-                                    : 'la del catálogo'}
-                                {miLectura.totalPaginas ? ` · ${miLectura.totalPaginas} págs.` : ''}
+                                {t('libro.tuEdicion')}{miLectura.idExternoEdicion
+                                    ? [miLectura.editorialEdicion, miLectura.anioEdicion].filter(Boolean).join(', ') || t('libro.elegidaPorTi')
+                                    : t('libro.delCatalogo')}
+                                {miLectura.totalPaginas ? ` · ${t('comun.pags', { n: miLectura.totalPaginas })}` : ''}
                                 <button onClick={() => setMostrarEdiciones(true)} className="ml-2 text-texto hover:text-acento underline underline-offset-2">
-                                    Cambiar
+                                    {t('comun.cambiar')}
                                 </button>
                             </p>
                         )}
@@ -307,7 +310,7 @@ export default function LibroDetalle() {
 
                     {ficha.length > 0 && (
                         <aside className="md:col-start-2 lg:col-start-3 lg:border-l lg:border-linea lg:pl-8">
-                            <h2 className="etiqueta mb-4">Ficha</h2>
+                            <h2 className="etiqueta mb-4">{t('libro.ficha')}</h2>
                             <dl className="space-y-3 text-sm">
                                 {ficha.map(([nombre, valor]) => (
                                     <div key={nombre}>
@@ -326,7 +329,7 @@ export default function LibroDetalle() {
                 {libro.numValoraciones > 0 && (
                     <section className="border-t border-linea pt-8 mb-12">
                         <div className="flex flex-col items-center">
-                            <h3 className="etiqueta mb-6">Distribución de notas</h3>
+                            <h3 className="etiqueta mb-6">{t('libro.distribucion')}</h3>
                             <div className="flex items-end gap-1.5 sm:gap-2 h-32">
                                 {distKeys.map((k) => {
                                     const count = dist[k] || 0
@@ -338,8 +341,8 @@ export default function LibroDetalle() {
                                             <div className="absolute left-1/2 -translate-x-1/2 mb-1.5 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-10"
                                                  style={{ bottom: `${alto}%` }}>
                                                 <div className="bg-superficie border border-linea text-texto text-[11px] rounded px-2 py-1 whitespace-nowrap">
-                                                    <span className="font-medium">{count}</span> {count === 1 ? 'valoración' : 'valoraciones'}
-                                                    <span className="text-texto-sec"> · {k.replace('.', ',')}★</span>
+                                                    {t('libro.valoraciones', { count })}
+                                                    <span className="text-texto-sec"> · {formatoMedia(k)}★</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -352,12 +355,12 @@ export default function LibroDetalle() {
                                 ))}
                             </div>
                             <p className="text-texto-sec text-xs mt-4">
-                                {libro.numValoraciones} {libro.numValoraciones === 1 ? 'valoración' : 'valoraciones'}
+                                {t('libro.valoraciones', { count: libro.numValoraciones })}
                             </p>
                         </div>
 
                         <div className="flex flex-col items-center border-t border-linea mt-10 pt-8">
-                            <h3 className="etiqueta mb-4">Ritmo</h3>
+                            <h3 className="etiqueta mb-4">{t('libro.ritmo')}</h3>
                             {libro.ritmoMedio ? (
                                 <>
                                     <div className="flex gap-1 text-texto">
@@ -367,17 +370,17 @@ export default function LibroDetalle() {
                                         ))}
                                     </div>
                                     <p className="text-texto-sec text-sm mt-2">
-                                        {FRASES_RITMO[nivelRitmo(libro.ritmoMedio)]}
+                                        {fraseRitmo(nivelRitmo(libro.ritmoMedio))}
                                     </p>
                                 </>
                             ) : (
-                                <p className="text-texto-sec text-sm">Aún no hay datos de ritmo.</p>
+                                <p className="text-texto-sec text-sm">{t('libro.sinRitmo')}</p>
                             )}
                         </div>
 
                         {libro.etiquetasPopulares && libro.etiquetasPopulares.length > 0 && (
                             <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-                                <span className="etiqueta mr-2">Ambiente</span>
+                                <span className="etiqueta mr-2">{t('libro.ambiente')}</span>
                                 {libro.etiquetasPopulares.map((et) => (
                                     <span key={et} className="text-xs text-texto-sec border border-linea px-2 py-0.5 rounded">{nombreEtiqueta(et)}</span>
                                 ))}
@@ -387,7 +390,7 @@ export default function LibroDetalle() {
                 )}
 
                 <Pestanas activa={tabPrincipal} onCambiar={setTabPrincipal} className="mb-6"
-                          pestanas={[{ key: 'resenas', label: 'Reseñas' }, { key: 'anotaciones', label: 'Anotaciones' }]} />
+                          pestanas={[{ key: 'resenas', label: t('comun.resenas') }, { key: 'anotaciones', label: t('comun.anotaciones') }]} />
 
                 {tabPrincipal === 'resenas' && (
                     <div className="mb-12">
@@ -398,9 +401,9 @@ export default function LibroDetalle() {
                                     : resenas
                             return lista.length === 0 ? (
                                 <p className="font-serif text-xl text-texto-sec py-6">
-                                    {subTabResenas === 'amigos' ? 'Tus amigos aún no han escrito sobre este libro.'
-                                        : subTabResenas === 'mias' ? 'Todavía no lo has reseñado.'
-                                            : 'Nadie ha escrito todavía sobre este libro.'}
+                                    {subTabResenas === 'amigos' ? t('libro.amigosSinResena')
+                                        : subTabResenas === 'mias' ? t('libro.sinMiResena')
+                                            : t('libro.sinResenas')}
                                 </p>
                             ) : (
                                 <>
@@ -412,7 +415,7 @@ export default function LibroDetalle() {
                                     {subTabResenas === 'todas' && totalResenas > 5 && (
                                         <div className="mt-6">
                                             <Link to={`/libro/${id}/resenas`} className="text-sm text-texto-sec hover:text-acento">
-                                                Ver las {totalResenas} reseñas
+                                                {t('libro.verResenas', { n: totalResenas })}
                                             </Link>
                                         </div>
                                     )}
@@ -431,9 +434,9 @@ export default function LibroDetalle() {
                                     : anotacionesPublicas
                             return lista.length === 0 ? (
                                 <p className="font-serif text-xl text-texto-sec py-6">
-                                    {subTabAnotaciones === 'amigos' ? 'Tus amigos no han escrito en sus márgenes.'
-                                        : subTabAnotaciones === 'mias' ? 'Todavía no has escrito en los márgenes.'
-                                            : 'Nadie ha compartido todavía sus notas de este libro.'}
+                                    {subTabAnotaciones === 'amigos' ? t('libro.amigosSinNotas')
+                                        : subTabAnotaciones === 'mias' ? t('libro.sinMisNotas')
+                                            : t('libro.sinNotas')}
                                 </p>
                             ) : (
                                 <div className="divide-y divide-linea border-y border-linea">
@@ -445,23 +448,23 @@ export default function LibroDetalle() {
                                                             className="text-texto text-sm hover:text-acento">
                                                         {a.nombreUsuario}
                                                     </button>
-                                                    <span>{new Date(a.fecha).toLocaleDateString('es-ES')}</span>
-                                                    <span className="border border-linea px-1.5 rounded">{a.tipo === 'CITA' ? 'Cita' : 'Nota'}</span>
+                                                    <span>{new Date(a.fecha).toLocaleDateString(i18n.language)}</span>
+                                                    <span className="border border-linea px-1.5 rounded">{a.tipo === 'CITA' ? t('comun.cita') : t('comun.nota')}</span>
                                                     {a.parte && <span>· {a.parte}</span>}
-                                                    {!a.esPublica && <span className="border border-linea px-1.5 rounded">Privada</span>}
+                                                    {!a.esPublica && <span className="border border-linea px-1.5 rounded">{t('comun.privada')}</span>}
                                                 </div>
                                                 {usuario && (usuario.id === a.idusuario || usuario.rol === 'ADMIN') && (
                                                     <button onClick={async (e) => {
                                                         e.stopPropagation()
-                                                        if (!await confirmar({ titulo: '¿Eliminar esta anotación?', texto: 'No se puede deshacer.', aceptar: 'Eliminar', peligro: true })) return
+                                                        if (!await confirmar({ titulo: t('libro.eliminarAnotacion'), texto: t('comun.noDeshacer'), aceptar: t('comun.eliminar'), peligro: true })) return
                                                         try {
                                                             await api.delete(`/anotaciones/${a.idanotacion}`)
                                                             cargarAnotaciones()
                                                             cargarMisAnotaciones()
-                                                        } catch { avisar('No se ha podido eliminar. Inténtalo de nuevo.') }
+                                                        } catch { avisar(t('comun.errorEliminarReintentar')) }
                                                     }}
                                                             className="text-texto-ter hover:text-error text-xs">
-                                                        Eliminar
+                                                        {t('comun.eliminar')}
                                                     </button>
                                                 )}
                                                 <span className="text-xs">
@@ -490,11 +493,11 @@ export default function LibroDetalle() {
             )}
 
             {mostrarConfirmacion && (
-                <Dialogo titulo={estadoLibro === 'LEIDO' ? '¿Lo relees?' : '¿Empiezas a leerlo?'} onCerrar={() => setMostrarConfirmacion(false)}
+                <Dialogo titulo={estadoLibro === 'LEIDO' ? t('libro.relees') : t('libro.empiezas')} onCerrar={() => setMostrarConfirmacion(false)}
                          acciones={<>
-                             <button onClick={() => setMostrarConfirmacion(false)} className="btn-texto px-2">Ahora no</button>
+                             <button onClick={() => setMostrarConfirmacion(false)} className="btn-texto px-2">{t('comun.ahoraNo')}</button>
                              <button onClick={async () => { await marcarLeyendo(); setMostrarConfirmacion(false) }} className="btn-acento">
-                                 Sí, empezar
+                                 {t('libro.siEmpezar')}
                              </button>
                          </>}>
                     {libro.titulo}

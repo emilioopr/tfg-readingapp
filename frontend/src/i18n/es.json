@@ -482,6 +482,7 @@
         "cuotaAgotada": "Se ha agotado la búsqueda de libros por hoy y no se han podido importar todos. Sube el mismo archivo mañana: los que ya están se saltarán."
     },
     "auth": {
+        "teInvita": "{{nombre}} te ha invitado. Al crear tu cuenta os seguiréis automáticamente.",
         "email": "Email",
         "password": "Contraseña",
         "iniciarSesion": "Iniciar sesión",
@@ -1096,6 +1097,8 @@
         "vacio": "Todavía nadie ha subrayado nada. Cuando leas una frase que te pare, compártela."
     },
     "conexiones": {
+        "invitar": "Invitar a un amigo",
+        "invitarTitulo": "Únete a Bookmark y sigamos lo que leemos",
         "seguidores": "Seguidores",
         "seguidos": "Seguidos",
         "titulo": "Seguidores y seguidos",

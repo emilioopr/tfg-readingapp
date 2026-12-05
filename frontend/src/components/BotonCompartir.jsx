@@ -2,7 +2,7 @@ import { ShareNetwork } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation } from 'react-i18next'
 
-export default function BotonCompartir({ titulo, ruta, className = 'hover:text-texto', conTexto = false }) {
+export default function BotonCompartir({ titulo, ruta, className = 'hover:text-texto', conTexto = false, texto }) {
     const { avisar } = useAvisos()
     const { t } = useTranslation()
 
@@ -23,7 +23,7 @@ export default function BotonCompartir({ titulo, ruta, className = 'hover:text-t
         <button type="button" onClick={compartir} title={t('comun.compartir')} aria-label={t('comun.compartir')}
                 className={`flex items-center gap-1.5 ${className}`}>
             <ShareNetwork size={conTexto ? 16 : 22} />
-            {conTexto && <span>{t('comun.compartir')}</span>}
+            {conTexto && <span>{texto || t('comun.compartir')}</span>}
         </button>
     )
 }

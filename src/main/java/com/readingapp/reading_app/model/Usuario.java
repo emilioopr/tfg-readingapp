@@ -88,9 +88,11 @@ public class Usuario {
             inverseJoinColumns = @JoinColumn(name = "idusuario_seguido"),
             indexes = @Index(name = "idx_sigue_seguido", columnList = "idusuario_seguido")
     )
+    @Builder.Default
     private Set<Usuario> seguidos = new HashSet<>();
 
     @ManyToMany(mappedBy = "seguidos")
+    @Builder.Default
     private Set<Usuario> seguidoresList = new HashSet<>();
 
     @ManyToMany

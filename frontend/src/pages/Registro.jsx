@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import CampoPassword from '../components/CampoPassword'
@@ -15,13 +15,14 @@ export default function Registro() {
     const [acepta, setAcepta] = useState(false)
     const [error, setError] = useState('')
     const { t } = useTranslation()
+    const invitadoPor = useSearchParams()[0].get('invita')?.trim() || null
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
         if (password !== repetida) { setError(t('auth.noCoinciden')); return }
         try {
-            const res = await api.post('/auth/registro', { nombre, email, password, aceptaTerminos: acepta })
+            const res = await api.post('/auth/registro', { nombre, email, password, aceptaTerminos: acepta, invitadoPor })
             login(res.data)
             navigate('/bienvenida')
         } catch (err) {
@@ -33,7 +34,9 @@ export default function Registro() {
         <div className="flex justify-center pt-12 sm:pt-20">
             <form onSubmit={handleSubmit} className="w-full max-w-sm">
                 <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto text-center">{t('auth.crearCuenta')}</h1>
-                <p className="text-texto-sec text-sm text-center mt-3 mb-10">{t('auth.registroSub')}</p>
+                <p className="text-texto-sec text-sm text-center mt-3 mb-10">
+                    {invitadoPor ? t('auth.teInvita', { nombre: invitadoPor }) : t('auth.registroSub')}
+                </p>
                 {error && <p className="text-error text-sm mb-5 text-center">{error}</p>}
                 <div className="mb-5">
                     <label htmlFor="nombre" className="etiqueta block mb-2">{t('auth.nombre')}</label>

@@ -22,6 +22,10 @@ public class UsuarioDTO {
         @NotNull(message = "Debes aceptar los términos de uso y la política de privacidad")
         @AssertTrue(message = "Debes aceptar los términos de uso y la política de privacidad")
         private Boolean aceptaTerminos;
+
+        /** Nombre de quien compartió el enlace de invitación (opcional). */
+        @Size(max = 150)
+        private String invitadoPor;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder

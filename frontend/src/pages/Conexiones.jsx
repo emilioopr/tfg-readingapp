@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import Pestanas from '../components/Pestanas'
+import BotonCompartir from '../components/BotonCompartir'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation } from 'react-i18next'
 
@@ -57,7 +58,12 @@ export default function Conexiones() {
 
     return (
         <div className="max-w-2xl mx-auto">
-            <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto mb-8">{t('conexiones.titulo')}</h1>
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-8">
+                <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto">{t('conexiones.titulo')}</h1>
+                <BotonCompartir conTexto titulo={t('conexiones.invitarTitulo')} texto={t('conexiones.invitar')}
+                                ruta={`/registro?invita=${encodeURIComponent(usuario.nombre)}`}
+                                className="text-sm text-texto-sec hover:text-texto" />
+            </div>
 
             <Pestanas activa={tab} onCambiar={(k) => setSearchParams({ tab: k })} className="mb-2"
                       pestanas={tabs.map((p) => ({ key: p.key, label: <>{p.label} {!cargando && <span className="text-texto-ter font-normal tabular-nums ml-1">{p.total}</span>}</> }))} />

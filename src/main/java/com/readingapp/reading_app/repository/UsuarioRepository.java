@@ -16,6 +16,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByEmailIgnoreCase(String email);
     List<Usuario> findByNombreContainingIgnoreCase(String nombre);
     boolean existsByNombre(String nombre);
+    Optional<Usuario> findByNombre(String nombre);
 
     @Query(value = """
             SELECT u.* FROM usuario u

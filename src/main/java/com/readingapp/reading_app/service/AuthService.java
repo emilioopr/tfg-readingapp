@@ -6,11 +6,13 @@ import com.readingapp.reading_app.dto.UsuarioDTO;
 import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -51,9 +53,27 @@ public class AuthService {
                 .build();
     }
 
+    /** Quien se registra con un enlace de invitación y quien lo compartió pasan a seguirse mutuamente. */
+    private void seguirseConQuienInvita(Long idNuevo, String invitadoPor) {
+        // shortcut: el enlace lleva el nombre; si quien invita se lo cambia, los enlaces viejos dejan de enlazaros
+        if (invitadoPor == null || invitadoPor.isBlank()) return;
+        usuarioRepository.findByNombre(invitadoPor.trim())
+                .filter(anfitrion -> !Boolean.TRUE.equals(anfitrion.getSuspendido()))
+                .ifPresent(anfitrion -> {
+                    try {
+                        usuarioService.seguirUsuario(idNuevo, anfitrion.getIdusuario());
+                        usuarioService.seguirUsuario(anfitrion.getIdusuario(), idNuevo);
+                    } catch (RuntimeException e) {
+                        // La cuenta ya está creada: no seguirse no debe hacer fallar el registro
+                        log.warn("No se pudo enlazar la invitación de {}: {}", invitadoPor, e.getMessage());
+                    }
+                });
+    }
+
     public AuthDTO.AuthResponse registro(UsuarioDTO.RegistroRequest request, String origen) {
         UsuarioDTO.Response usuario = usuarioService.registrar(request);
         verificacionService.enviar(usuario.getIdusuario(), origen);
+        seguirseConQuienInvita(usuario.getIdusuario(), request.getInvitadoPor());
 
         String token = jwtUtil.generateToken(usuario.getIdusuario(), request.getEmail(), "USER");
 

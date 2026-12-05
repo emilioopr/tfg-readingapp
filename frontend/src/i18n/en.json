@@ -482,6 +482,7 @@
         "cuotaAgotada": "We've hit today's book lookup limit and couldn't import them all. Upload the same file tomorrow: the ones already here will be skipped."
     },
     "auth": {
+        "teInvita": "{{nombre}} has invited you. Once you sign up, you'll follow each other automatically.",
         "email": "Email",
         "password": "Password",
         "iniciarSesion": "Log in",
@@ -1096,6 +1097,8 @@
         "vacio": "No one has highlighted anything yet. When a line stops you in your tracks, share it."
     },
     "conexiones": {
+        "invitar": "Invite a friend",
+        "invitarTitulo": "Join me on Bookmark and let's follow what we read",
         "seguidores": "Followers",
         "seguidos": "Following",
         "titulo": "Followers and following",

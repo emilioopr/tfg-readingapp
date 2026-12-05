@@ -7,6 +7,7 @@ import SpoilerOculto from '../components/SpoilerOculto'
 import { Heart, Lightning } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
 import BotonCompartir from '../components/BotonCompartir'
+import BotonTarjeta from '../components/BotonTarjeta'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Comentarios from '../components/Comentarios'
 import { useAvisos } from '../context/AvisosContext'
@@ -154,6 +155,11 @@ export default function ResenaDetalle() {
                         )}
                         {resena.esPublica && (
                             <BotonCompartir titulo={`Reseña de ${resena.tituloLibro}`} conTexto className="text-texto-sec hover:text-texto" />
+                        )}
+                        {(resena.esPublica || usuario?.id === resena.idusuario) && (
+                            <BotonTarjeta conTexto className="text-texto-sec hover:text-texto" archivo="bookmark-resena.png"
+                                          datos={{ tipo: 'resena', etiqueta: t('tarjeta.resena'), idlibro: resena.idlibro, titulo: resena.tituloLibro,
+                                                   nota: Number(resena.puntuacion) || 0, texto: resena.texto, usuario: resena.nombreUsuario }} />
                         )}
                         <span className="text-xs text-texto-ter">{resena.esPublica ? t('comun.publica') : t('comun.privada')}</span>
                     </div>

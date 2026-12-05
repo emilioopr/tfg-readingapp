@@ -12,6 +12,7 @@ import { Star, PaperPlaneTilt, ListPlus, Lightning, Check } from '@phosphor-icon
 import GuardarEnListaModal from '../components/GuardarEnListaModal'
 import EdicionesModal from '../components/EdicionesModal'
 import BotonCompartir from '../components/BotonCompartir'
+import BotonTarjeta from '../components/BotonTarjeta'
 import LibroEnComunidad from '../components/LibroEnComunidad'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Pestanas from '../components/Pestanas'
@@ -286,6 +287,10 @@ export default function LibroDetalle() {
                                         <ListPlus size={22} />
                                     </button>
                                     <BotonCompartir titulo={t('libro.compartirTitulo', { titulo: libro.titulo, autor: libro.nombreAutor })} />
+                                    {estadoLibro === 'LEIDO' && (
+                                        <BotonTarjeta archivo="bookmark-terminado.png"
+                                                      datos={{ tipo: 'terminado', etiqueta: t('tarjeta.terminado'), idlibro: parseInt(id), titulo: libro.titulo, autor: libro.nombreAutor, usuario: usuario?.nombre }} />
+                                    )}
                                 </span>
                             </div>
                         )}

@@ -143,7 +143,6 @@
         "hoyLeido": "Hoy ya has leído.",
         "leeHoy": "Lee hoy para no perderla.",
         "retos": "Retos",
-        "paraReleer": "Para releer",
         "sinRetos": "Ningún reto en marcha.",
         "buscaUno": "Busca uno",
         "retoAnterior": "Reto anterior",
@@ -1090,6 +1089,7 @@
         "sinPopulares": "Este mes todavía nadie ha escrito una reseña que destaque."
     },
     "citas": {
+        "paraReleer": "Para releer",
         "populares": "Populares esta semana",
         "recientes": "Recientes",
         "titulo": "Citas",
@@ -1200,5 +1200,14 @@
     },
     "meta": {
         "descripcion": "Lleva la cuenta de lo que lees y lo que te dejan los libros: lecturas, rachas, reseñas, citas y listas."
+    },
+    "tarjeta": {
+        "boton": "Compartir como imagen",
+        "titulo": "Compartir como imagen",
+        "descargar": "Descargar",
+        "vistaPrevia": "Vista previa de la imagen",
+        "generando": "Creando la imagen…",
+        "resena": "Mi reseña",
+        "terminado": "He terminado"
     }
 }

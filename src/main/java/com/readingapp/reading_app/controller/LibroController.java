@@ -7,6 +7,9 @@ import com.readingapp.reading_app.dto.LibroDTO;
 import com.readingapp.reading_app.service.CatalogoService;
 import com.readingapp.reading_app.service.GoogleBooksService;
 import com.readingapp.reading_app.service.LibroService;
+import com.readingapp.reading_app.service.PortadaImagenService;
+import org.springframework.http.CacheControl;
+import java.time.Duration;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,6 +30,7 @@ public class LibroController {
     private final LibroService libroService;
     private final GoogleBooksService googleBooksService;
     private final CatalogoService catalogoService;
+    private final PortadaImagenService portadaImagenService;
 
     @PostMapping
     public ResponseEntity<LibroDTO.Response> crear(@Valid @RequestBody LibroDTO.CreateRequest request) {
@@ -36,6 +40,14 @@ public class LibroController {
     @GetMapping("/{id}")
     public ResponseEntity<LibroDTO.Response> obtenerPorId(@PathVariable Long id) {
         return ResponseEntity.ok(libroService.obtenerPorId(id));
+    }
+
+    @GetMapping("/{id}/portada-imagen")
+    public ResponseEntity<byte[]> portadaImagen(@PathVariable Long id) {
+        PortadaImagenService.Imagen imagen = portadaImagenService.obtener(id);
+        return ResponseEntity.ok().contentType(imagen.tipo())
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePublic())
+                .body(imagen.datos());
     }
 
     @GetMapping

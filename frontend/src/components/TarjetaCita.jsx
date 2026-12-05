@@ -5,6 +5,7 @@ import api from '../api/axios'
 import { Heart, BookmarkSimple, Flag } from '@phosphor-icons/react'
 import Portada from './Portada'
 import BotonDenunciar from './BotonDenunciar'
+import BotonTarjeta from './BotonTarjeta'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation, Trans } from 'react-i18next'
 
@@ -61,6 +62,8 @@ export default function TarjetaCita({ cita, esMia, onGuardar }) {
                         <BookmarkSimple size={16} weight={cita.guardada ? 'fill' : 'regular'} />
                         <span className="tabular-nums">{cita.vecesGuardada || 0}</span>
                     </button>
+                    <BotonTarjeta tamIcono={16} className="text-texto-sec hover:text-acento" archivo="bookmark-cita.png"
+                                  datos={{ tipo: 'cita', idlibro: cita.idlibro, titulo: cita.tituloLibro, autor: cita.nombreAutor, texto: cita.texto, usuario: cita.nombreUsuario }} />
                     {!esMia && (
                         <BotonDenunciar tipo="ANOTACION" idcontenido={cita.idanotacion} idautor={cita.idusuario}
                                         className="flex items-center text-texto-ter hover:text-error">

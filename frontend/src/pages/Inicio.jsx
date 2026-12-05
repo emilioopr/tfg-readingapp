@@ -39,7 +39,6 @@ export default function Inicio() {
     const [mostrarAbandonarModal, setMostrarAbandonarModal] = useState(false)
     const [libroAAnotar, setLibroAAnotar] = useState(null)
     const [librosPopulares, setLibrosPopulares] = useState([])
-    const [citaDelDia, setCitaDelDia] = useState(null)
     const { racha, refrescarRacha } = useRacha()
     const { refrescar: refrescarNotificaciones } = useNotificaciones()
 
@@ -79,13 +78,6 @@ export default function Inicio() {
             setLibrosPopulares(res.data || [])
         } catch (err) { console.error('Error:', err) }
     }, [])
-
-    useEffect(() => {
-        if (!usuario) return
-        api.get('/citas/del-dia')
-            .then(res => setCitaDelDia(res.data || null))
-            .catch(err => console.error('Error:', err))
-    }, [usuario])
 
     useEffect(() => {
         if (usuario) {
@@ -345,20 +337,6 @@ export default function Inicio() {
                                 )
                             })()}
                         </div>
-
-                        {citaDelDia && (
-                            <figure>
-                                <h2 className="etiqueta mb-3">{t('inicio.paraReleer')}</h2>
-                                <blockquote className="font-serif italic text-texto text-lg leading-relaxed whitespace-pre-line line-clamp-[8]">
-                                    {citaDelDia.texto}
-                                </blockquote>
-                                <figcaption className="text-xs text-texto-sec mt-3">
-                                    <Link to={`/libro/${citaDelDia.idlibro}`} className="font-serif text-sm text-texto hover:text-acento">{citaDelDia.tituloLibro}</Link>
-                                    {citaDelDia.nombreAutor && <> · {citaDelDia.nombreAutor}</>}
-                                    {citaDelDia.parte && <> · {citaDelDia.parte}</>}
-                                </figcaption>
-                            </figure>
-                        )}
 
                     </aside>
                 </div>

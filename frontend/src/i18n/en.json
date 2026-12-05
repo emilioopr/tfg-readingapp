@@ -143,7 +143,6 @@
         "hoyLeido": "You've already read today.",
         "leeHoy": "Read today to keep it going.",
         "retos": "Challenges",
-        "paraReleer": "Worth rereading",
         "sinRetos": "No challenges in progress.",
         "buscaUno": "Find one",
         "retoAnterior": "Previous challenge",
@@ -1090,6 +1089,7 @@
         "sinPopulares": "No one has written a standout review this month yet."
     },
     "citas": {
+        "paraReleer": "Worth rereading",
         "populares": "Popular this week",
         "recientes": "Recent",
         "titulo": "Quotes",
@@ -1200,5 +1200,14 @@
     },
     "meta": {
         "descripcion": "Keep track of what you read and what books leave you with: reading, streaks, reviews, quotes and lists."
+    },
+    "tarjeta": {
+        "boton": "Share as image",
+        "titulo": "Share as image",
+        "descargar": "Download",
+        "vistaPrevia": "Image preview",
+        "generando": "Creating the image…",
+        "resena": "My review",
+        "terminado": "Just finished"
     }
 }

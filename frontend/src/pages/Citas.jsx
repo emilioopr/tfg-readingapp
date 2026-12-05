@@ -21,6 +21,7 @@ export default function Citas() {
     const [pagina, setPagina] = useState(0)
     const [hayMas, setHayMas] = useState(false)
     const [cargando, setCargando] = useState(true)
+    const [citaDelDia, setCitaDelDia] = useState(null)
 
     useEffect(() => {
         if (!usuario) return
@@ -36,6 +37,13 @@ export default function Citas() {
         }
         cargar()
     }, [avisarCarga, orden, usuario, t])
+
+    useEffect(() => {
+        if (!usuario) return
+        api.get('/citas/del-dia')
+            .then(res => setCitaDelDia(res.data || null))
+            .catch(err => console.error('Error:', err))
+    }, [usuario])
 
     const cargarMas = async () => {
         try {
@@ -64,6 +72,20 @@ export default function Citas() {
             <p className="text-texto-sec text-sm mt-1 mb-6">
                 <Trans i18nKey="citas.ayuda" components={{ enlace: <Link to="/perfil?tab=citas" className="text-acento hover:text-acento-hover transition-colors" /> }} />
             </p>
+
+            {citaDelDia && (
+                <figure className="border border-linea rounded px-5 py-5 mb-8">
+                    <h2 className="etiqueta mb-3">{t('citas.paraReleer')}</h2>
+                    <blockquote className="font-serif italic text-texto text-xl leading-relaxed whitespace-pre-line">
+                        {citaDelDia.texto}
+                    </blockquote>
+                    <figcaption className="text-xs text-texto-sec mt-3">
+                        <Link to={`/libro/${citaDelDia.idlibro}`} className="font-serif text-sm text-texto hover:text-acento">{citaDelDia.tituloLibro}</Link>
+                        {citaDelDia.nombreAutor && <> · {citaDelDia.nombreAutor}</>}
+                        {citaDelDia.parte && <> · {citaDelDia.parte}</>}
+                    </figcaption>
+                </figure>
+            )}
 
             <Pestanas pestanas={ORDENES.map(k => ({ key: k, label: t(`citas.${k}`) }))} activa={orden} className="mb-6"
                       onCambiar={(k) => setSearchParams(k === 'populares' ? {} : { orden: k })} />

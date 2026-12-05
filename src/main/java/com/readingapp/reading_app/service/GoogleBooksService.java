@@ -30,6 +30,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.Year;
+import org.springframework.web.util.HtmlUtils;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -583,11 +585,23 @@ public class GoogleBooksService {
                 .titulo((String) volumeInfo.get("title"))
                 .nombreAutor(autores.get(0))
                 .portada(extraerPortada(volumeInfo))
-                .sinopsis((String) volumeInfo.get("description"))
+                .sinopsis(limpiarSinopsis((String) volumeInfo.get("description")))
                 .numPaginas(volumeInfo.get("pageCount") != null ? ((Number) volumeInfo.get("pageCount")).intValue() : null)
                 .genero(categorias != null && !categorias.isEmpty() ? categorias.get(0) : null)
                 .externo(true)
                 .build();
+    }
+
+    /** Google Books manda algunas sinopsis en HTML (<p>, <b>, <br>…): se guardan como texto con saltos de línea. */
+    static String limpiarSinopsis(String html) {
+        if (html == null) return null;
+        String texto = html
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</p>|</div>|</li>", "\n\n")
+                .replaceAll("<[^>]*>", "");
+        texto = HtmlUtils.htmlUnescape(texto).replace('\u00A0', ' ');
+        return texto.replaceAll("[ \t]*\n[ \t]*", "\n").replaceAll("[ \t]{2,}", " ")
+                .replaceAll("\n{3,}", "\n\n").strip();
     }
 
     private boolean guardarLibro(Map<String, Object> item) {
@@ -619,7 +633,7 @@ public class GoogleBooksService {
 
         Autor autor = obtenerOCrearAutor(nombreAutor);
 
-        String sinopsis = (String) volumeInfo.get("description");
+        String sinopsis = limpiarSinopsis((String) volumeInfo.get("description"));
         Integer paginas = volumeInfo.get("pageCount") instanceof Number n && n.intValue() > 0 ? n.intValue() : null;
         Integer anio = extraerAnio((String) volumeInfo.get("publishedDate"));
 

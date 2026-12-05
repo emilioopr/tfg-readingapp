@@ -60,6 +60,7 @@ export default function Busqueda() {
     const [cargandoMas, setCargandoMas] = useState(false)
     const [buscandoExternos, setBuscandoExternos] = useState(false)
     const [abriendo, setAbriendo] = useState(null)
+    const importando = useRef(false)
     const [seguidos, setSeguidos] = useState([])
 
     const paginaLocal = useRef(0)
@@ -135,6 +136,8 @@ export default function Busqueda() {
             navigate(`/libro/${libro.idlibro}`)
             return
         }
+        if (importando.current) return // un doble clic importaba el libro dos veces
+        importando.current = true
         setAbriendo(libro.idExterno)
         try {
             const res = await api.post(`/libros/importar/google/${libro.idExterno}`)
@@ -142,6 +145,7 @@ export default function Busqueda() {
         } catch (err) {
             avisar(err.response?.data?.mensaje || t('busqueda.errorAbrir'))
         } finally {
+            importando.current = false
             setAbriendo(null)
         }
     }

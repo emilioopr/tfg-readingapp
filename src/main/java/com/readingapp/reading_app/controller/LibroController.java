@@ -8,6 +8,7 @@ import com.readingapp.reading_app.service.CatalogoService;
 import com.readingapp.reading_app.service.GoogleBooksService;
 import com.readingapp.reading_app.service.LibroService;
 import com.readingapp.reading_app.service.PortadaImagenService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.CacheControl;
 import java.time.Duration;
 import jakarta.validation.Valid;
@@ -126,7 +127,12 @@ public class LibroController {
 
     @PostMapping("/importar/google/{idExterno}")
     public ResponseEntity<Map<String, Long>> importarDesdeGoogle(@PathVariable String idExterno) {
-        return ResponseEntity.ok(Map.of("idlibro", googleBooksService.importarPorIdExterno(idExterno)));
+        try {
+            return ResponseEntity.ok(Map.of("idlibro", googleBooksService.importarPorIdExterno(idExterno)));
+        } catch (DataIntegrityViolationException e) {
+            // Otra petición acaba de importar el mismo libro (índice único): al repetir, se devuelve ese
+            return ResponseEntity.ok(Map.of("idlibro", googleBooksService.importarPorIdExterno(idExterno)));
+        }
     }
 
     @PostMapping("/{libroId}/favorito")

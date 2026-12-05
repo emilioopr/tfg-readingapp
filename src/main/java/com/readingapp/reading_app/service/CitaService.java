@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -53,6 +54,17 @@ public class CitaService {
     public CitaDTO.Pagina obtenerGuardadas(Long idusuario, int pagina, int tamanio) {
         return aPagina(anotacionRepository.findCitasGuardadas(
                 idusuario, SecurityUtils.getUsuarioAutenticadoId(), PageRequest.of(pagina, tamanio)));
+    }
+
+    /** Una de tus citas, distinta cada día: recorre todas antes de repetir. */
+    @Transactional(readOnly = true)
+    public CitaDTO.Response citaDelDia() {
+        List<Long> ids = anotacionRepository.findIdsCitasPropiasYGuardadas(SecurityUtils.getUsuarioAutenticadoId());
+        if (ids.isEmpty()) return null;
+        Long id = ids.get((int) Math.floorMod(LocalDate.now().toEpochDay(), (long) ids.size()));
+        return anotacionRepository.findById(id)
+                .map(a -> aPagina(new PageImpl<>(List.of(a))).getCitas().get(0))
+                .orElse(null);
     }
 
     @Transactional

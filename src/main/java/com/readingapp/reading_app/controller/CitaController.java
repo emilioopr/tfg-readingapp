@@ -20,6 +20,12 @@ public class CitaController {
         return ResponseEntity.ok(citaService.obtenerComunidad(orden, Math.max(page, 0), Math.min(Math.max(size, 1), 50)));
     }
 
+    @GetMapping("/del-dia")
+    public ResponseEntity<CitaDTO.Response> delDia() {
+        CitaDTO.Response cita = citaService.citaDelDia();
+        return cita == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(cita);
+    }
+
     @GetMapping("/guardadas/usuario/{idusuario}")
     public ResponseEntity<CitaDTO.Pagina> guardadas(@PathVariable Long idusuario,
                                                     @RequestParam(defaultValue = "0") int page,

@@ -36,6 +36,12 @@ public interface AnotacionRepository extends JpaRepository<Anotacion, Long> {
     org.springframework.data.domain.Page<Anotacion> findCitasGuardadas(@Param("idusuario") Long idusuario,
                                                                        @Param("idvisitante") Long idvisitante, Pageable pageable);
 
+    /** Citas propias (aunque sean privadas) y las públicas que el usuario ha colgado en su mural. */
+    @Query("SELECT a.idanotacion FROM Anotacion a WHERE a.tipo = com.readingapp.reading_app.model.enums.TipoAnotacion.CITA " +
+            "AND (a.usuario.idusuario = :idusuario OR (a.esPublica = true AND a IN " +
+            "(SELECT g FROM Usuario u JOIN u.citasGuardadas g WHERE u.idusuario = :idusuario))) ORDER BY a.idanotacion")
+    List<Long> findIdsCitasPropiasYGuardadas(@Param("idusuario") Long idusuario);
+
     @Query("SELECT a.idanotacion FROM Usuario u JOIN u.citasGuardadas a WHERE u.idusuario = :idusuario AND a.idanotacion IN :ids")
     List<Long> findIdsGuardadas(@Param("idusuario") Long idusuario, @Param("ids") java.util.Collection<Long> ids);
 

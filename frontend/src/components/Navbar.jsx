@@ -138,6 +138,7 @@ export default function Navbar() {
         <nav className="bg-fondo border-b border-linea sticky top-0 z-50 px-4 sm:px-6">
             <div className="max-w-7xl mx-auto h-14 flex items-center gap-7">
                 <Link to="/" className="flex items-center gap-2 flex-shrink-0 text-texto hover:text-texto" aria-label={t('nav.inicioAria')}>
+                    <img src="/favicon.svg" alt="" className="w-7 h-7" />
                     <span className="font-serif text-2xl leading-none tracking-tight">Bookmark</span>
                 </Link>
 

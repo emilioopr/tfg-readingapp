@@ -7,6 +7,7 @@ import com.readingapp.reading_app.model.Usuario;
 import com.readingapp.reading_app.model.AvatarUsuario;
 import com.readingapp.reading_app.service.AvatarService;
 import com.readingapp.reading_app.service.BloqueoService;
+import com.readingapp.reading_app.service.LogroService;
 import com.readingapp.reading_app.service.UsuarioService;
 import com.readingapp.reading_app.service.VerificacionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,6 +37,7 @@ public class UsuarioController {
     private final BloqueoService bloqueoService;
     private final AvatarService avatarService;
     private final VerificacionService verificacionService;
+    private final LogroService logroService;
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO.Response> obtenerPorId(@PathVariable Long id) {
@@ -45,6 +47,11 @@ public class UsuarioController {
     @GetMapping("/{id}/perfil")
     public ResponseEntity<UsuarioDTO.PerfilResponse> obtenerPerfil(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.obtenerPerfil(id));
+    }
+
+    @GetMapping("/{id}/logros")
+    public ResponseEntity<List<LogroService.Logro>> logros(@PathVariable Long id) {
+        return ResponseEntity.ok(logroService.obtener(id));
     }
 
     @PutMapping("/yo")

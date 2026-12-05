@@ -7,6 +7,7 @@ import api from '../api/axios'
 import SpoilerOculto from '../components/SpoilerOculto'
 import MuralCitas from '../components/MuralCitas'
 import Pestanas from '../components/Pestanas'
+import Logros from '../components/Logros'
 import { CaretLeft, CaretRight, X, Plus } from '@phosphor-icons/react'
 import Portada from '../components/Portada'
 import BotonCompartir from '../components/BotonCompartir'
@@ -189,6 +190,7 @@ export default function Perfil() {
         { key: 'anotaciones', label: t('comun.anotaciones') },
         { key: 'citas', label: t('perfil.mural') },
         { key: 'listas', label: t('perfil.listas') },
+        { key: 'logros', label: t('logros.titulo') },
     ]
 
     const aBalda = (lista) => lista.map((s) => ({
@@ -437,6 +439,8 @@ export default function Perfil() {
                     </div>
                 )
             )}
+
+            {tab === 'logros' && <Logros perfilId={perfilId} />}
 
             {tab === 'citas' && (
                 <MuralCitas perfilId={perfilId} esMio={esMio} usuario={usuario} />

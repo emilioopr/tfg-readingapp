@@ -1209,5 +1209,56 @@
         "generando": "Creando la imagen…",
         "resena": "Mi reseña",
         "terminado": "He terminado"
+    },
+    "logros": {
+        "titulo": "Logros",
+        "resumen": "{{n}} de {{total}} estrellas",
+        "error": "No se han podido cargar los logros.",
+        "completado": "Completado",
+        "nivel": "Nivel {{n}} de {{total}}",
+        "lector": {
+            "nombre": "Lector",
+            "descripcion_one": "Termina {{n}} libro",
+            "descripcion_other": "Termina {{n}} libros"
+        },
+        "paginas": {
+            "nombre": "Páginas",
+            "descripcion": "Lee {{n}} páginas"
+        },
+        "racha": {
+            "nombre": "Constancia",
+            "descripcion": "Consigue una racha de {{n}} días"
+        },
+        "autores": {
+            "nombre": "Curioso",
+            "descripcion": "Lee a {{n}} autores distintos"
+        },
+        "generos": {
+            "nombre": "Explorador",
+            "descripcion": "Lee libros de {{n}} géneros"
+        },
+        "clasicos": {
+            "nombre": "Clásicos",
+            "descripcion_one": "Lee {{n}} libro anterior a 1900",
+            "descripcion_other": "Lee {{n}} libros anteriores a 1900"
+        },
+        "critico": {
+            "nombre": "Crítico",
+            "descripcion_one": "Escribe {{n}} reseña",
+            "descripcion_other": "Escribe {{n}} reseñas"
+        },
+        "citas": {
+            "nombre": "Subrayador",
+            "descripcion": "Guarda {{n}} citas"
+        },
+        "club": {
+            "nombre": "En compañía",
+            "descripcion_one": "Únete a {{n}} club de lectura",
+            "descripcion_other": "Únete a {{n}} clubs de lectura"
+        },
+        "seguidores": {
+            "nombre": "Referente",
+            "descripcion": "Consigue {{n}} seguidores"
+        }
     }
 }

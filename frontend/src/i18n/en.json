@@ -1209,5 +1209,56 @@
         "generando": "Creating the image…",
         "resena": "My review",
         "terminado": "Just finished"
+    },
+    "logros": {
+        "titulo": "Achievements",
+        "resumen": "{{n}} of {{total}} stars",
+        "error": "Couldn't load the achievements.",
+        "completado": "Completed",
+        "nivel": "Level {{n}} of {{total}}",
+        "lector": {
+            "nombre": "Reader",
+            "descripcion_one": "Finish {{n}} book",
+            "descripcion_other": "Finish {{n}} books"
+        },
+        "paginas": {
+            "nombre": "Pages",
+            "descripcion": "Read {{n}} pages"
+        },
+        "racha": {
+            "nombre": "Consistency",
+            "descripcion": "Reach a {{n}}-day streak"
+        },
+        "autores": {
+            "nombre": "Curious",
+            "descripcion": "Read {{n}} different authors"
+        },
+        "generos": {
+            "nombre": "Explorer",
+            "descripcion": "Read books from {{n}} genres"
+        },
+        "clasicos": {
+            "nombre": "Classics",
+            "descripcion_one": "Read {{n}} book from before 1900",
+            "descripcion_other": "Read {{n}} books from before 1900"
+        },
+        "critico": {
+            "nombre": "Critic",
+            "descripcion_one": "Write {{n}} review",
+            "descripcion_other": "Write {{n}} reviews"
+        },
+        "citas": {
+            "nombre": "Highlighter",
+            "descripcion": "Save {{n}} quotes"
+        },
+        "club": {
+            "nombre": "In good company",
+            "descripcion_one": "Join {{n}} book club",
+            "descripcion_other": "Join {{n}} book clubs"
+        },
+        "seguidores": {
+            "nombre": "Trendsetter",
+            "descripcion": "Get {{n}} followers"
+        }
     }
 }

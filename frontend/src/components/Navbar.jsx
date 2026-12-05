@@ -161,7 +161,8 @@ export default function Navbar() {
 
                     {usuario ? (
                         <>
-                            <RachaNavbar />
+                            {/* En el inicio la racha ya se ve en grande */}
+                            {location.pathname !== '/' && <RachaNavbar />}
 
                             <Link to="/recomendaciones" className="text-texto-sec hover:text-texto" title={t('nav.recomendaciones')} aria-label={t('nav.recomendaciones')}>
                                 <ChatsCircle size={20} />

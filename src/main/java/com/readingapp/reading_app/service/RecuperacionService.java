@@ -86,7 +86,7 @@ public class RecuperacionService {
         intentosLoginService.registrarExito(usuario.getEmail());
     }
 
-    private static String resumen(String token) {
+    static String resumen(String token) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash);

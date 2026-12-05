@@ -20,6 +20,7 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final UsuarioService usuarioService;
     private final IntentosLoginService intentosLoginService;
+    private final VerificacionService verificacionService;
 
     public AuthDTO.AuthResponse login(AuthDTO.LoginRequest request, String ip) {
         String email = UsuarioService.normalizarEmail(request.getEmail());
@@ -46,11 +47,13 @@ public class AuthService {
                 .nombre(usuario.getNombre())
                 .email(usuario.getEmail())
                 .rol(usuario.getRol().name())
+                .emailVerificado(usuario.getEmailVerificado())
                 .build();
     }
 
-    public AuthDTO.AuthResponse registro(UsuarioDTO.RegistroRequest request) {
+    public AuthDTO.AuthResponse registro(UsuarioDTO.RegistroRequest request, String origen) {
         UsuarioDTO.Response usuario = usuarioService.registrar(request);
+        verificacionService.enviar(usuario.getIdusuario(), origen);
 
         String token = jwtUtil.generateToken(usuario.getIdusuario(), request.getEmail(), "USER");
 
@@ -60,6 +63,7 @@ public class AuthService {
                 .nombre(usuario.getNombre())
                 .email(request.getEmail())
                 .rol("USER")
+                .emailVerificado(false)
                 .build();
     }
 }

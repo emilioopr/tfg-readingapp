@@ -10,13 +10,22 @@ export function AuthProvider({ children }) {
 
     const login = (datos) => {
         localStorage.setItem('token', datos.token)
-        localStorage.setItem('usuario', JSON.stringify({
+        guardar({
             id: parseInt(datos.idusuario),
             nombre: datos.nombre,
             email: datos.email,
             rol: datos.rol,
-        }))
-        setUsuario({ id: parseInt(datos.idusuario), nombre: datos.nombre, email: datos.email, rol: datos.rol })
+            emailVerificado: datos.emailVerificado,
+        })
+    }
+
+    const guardar = (nuevo) => {
+        localStorage.setItem('usuario', JSON.stringify(nuevo))
+        setUsuario(nuevo)
+    }
+
+    const marcarVerificado = () => {
+        if (usuario) guardar({ ...usuario, emailVerificado: true })
     }
 
     const logout = () => {
@@ -27,7 +36,7 @@ export function AuthProvider({ children }) {
     }
 
     return (
-        <AuthContext.Provider value={{ usuario, login, logout }}>
+        <AuthContext.Provider value={{ usuario, login, logout, marcarVerificado }}>
             {children}
         </AuthContext.Provider>
     )

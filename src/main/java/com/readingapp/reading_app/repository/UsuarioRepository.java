@@ -12,6 +12,7 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByEmailIgnoreCase(String email);
+    Optional<Usuario> findByTokenVerificacion(String tokenVerificacion);
     boolean existsByEmailIgnoreCase(String email);
     List<Usuario> findByNombreContainingIgnoreCase(String nombre);
     boolean existsByNombre(String nombre);

@@ -68,6 +68,13 @@ public class Usuario {
     @Builder.Default
     private Boolean suspendido = false;
 
+    @Column(name = "email_verificado", nullable = false)
+    @Builder.Default
+    private Boolean emailVerificado = false;
+
+    @Column(name = "token_verificacion", unique = true, length = 64)
+    private String tokenVerificacion;
+
     @ElementCollection
     @CollectionTable(name = "usuario_dia_protegido", joinColumns = @JoinColumn(name = "idusuario"))
     @Column(name = "fecha")

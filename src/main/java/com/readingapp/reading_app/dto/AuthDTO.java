@@ -40,5 +40,13 @@ public class AuthDTO {
         private String nombre;
         private String email;
         private String rol;
+        private Boolean emailVerificado;
+    }
+
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class VerificarRequest {
+        @NotBlank(message = "El enlace no es válido")
+        @Size(max = 100, message = "El enlace no es válido")
+        private String token;
     }
 }

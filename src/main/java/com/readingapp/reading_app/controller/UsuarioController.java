@@ -8,6 +8,8 @@ import com.readingapp.reading_app.model.AvatarUsuario;
 import com.readingapp.reading_app.service.AvatarService;
 import com.readingapp.reading_app.service.BloqueoService;
 import com.readingapp.reading_app.service.UsuarioService;
+import com.readingapp.reading_app.service.VerificacionService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -33,6 +35,7 @@ public class UsuarioController {
     private final JwtUtil jwtUtil;
     private final BloqueoService bloqueoService;
     private final AvatarService avatarService;
+    private final VerificacionService verificacionService;
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO.Response> obtenerPorId(@PathVariable Long id) {
@@ -57,6 +60,13 @@ public class UsuarioController {
                 .path("/api/usuarios/{id}/avatar").queryParam("v", System.currentTimeMillis())
                 .buildAndExpand(id).toUriString();
         return ResponseEntity.ok(Map.of("avatar", avatarService.guardar(id, imagen.getBytes(), url)));
+    }
+
+    @PostMapping("/yo/verificacion")
+    public ResponseEntity<Map<String, Boolean>> reenviarVerificacion(HttpServletRequest http) {
+        // Si ya verificó (p. ej. desde otro dispositivo), el frontend quita el aviso
+        boolean enviado = verificacionService.enviar(SecurityUtils.getUsuarioAutenticadoId(), http.getHeader("Origin"));
+        return ResponseEntity.ok(Map.of("emailVerificado", !enviado));
     }
 
     @DeleteMapping("/yo/avatar")

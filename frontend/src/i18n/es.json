@@ -512,7 +512,14 @@
         "nuevaPassword": "Nueva contraseña",
         "nuevaSub": "Elige la contraseña con la que entrarás a partir de ahora.",
         "pedirOtro": "Pedir otro enlace",
-        "passwordNueva": "Contraseña nueva"
+        "passwordNueva": "Contraseña nueva",
+        "verificaTitulo": "Confirma tu correo",
+        "verificaAviso": "Te hemos enviado un enlace a {{email}} para confirmar tu correo. Si no lo ves, mira en spam.",
+        "reenviar": "Reenviar",
+        "reenviado": "Enviado. Revisa tu correo.",
+        "verificando": "Confirmando tu correo…",
+        "verificado": "Correo confirmado. ¡Gracias!",
+        "irInicio": "Ir al inicio"
     },
     "landing": {
         "queHace": [

@@ -4,6 +4,7 @@ import com.readingapp.reading_app.dto.AuthDTO;
 import com.readingapp.reading_app.dto.UsuarioDTO;
 import com.readingapp.reading_app.service.AuthService;
 import com.readingapp.reading_app.service.RecuperacionService;
+import com.readingapp.reading_app.service.VerificacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final RecuperacionService recuperacionService;
+    private final VerificacionService verificacionService;
 
     @PostMapping("/login")
     public ResponseEntity<AuthDTO.AuthResponse> login(@Valid @RequestBody AuthDTO.LoginRequest request,
@@ -28,8 +30,15 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<AuthDTO.AuthResponse> registro(@Valid @RequestBody UsuarioDTO.RegistroRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registro(request));
+    public ResponseEntity<AuthDTO.AuthResponse> registro(@Valid @RequestBody UsuarioDTO.RegistroRequest request,
+                                                         HttpServletRequest http) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registro(request, http.getHeader("Origin")));
+    }
+
+    @PostMapping("/verificar")
+    public ResponseEntity<Void> verificar(@Valid @RequestBody AuthDTO.VerificarRequest request) {
+        verificacionService.verificar(request.getToken());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/recuperar")

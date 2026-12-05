@@ -6,6 +6,7 @@ import ToastNotificaciones from '../components/ToastNotificaciones'
 import { RachaCelebracion } from '../components/Racha'
 import Cargando from '../components/Cargando'
 import BarraInferior from '../components/BarraInferior'
+import AvisoVerificacion from '../components/AvisoVerificacion'
 import { useAuth } from '../context/AuthContext'
 
 export default function MainLayout() {
@@ -15,6 +16,7 @@ export default function MainLayout() {
         <div className="min-h-screen bg-fondo text-texto">
             <Navbar />
             <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+                <AvisoVerificacion />
                 <Suspense fallback={<Cargando />}>
                     <Outlet />
                 </Suspense>

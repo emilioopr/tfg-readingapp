@@ -512,7 +512,14 @@
         "nuevaPassword": "New password",
         "nuevaSub": "Choose the password you'll use from now on.",
         "pedirOtro": "Request another link",
-        "passwordNueva": "New password"
+        "passwordNueva": "New password",
+        "verificaTitulo": "Confirm your email",
+        "verificaAviso": "We've sent a link to {{email}} to confirm your email. If you can't see it, check your spam folder.",
+        "reenviar": "Resend",
+        "reenviado": "Sent. Check your inbox.",
+        "verificando": "Confirming your email…",
+        "verificado": "Email confirmed. Thanks!",
+        "irInicio": "Go to home"
     },
     "landing": {
         "queHace": [

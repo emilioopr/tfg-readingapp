@@ -7,6 +7,7 @@ import ImportarExportar from '../components/ImportarExportar'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation } from 'react-i18next'
 import { IDIOMAS } from '../i18n'
+import { ES_APP } from '../utils/plataforma'
 
 const estiloInput = 'campo'
 
@@ -93,6 +94,15 @@ export default function Ajustes() {
                      descripcion={t('ajustes.eliminarTexto')}>
                 <EliminarCuenta />
             </Seccion>
+
+            {/* En la web están en el pie de página, que la app no tiene */}
+            {ES_APP && (
+                <nav className="border-t border-linea pt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-texto-sec">
+                    <Link to="/privacidad">{t('nav.privacidad')}</Link>
+                    <Link to="/terminos">{t('nav.terminos')}</Link>
+                    <Link to="/aviso-legal">{t('nav.avisoLegal')}</Link>
+                </nav>
+            )}
         </div>
     )
 }

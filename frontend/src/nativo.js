@@ -1,9 +1,17 @@
 // Ajustes que solo se aplican dentro de la app móvil (Capacitor)
 import { App } from '@capacitor/app'
 import { StatusBar, Style } from '@capacitor/status-bar'
+import { Keyboard } from '@capacitor/keyboard'
 import { ES_APP } from './utils/plataforma'
 
 if (ES_APP) {
+    // Estilos solo de la app (index.css, bloque html.app)
+    document.documentElement.classList.add('app')
+
+    // Con el teclado abierto se oculta la barra inferior, que si no sube pegada al teclado
+    Keyboard.addListener('keyboardWillShow', () => document.documentElement.classList.add('teclado'))
+    Keyboard.addListener('keyboardWillHide', () => document.documentElement.classList.remove('teclado'))
+
     // Botón atrás de Android: volver a la pantalla anterior; en la primera, salir
     App.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack) window.history.back()

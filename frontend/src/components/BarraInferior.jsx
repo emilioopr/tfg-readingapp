@@ -23,15 +23,17 @@ export default function BarraInferior() {
 
     return (
         <nav aria-label={t('nav.principal')}
-             className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-fondo/95 backdrop-blur border-t border-linea pb-[env(safe-area-inset-bottom)]">
+             className="barra-inferior lg:hidden fixed bottom-0 inset-x-0 z-40 bg-fondo/95 backdrop-blur border-t border-linea pb-[env(safe-area-inset-bottom)]">
             <ul className="grid grid-cols-5">
                 {PESTANAS.map((p) => {
                     const on = activa(p)
                     const Icono = p.icono
                     return (
                         <li key={p.ruta}>
+                            {/* Tocar la pestaña en la que ya estás sube al principio, como en las apps */}
                             <NavLink to={p.ruta} aria-current={on ? 'page' : undefined}
-                                     className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] ${on ? 'text-texto' : 'text-texto-ter'}`}>
+                                     onClick={() => { if (on) window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+                                     className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] active:opacity-60 ${on ? 'text-texto' : 'text-texto-ter'}`}>
                                 <Icono size={22} weight={on ? 'fill' : 'regular'} />
                                 {t(`nav.${p.clave}`)}
                             </NavLink>

@@ -34,6 +34,20 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Dentro de la app móvil: sin el resaltado azul al tocar, sin el menú de mantener pulsado en enlaces
+   e imágenes, sin seleccionar texto de los controles y sin el rebote al llegar al final */
+html.app {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+html.app :is(a, button, nav, img, label) {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+html.app.teclado .barra-inferior {
+    display: none;
+}
+
 ::selection {
     background-color: var(--color-acento-suave);
     color: var(--color-texto);

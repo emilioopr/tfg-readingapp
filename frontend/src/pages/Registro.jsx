@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import CampoPassword from '../components/CampoPassword'
+import { FUERA, URL_PUBLICA } from '../utils/plataforma'
 import { useTranslation, Trans } from 'react-i18next'
 
 export default function Registro() {
@@ -67,8 +68,8 @@ export default function Registro() {
                            className="accent-texto w-4 h-4 mt-0.5 shrink-0" />
                     <span>
                         <Trans i18nKey="auth.acepto" components={{
-                            terminos: <Link to="/terminos" target="_blank" className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto" />,
-                            privacidad: <Link to="/privacidad" target="_blank" className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto" />,
+                            terminos: <a href={`${URL_PUBLICA}/terminos`} {...FUERA} className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto" />,
+                            privacidad: <a href={`${URL_PUBLICA}/privacidad`} {...FUERA} className="text-texto underline underline-offset-4 decoration-texto-ter hover:decoration-texto" />,
                         }} />
                     </span>
                 </label>

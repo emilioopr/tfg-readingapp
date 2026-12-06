@@ -1,6 +1,8 @@
 import { ShareNetwork } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation } from 'react-i18next'
+import { Share } from '@capacitor/share'
+import { ES_APP, URL_PUBLICA } from '../utils/plataforma'
 
 export default function BotonCompartir({ titulo, ruta, className = 'hover:text-texto', conTexto = false, texto }) {
     const { avisar } = useAvisos()
@@ -8,7 +10,11 @@ export default function BotonCompartir({ titulo, ruta, className = 'hover:text-t
 
     const compartir = async (e) => {
         e.stopPropagation()
-        const url = window.location.origin + (ruta ?? window.location.pathname)
+        const url = URL_PUBLICA + (ruta ?? window.location.pathname)
+        if (ES_APP) {
+            try { await Share.share({ title: titulo, url }) } catch { /* cancelado por el usuario */ }
+            return
+        }
         if (navigator.share) {
             try { await navigator.share({ title: titulo, url }) } catch { /* cancelado por el usuario */ }
             return

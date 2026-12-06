@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import i18n from '../i18n'
 import { useAvisos } from '../context/AvisosContext'
 import api from '../api/axios'
+import { URL_PUBLICA } from '../utils/plataforma'
 import Portada from '../components/Portada'
 import BuscadorLibro from '../components/BuscadorLibro'
 import BotonDenunciar from '../components/BotonDenunciar'
@@ -116,7 +117,7 @@ export default function ClubDetalle() {
     }
 
     const invitar = async () => {
-        const url = `${window.location.origin}/clubs/invitacion/${club.codigo}`
+        const url = `${URL_PUBLICA}/clubs/invitacion/${club.codigo}`
         try { await navigator.clipboard.writeText(url); avisar(t('club.invitacionCopiada'), 'info') }
         catch { avisar(url, 'info') }
     }

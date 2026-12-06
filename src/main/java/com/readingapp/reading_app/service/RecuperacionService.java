@@ -59,7 +59,9 @@ public class RecuperacionService {
                 .usuario(usuario)
                 .build());
 
-        String base = origen != null && origenesPermitidos.contains(origen) ? origen : frontendUrl;
+        // Desde la app móvil el origen es https://localhost o capacitor://localhost: el correo debe llevar a la web pública
+        boolean origenWeb = origen != null && origenesPermitidos.contains(origen) && !origen.endsWith("://localhost");
+        String base = origenWeb ? origen : frontendUrl;
         String enlace = base + "/restablecer?token=" + token;
         String para = usuario.getEmail(), nombre = usuario.getNombre();
         boolean ingles = TraductorMensajes.enIngles();

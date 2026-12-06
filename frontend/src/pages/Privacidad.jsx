@@ -1,3 +1,4 @@
+import { FUERA } from '../utils/plataforma'
 import { Link } from 'react-router-dom'
 import PaginaLegal from '../components/PaginaLegal'
 import { TITULAR } from '../utils/legal'
@@ -113,7 +114,7 @@ export default function Privacidad() {
             <p>
                 Para cualquiera de ellos, o si tienes dudas, escríbenos a <a href={`mailto:${TITULAR.email}`}>{TITULAR.email}</a>.
                 Te responderemos en un plazo máximo de un mes. Si crees que no hemos tratado bien tus datos, puedes reclamar ante
-                la Agencia Española de Protección de Datos en <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>.
+                la Agencia Española de Protección de Datos en <a href="https://www.aepd.es" {...FUERA}>aepd.es</a>.
             </p>
 
             <h2>Edad mínima</h2>

@@ -3,6 +3,16 @@ import { ImageSquare } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import Dialogo from './Dialogo'
 import { generarTarjeta } from '../utils/tarjetaCompartir'
+import { Share } from '@capacitor/share'
+import { Filesystem, Directory } from '@capacitor/filesystem'
+import { ES_APP } from '../utils/plataforma'
+
+const aBase64 = (blob) => new Promise((resolve, reject) => {
+    const lector = new FileReader()
+    lector.onload = () => resolve(String(lector.result).split(',')[1])
+    lector.onerror = reject
+    lector.readAsDataURL(blob)
+})
 
 /** Botón que genera una imagen vertical (historias de Instagram) y deja compartirla o descargarla. */
 export default function BotonTarjeta({ datos, archivo = 'bookmark.png', className = 'hover:text-texto', conTexto = false, tamIcono }) {
@@ -30,10 +40,18 @@ export default function BotonTarjeta({ datos, archivo = 'bookmark.png', classNam
     }, [abierto])
 
     const fichero = imagen && new File([imagen.blob], archivo, { type: 'image/png' })
-    const puedeCompartir = fichero && navigator.canShare?.({ files: [fichero] })
+    // En la app el WebView no comparte archivos ni descarga: se guarda en la caché y se usa el menú nativo
+    const puedeCompartir = fichero && (ES_APP || navigator.canShare?.({ files: [fichero] }))
 
     const compartir = async () => {
-        try { await navigator.share({ files: [fichero] }) } catch { /* cancelado por el usuario */ }
+        try {
+            if (ES_APP) {
+                const { uri } = await Filesystem.writeFile({ path: archivo, data: await aBase64(imagen.blob), directory: Directory.Cache })
+                await Share.share({ files: [uri] })
+            } else {
+                await navigator.share({ files: [fichero] })
+            }
+        } catch { /* cancelado por el usuario */ }
     }
 
     return (
@@ -47,7 +65,7 @@ export default function BotonTarjeta({ datos, archivo = 'bookmark.png', classNam
                 <Dialogo titulo={t('tarjeta.titulo')} onCerrar={() => setAbierto(false)}
                          acciones={<>
                              <button onClick={() => setAbierto(false)} className="btn-texto px-2">{t('comun.cerrar')}</button>
-                             {imagen && <a href={imagen.url} download={archivo} className={puedeCompartir ? 'btn-texto px-2' : 'btn-acento'}>{t('tarjeta.descargar')}</a>}
+                             {imagen && !ES_APP && <a href={imagen.url} download={archivo} className={puedeCompartir ? 'btn-texto px-2' : 'btn-acento'}>{t('tarjeta.descargar')}</a>}
                              {puedeCompartir && <button onClick={compartir} className="btn-acento">{t('comun.compartir')}</button>}
                          </>}>
                     <div className="flex justify-center">

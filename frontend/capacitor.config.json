@@ -1,0 +1,21 @@
+{
+  "appId": "com.bookmark.app",
+  "appName": "Bookmark",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0F1114"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#0F1114",
+      "launchShowDuration": 0,
+      "launchAutoHide": true
+    },
+    "Keyboard": {
+      "resize": "body"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

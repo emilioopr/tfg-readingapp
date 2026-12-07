@@ -187,13 +187,13 @@ export default function Inicio() {
 
     return (
         <div>
-            <section className="relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 pb-12 mb-4">
+            <section className="relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-6 sm:pb-12 mb-2 sm:mb-4">
 
-                <p className="relative text-sm text-texto-sec mb-8">{t('inicio.hola', { nombre: usuario.nombre })}</p>
+                <p className="relative text-sm text-texto-sec mb-4 sm:mb-8">{t('inicio.hola', { nombre: usuario.nombre })}</p>
 
-                <div className="relative grid gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
+                <div className="relative grid gap-6 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
                     <div className="min-w-0">
-                        <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center justify-between mb-3 sm:mb-6">
                             <h2 className="etiqueta">{t('inicio.leyendoAhora')}</h2>
                             {leyendo.length > 1 && (
                                 <div className="flex items-center gap-3 text-texto-sec">
@@ -211,32 +211,32 @@ export default function Inicio() {
                         </div>
 
                         {leyendo.length === 0 ? (
-                            <div className="py-10 border-y border-linea">
-                                <p className="font-serif text-3xl text-texto leading-tight">{t('inicio.sinLibro')}</p>
-                                <p className="text-texto-sec mt-2">{t('inicio.sinLibroTexto')}</p>
-                                <Link to="/catalogo" className="btn-acento mt-6">{t('inicio.explorar')}</Link>
+                            <div className="sm:py-10 sm:border-y border-linea">
+                                <p className="font-serif text-xl sm:text-3xl text-texto leading-tight">{t('inicio.sinLibro')}</p>
+                                <p className="text-texto-sec text-sm sm:text-base mt-1 sm:mt-2">{t('inicio.sinLibroTexto')}</p>
+                                <Link to="/catalogo" className="btn-acento mt-4 sm:mt-6">{t('inicio.explorar')}</Link>
                             </div>
                         ) : (
-                            <div className="flex flex-col sm:flex-row gap-8 sm:gap-10">
+                            <div className="flex gap-4 sm:gap-10">
                                 <Link to={`/libro/${libroActual.idlibro}`} className="group flex-shrink-0 self-start">
                                     <Portada src={libroActual.portadaLibro} titulo={libroActual.tituloLibro} autor={libroActual.nombreAutor}
-                                             id={libroActual.idlibro} className="w-40 sm:w-52" />
+                                             id={libroActual.idlibro} className="w-20 sm:w-52" />
                                 </Link>
 
                                 <div className="flex-1 min-w-0 flex flex-col">
                                     <Link to={`/libro/${libroActual.idlibro}`}
-                                          className="font-serif text-4xl sm:text-5xl leading-[1.05] tracking-tight text-texto hover:text-acento">
+                                          className="font-serif text-lg sm:text-5xl leading-snug sm:leading-[1.05] tracking-tight text-texto hover:text-acento">
                                         {libroActual.tituloLibro}
                                     </Link>
-                                    {libroActual.nombreAutor && <p className="text-texto-sec mt-3">{libroActual.nombreAutor}</p>}
+                                    {libroActual.nombreAutor && <p className="text-texto-sec text-sm sm:text-base mt-0.5 sm:mt-3">{libroActual.nombreAutor}</p>}
 
-                                    <div className="mt-8 max-w-xl">
+                                    <div className="mt-3 sm:mt-8 max-w-xl">
                                         <ProgresoLectura pagina={libroActual.numPagina} total={libroActual.totalPaginas}
                                                          porcentaje={libroActual.porcentaje} enPorcentaje={usaPorcentaje(libroActual)} />
                                     </div>
 
                                     {editandoProgreso ? (
-                                        <div className="mt-6">
+                                        <div className="mt-4 sm:mt-6">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <label htmlFor="nueva-pagina" className="text-texto-sec text-sm">
                                                     {usaPorcentaje(libroActual) ? t('inicio.voyPorPorcentaje') : t('inicio.voyPorPagina')}
@@ -265,7 +265,7 @@ export default function Inicio() {
                                             {errorProgreso && <p className="text-error text-xs mt-2">{errorProgreso}</p>}
                                         </div>
                                     ) : (
-                                        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                                        <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-3">
                                             <button onClick={() => { setEditandoProgreso(true); setNuevaPagina(valorInicial(libroActual, enPorcentaje)) }}
                                                     className="btn-acento">
                                                 {t('inicio.actualizarPagina')}
@@ -286,23 +286,23 @@ export default function Inicio() {
                         )}
                     </div>
 
-                    <aside className="lg:border-l lg:border-linea lg:pl-8 space-y-10">
+                    <aside className="grid grid-cols-2 gap-4 border-t border-linea pt-4 sm:border-0 sm:pt-0 sm:block sm:space-y-10 lg:border-l lg:border-linea lg:pl-8">
                         {racha && (
                             <div>
-                                <h2 className="etiqueta mb-3">{t('inicio.racha')}</h2>
+                                <h2 className="etiqueta mb-2 sm:mb-3">{t('inicio.racha')}</h2>
                                 <p className="font-serif text-texto leading-none">
-                                    <span className="text-6xl">{racha.racha}</span>
-                                    <span className="text-xl text-texto-sec ml-2">{t('inicio.dias', { count: racha.racha })}</span>
+                                    <span className="text-3xl sm:text-6xl">{racha.racha}</span>
+                                    <span className="text-sm sm:text-xl text-texto-sec ml-2">{t('inicio.dias', { count: racha.racha })}</span>
                                 </p>
-                                <p className="text-texto-sec text-sm mt-2">
+                                <p className="text-texto-sec text-xs sm:text-sm mt-2">
                                     {racha.hoyCompletado ? t('inicio.hoyLeido') : t('inicio.leeHoy')}
                                 </p>
-                                {racha.semana?.length > 0 && <div className="mt-4"><SemanaRacha semana={racha.semana} /></div>}
+                                {racha.semana?.length > 0 && <div className="mt-3 sm:mt-4"><SemanaRacha semana={racha.semana} /></div>}
                             </div>
                         )}
 
-                        <div>
-                            <div className="flex items-baseline justify-between mb-3">
+                        <div className="min-w-0 border-l border-linea pl-4 sm:border-0 sm:pl-0">
+                            <div className="flex items-baseline justify-between mb-2 sm:mb-3">
                                 <h2 className="etiqueta">{t('inicio.retos')}</h2>
                                 <Link to="/retos" className="text-xs text-texto-sec hover:text-acento">{t('comun.verTodos')}</Link>
                             </div>
@@ -315,7 +315,7 @@ export default function Inicio() {
                                 const pct = Math.min(100, retoActual.porcentaje || 0)
                                 return (
                                     <div>
-                                        <p className="font-serif text-lg leading-snug text-texto">{retoActual.tituloReto}</p>
+                                        <p className="font-serif text-sm sm:text-lg leading-snug text-texto line-clamp-2">{retoActual.tituloReto}</p>
                                         <div className="relative h-[2px] bg-linea mt-3">
                                             <div className="absolute inset-y-0 left-0 bg-acento" style={{ width: `${pct}%` }} />
                                         </div>

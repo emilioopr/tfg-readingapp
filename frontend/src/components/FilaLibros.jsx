@@ -47,8 +47,8 @@ export default function FilaLibros({ titulo, libros, verTodo }) {
     }
 
     return (
-        <section className="border-t border-linea pt-8 mb-12">
-            <div className="flex items-center justify-between gap-4 mb-6">
+        <section className="border-t border-linea pt-5 sm:pt-8 mb-8 sm:mb-12">
+            <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
                 <h2 className="etiqueta">{titulo}</h2>
                 <div className="flex items-center gap-4">
                     {verTodo && (
@@ -63,8 +63,8 @@ export default function FilaLibros({ titulo, libros, verTodo }) {
                 </div>
             </div>
             <div ref={scrollRef} onScroll={actualizarFlechas}
-                 className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pt-1 pb-2">
-                {libros.map((libro) => <PortadaLibro key={libro.idlibro} libro={libro} className="w-32 sm:w-36" />)}
+                 className="flex gap-4 sm:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pt-1 pb-2">
+                {libros.map((libro) => <PortadaLibro key={libro.idlibro} libro={libro} className="w-28 sm:w-36" />)}
             </div>
         </section>
     )

@@ -85,7 +85,7 @@ export default function ActividadSeguidos() {
     const eventos = datos.eventos || []
 
     return (
-        <section className="border-t border-linea pt-8 mb-12">
+        <section className="border-t border-linea pt-5 sm:pt-8 mb-8 sm:mb-12">
             <div className="flex items-baseline justify-between mb-4">
                 <h2 className="etiqueta">{t('actividad.titulo')}</h2>
                 {datos.hayMas && (
@@ -94,7 +94,7 @@ export default function ActividadSeguidos() {
             </div>
             {eventos.length === 0 ? (
                 <div className="py-6">
-                    <p className="font-serif text-xl text-texto">{t('actividad.vacio')}</p>
+                    <p className="font-serif text-lg sm:text-xl text-texto">{t('actividad.vacio')}</p>
                     <p className="text-texto-sec text-sm mt-1">
                         {t('actividad.vacioTexto')}
                     </p>

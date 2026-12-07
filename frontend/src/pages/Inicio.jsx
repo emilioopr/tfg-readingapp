@@ -11,7 +11,7 @@ import { ES_APP } from '../utils/plataforma'
 import Portada from '../components/Portada'
 import ProgresoLectura from '../components/ProgresoLectura'
 import Dialogo from '../components/Dialogo'
-import { SemanaRacha } from '../components/Racha'
+import { SemanaRacha, RachaNavbar } from '../components/Racha'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoProgreso } from '../utils/retos'
 import { paginaDesdePorcentaje, porcentajeDe } from '../utils/progreso'
@@ -194,10 +194,13 @@ export default function Inicio() {
                     <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>
                     {/* En la app no hay barra superior: la campana vive aquí */}
                     {ES_APP && (
+                        <div className="flex items-center gap-5">
+                        <RachaNavbar />
                         <Link to="/notificaciones" className="relative text-texto-sec active:opacity-60" aria-label={t('nav.notificaciones')}>
                             <Bell size={22} />
                             {numNoLeidas > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-acento rounded-full border-2 border-fondo" />}
                         </Link>
+                        </div>
                     )}
                 </div>
 

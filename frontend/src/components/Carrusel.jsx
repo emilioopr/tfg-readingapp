@@ -38,7 +38,7 @@ export default function Carrusel({ titulo, children }) {
                 )}
             </div>
             <div ref={pista} onScroll={medir}
-                 className="grid grid-flow-col [--g:0.75rem] sm:[--g:1.25rem] gap-[var(--g)] auto-cols-[calc((100%-4*var(--g))/5)] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-1">
+                 className="grid grid-flow-col [--g:0.75rem] sm:[--g:1.25rem] gap-[var(--g)] auto-cols-[calc((100%-3*var(--g))/4)] sm:auto-cols-[calc((100%-4*var(--g))/5)] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-1">
                 {children}
             </div>
         </div>

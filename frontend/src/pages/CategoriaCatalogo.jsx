@@ -54,7 +54,7 @@ export default function CategoriaCatalogo() {
                 <span className="text-texto-ter text-sm tabular-nums">{t('comun.libros', { count: datos.total })}</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-5 gap-y-8">
+            <div className="grid grid-cols-4 lg:grid-cols-6 gap-x-3 sm:gap-x-5 gap-y-6 sm:gap-y-8">
                 {libros.map((libro) => <PortadaLibro key={libro.idlibro} libro={libro} className="w-full" />)}
             </div>
 

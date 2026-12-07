@@ -9,8 +9,8 @@ export function PortadaLibro({ libro, className = 'w-36' }) {
     return (
         <Link to={`/libro/${libro.idlibro}`} className={`group flex-shrink-0 snap-start ${className}`}>
             <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} className="w-full" />
-            <p className="font-serif text-[15px] leading-snug text-texto mt-3 line-clamp-2 group-hover:text-acento">{libro.titulo}</p>
-            <p className="flex items-baseline justify-between gap-2 text-xs text-texto-sec mt-0.5">
+            <p className="font-serif text-xs sm:text-[15px] leading-snug text-texto mt-2 sm:mt-3 line-clamp-2 group-hover:text-acento">{libro.titulo}</p>
+            <p className="flex items-baseline justify-between gap-2 text-[11px] sm:text-xs text-texto-sec mt-0.5">
                 <span className="truncate">{libro.nombreAutor}</span>
                 {libro.notaMedia != null && (
                     <span className="flex-shrink-0 tabular-nums text-texto-ter">★ {formatoMedia(libro.notaMedia)}</span>
@@ -63,8 +63,8 @@ export default function FilaLibros({ titulo, libros, verTodo }) {
                 </div>
             </div>
             <div ref={scrollRef} onScroll={actualizarFlechas}
-                 className="flex gap-4 sm:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pt-1 pb-2">
-                {libros.map((libro) => <PortadaLibro key={libro.idlibro} libro={libro} className="w-28 sm:w-36" />)}
+                 className="flex gap-3 sm:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pt-1 pb-2">
+                {libros.map((libro) => <PortadaLibro key={libro.idlibro} libro={libro} className="w-[calc((100%-2.25rem)/4)] sm:w-36" />)}
             </div>
         </section>
     )

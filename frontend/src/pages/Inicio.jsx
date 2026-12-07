@@ -230,13 +230,13 @@ export default function Inicio() {
                                 <Link to="/catalogo" className="btn-acento mt-4 sm:mt-6">{t('inicio.explorar')}</Link>
                             </div>
                         ) : (
-                            <div className="flex gap-4 sm:gap-10">
-                                <Link to={`/libro/${libroActual.idlibro}`} className="group flex-shrink-0 self-start">
+                            <div className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-4 sm:gap-10">
+                                <Link to={`/libro/${libroActual.idlibro}`} className="group flex-shrink-0 sm:self-start">
                                     <Portada src={libroActual.portadaLibro} titulo={libroActual.tituloLibro} autor={libroActual.nombreAutor}
-                                             id={libroActual.idlibro} className="w-20 sm:w-52" />
+                                             id={libroActual.idlibro} className="w-36 sm:w-52" />
                                 </Link>
 
-                                <div className="flex-1 min-w-0 flex flex-col">
+                                <div className="w-full flex-1 min-w-0 flex flex-col">
                                     <Link to={`/libro/${libroActual.idlibro}`}
                                           className="font-serif text-lg sm:text-5xl leading-snug sm:leading-[1.05] tracking-tight text-texto hover:text-acento">
                                         {libroActual.tituloLibro}
@@ -250,7 +250,7 @@ export default function Inicio() {
 
                                     {editandoProgreso ? (
                                         <div className="mt-4 sm:mt-6">
-                                            <div className="flex flex-wrap items-center gap-2">
+                                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                                 <label htmlFor="nueva-pagina" className="text-texto-sec text-sm">
                                                     {usaPorcentaje(libroActual) ? t('inicio.voyPorPorcentaje') : t('inicio.voyPorPagina')}
                                                 </label>
@@ -278,9 +278,9 @@ export default function Inicio() {
                                             {errorProgreso && <p className="text-error text-xs mt-2">{errorProgreso}</p>}
                                         </div>
                                     ) : (
-                                        <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-3">
+                                        <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 sm:gap-x-6 gap-y-3">
                                             <button onClick={() => { setEditandoProgreso(true); setNuevaPagina(valorInicial(libroActual, enPorcentaje)) }}
-                                                    className="btn-acento">
+                                                    className="btn-acento w-full sm:w-auto">
                                                 {t('inicio.actualizarPagina')}
                                             </button>
                                             <Link to={`/libro/${libroActual.idlibro}/anotaciones`} className="btn-texto">

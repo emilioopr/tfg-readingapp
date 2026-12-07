@@ -23,7 +23,8 @@ export default function MainLayout() {
 
     return (
         <div className="min-h-screen bg-fondo text-texto">
-            <Navbar />
+            {/* En la app la navegación va en la barra inferior; lo demás está en /mas (desde el perfil) */}
+            {!(ES_APP && usuario) && <Navbar />}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
                 <AvisoVerificacion />
                 <Suspense fallback={<Cargando />}>

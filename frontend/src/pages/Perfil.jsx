@@ -8,7 +8,8 @@ import SpoilerOculto from '../components/SpoilerOculto'
 import MuralCitas from '../components/MuralCitas'
 import Pestanas from '../components/Pestanas'
 import Logros from '../components/Logros'
-import { CaretLeft, CaretRight, X, Plus } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, X, Plus, List } from '@phosphor-icons/react'
+import { ES_APP } from '../utils/plataforma'
 import Portada from '../components/Portada'
 import BotonCompartir from '../components/BotonCompartir'
 import BotonDenunciar from '../components/BotonDenunciar'
@@ -229,7 +230,14 @@ export default function Perfil() {
                         )}
                         <div className="flex flex-wrap items-center gap-4 mt-4">
                             {esMio ? (
-                                <Link to="/editar-perfil" className="btn-secundario">{t('perfil.editarPerfil')}</Link>
+                                <>
+                                    <Link to="/editar-perfil" className="btn-secundario">{t('perfil.editarPerfil')}</Link>
+                                    {ES_APP && (
+                                        <Link to="/mas" className="btn-secundario px-3" aria-label={t('nav.masSecciones')}>
+                                            <List size={18} />
+                                        </Link>
+                                    )}
+                                </>
                             ) : usuario && (
                                 <>
                                     {!bloqueado && (

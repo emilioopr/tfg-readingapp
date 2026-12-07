@@ -6,7 +6,8 @@ import ActividadSeguidos from '../components/ActividadSeguidos'
 import { useRacha } from '../context/RachaContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import api from '../api/axios'
-import { CaretLeft, CaretRight, NotePencil, Check, X } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, NotePencil, Check, X, Bell } from '@phosphor-icons/react'
+import { ES_APP } from '../utils/plataforma'
 import Portada from '../components/Portada'
 import ProgresoLectura from '../components/ProgresoLectura'
 import Dialogo from '../components/Dialogo'
@@ -40,7 +41,7 @@ export default function Inicio() {
     const [libroAAnotar, setLibroAAnotar] = useState(null)
     const [librosPopulares, setLibrosPopulares] = useState([])
     const { racha, refrescarRacha } = useRacha()
-    const { refrescar: refrescarNotificaciones } = useNotificaciones()
+    const { refrescar: refrescarNotificaciones, numNoLeidas } = useNotificaciones()
 
     useEffect(() => {
         if (retoIndex >= retosActivos.length) {
@@ -189,7 +190,16 @@ export default function Inicio() {
         <div>
             <section className="relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-6 sm:pb-12 mb-2 sm:mb-4">
 
-                <p className="relative text-sm text-texto-sec mb-4 sm:mb-8">{t('inicio.hola', { nombre: usuario.nombre })}</p>
+                <div className="relative flex items-center justify-between mb-4 sm:mb-8">
+                    <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>
+                    {/* En la app no hay barra superior: la campana vive aquí */}
+                    {ES_APP && (
+                        <Link to="/notificaciones" className="relative text-texto-sec active:opacity-60" aria-label={t('nav.notificaciones')}>
+                            <Bell size={22} />
+                            {numNoLeidas > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-acento rounded-full border-2 border-fondo" />}
+                        </Link>
+                    )}
+                </div>
 
                 <div className="relative grid gap-6 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
                     <div className="min-w-0">

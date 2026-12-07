@@ -44,6 +44,9 @@ html.app :is(a, button, nav, img, label) {
     -webkit-touch-callout: none;
     user-select: none;
 }
+html.app ::-webkit-scrollbar {
+    display: none;
+}
 html.app.teclado .barra-inferior {
     display: none;
 }

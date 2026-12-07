@@ -33,6 +33,7 @@ const Recomendaciones = lazy(() => import('./pages/Recomendaciones'))
 const CategoriaCatalogo = lazy(() => import('./pages/CategoriaCatalogo'))
 const Conexiones = lazy(() => import('./pages/Conexiones'))
 const Ajustes = lazy(() => import('./pages/Ajustes'))
+const Mas = lazy(() => import('./pages/Mas'))
 const Citas = lazy(() => import('./pages/Citas'))
 const Actividad = lazy(() => import('./pages/Actividad'))
 const EnviarRecomendacion = lazy(() => import('./pages/EnviarRecomendacion'))
@@ -81,6 +82,7 @@ function App() {
                             <Route path="/perfil" element={<Perfil/>}/>
                             <Route path="/conexiones" element={<Conexiones/>}/>
                             <Route path="/ajustes" element={<Ajustes/>}/>
+                            <Route path="/mas" element={<Mas/>}/>
                             <Route path="/citas" element={<Citas/>}/>
                             <Route path="/actividad" element={<Actividad/>}/>
                             <Route path="/autor/:id" element={<AutorDetalle/>}/>

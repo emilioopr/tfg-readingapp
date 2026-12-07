@@ -9,7 +9,7 @@ const PESTANAS = [
     { ruta: '/catalogo', clave: 'explorar', icono: Compass, tambien: EXPLORAR.map(e => e.ruta) },
     { ruta: '/buscar', clave: 'buscar', icono: MagnifyingGlass },
     { ruta: '/clubs', clave: 'clubs', icono: UsersThree },
-    { ruta: '/perfil', clave: 'perfil', icono: User },
+    { ruta: '/perfil', clave: 'perfil', icono: User, tambien: ['/mas'] },
 ]
 
 export default function BarraInferior() {

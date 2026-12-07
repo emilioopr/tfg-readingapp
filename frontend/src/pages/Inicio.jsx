@@ -299,8 +299,9 @@ export default function Inicio() {
                         )}
                     </div>
 
-                    <aside className="grid grid-cols-2 gap-4 border-t border-linea pt-4 sm:border-0 sm:pt-0 sm:block sm:space-y-10 lg:border-l lg:border-linea lg:pl-8">
-                        {racha && (
+                    <aside className={`${ES_APP ? '' : 'grid grid-cols-2 gap-4'} border-t border-linea pt-4 sm:border-0 sm:pt-0 sm:block sm:space-y-10 lg:border-l lg:border-linea lg:pl-8`}>
+                        {/* En la app la racha ya está arriba, junto a la campana */}
+                        {racha && !ES_APP && (
                             <div>
                                 <h2 className="etiqueta mb-2 sm:mb-3">{t('inicio.racha')}</h2>
                                 <p className="font-serif text-texto leading-none">
@@ -314,7 +315,7 @@ export default function Inicio() {
                             </div>
                         )}
 
-                        <div className="min-w-0 border-l border-linea pl-4 sm:border-0 sm:pl-0">
+                        <div className={`min-w-0 ${ES_APP ? '' : 'border-l border-linea pl-4 sm:border-0 sm:pl-0'}`}>
                             <div className="flex items-baseline justify-between mb-2 sm:mb-3">
                                 <h2 className="etiqueta">{t('inicio.retos')}</h2>
                                 <Link to="/retos" className="text-xs text-texto-sec hover:text-acento">{t('comun.verTodos')}</Link>

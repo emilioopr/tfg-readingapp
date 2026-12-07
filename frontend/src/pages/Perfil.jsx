@@ -212,7 +212,7 @@ export default function Perfil() {
         <div className="max-w-5xl mx-auto">
 
             <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-12 pt-2">
-                <div className="flex items-start gap-5 min-w-0">
+                <div className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-4 sm:gap-5 min-w-0">
                     {perfil.avatar ? (
                         <img src={perfil.avatar} alt={perfil.nombre} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover flex-shrink-0" />
                     ) : (
@@ -222,13 +222,13 @@ export default function Perfil() {
                     )}
 
                     <div className="min-w-0">
-                        <h1 className="font-serif text-4xl sm:text-5xl leading-none tracking-tight text-texto break-words">{perfil.nombre}</h1>
+                        <h1 className="font-serif text-2xl sm:text-5xl leading-none tracking-tight text-texto break-words">{perfil.nombre}</h1>
                         {perfil.biografia ? (
-                            <p className="text-texto-sec leading-relaxed mt-3 max-w-md">{perfil.biografia}</p>
+                            <p className="text-texto-sec leading-relaxed mt-2 sm:mt-3 max-w-md">{perfil.biografia}</p>
                         ) : (
-                            <p className="text-texto-ter text-sm mt-3 italic">{esMio ? t('perfil.sinBioMio') : t('perfil.sinBio')}</p>
+                            <p className="text-texto-ter text-sm mt-2 sm:mt-3 italic">{esMio ? t('perfil.sinBioMio') : t('perfil.sinBio')}</p>
                         )}
-                        <div className="flex flex-wrap items-center gap-4 mt-4">
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-4">
                             {esMio ? (
                                 <>
                                     <Link to="/editar-perfil" className="btn-secundario">{t('perfil.editarPerfil')}</Link>
@@ -278,7 +278,7 @@ export default function Perfil() {
 
                 <div className="md:w-72 flex-shrink-0 space-y-6">
                     {estadisticas && (
-                        <dl className="flex gap-6">
+                        <dl className="flex gap-6 max-sm:hidden">
                             {[
                                 { valor: estadisticas.librosLeidos, label: t('perfil.statLibros', { count: estadisticas.librosLeidos }) },
                                 { valor: estadisticas.paginasLeidas, label: t('perfil.statPaginas', { count: estadisticas.paginasLeidas }) },

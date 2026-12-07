@@ -195,6 +195,12 @@ export default function Inicio() {
                     {!ES_APP && <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>}
                     {/* En la app no hay barra superior: la campana vive aquí */}
                     {ES_APP && (
+                        <>
+                        {/* Logo y nombre centrados, como cabecera de la app */}
+                        <span className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-texto pointer-events-none">
+                            <img src="/favicon.svg" alt="" className="w-6 h-6" />
+                            <span className="font-serif text-xl leading-none tracking-tight">Bookmark</span>
+                        </span>
                         <div className="ml-auto flex items-center gap-5">
                         <RachaNavbar />
                         <Link to="/notificaciones" className="relative text-texto-sec active:opacity-60" aria-label={t('nav.notificaciones')}>
@@ -202,6 +208,7 @@ export default function Inicio() {
                             {numNoLeidas > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-acento rounded-full border-2 border-fondo" />}
                         </Link>
                         </div>
+                        </>
                     )}
                 </div>
 

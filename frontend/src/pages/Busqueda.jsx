@@ -7,6 +7,8 @@ import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import Catalogo from './Catalogo'
+import { EXPLORAR } from '../utils/navegacion'
 
 const SIZE = 24
 
@@ -217,12 +219,18 @@ export default function Busqueda() {
 
     if (!query) {
         return (
-            <div className="max-w-3xl mx-auto">
-                <h1 className="font-serif text-4xl leading-none text-texto mb-6">{t('busqueda.titulo')}</h1>
-                <CajaBusqueda key="vacia" inicial="" autoFocus />
-                <p className="text-texto-sec text-sm mt-4">
-                    {t('busqueda.ayuda')}
-                </p>
+            // Sin búsqueda, debajo de la barra va todo lo de Explorar (catálogo, reseñas, citas y listas)
+            <div>
+                <CajaBusqueda key="vacia" inicial="" className="max-w-3xl mb-4" />
+                <nav className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-8">
+                    {EXPLORAR.filter(e => e.ruta !== '/catalogo' && (usuario || e.publica)).map(({ ruta, clave, icono: Icono }) => (
+                        <Link key={ruta} to={ruta}
+                              className="flex-shrink-0 flex items-center gap-1.5 border border-linea hover:border-texto-ter hover:text-texto text-texto-sec text-sm px-3 py-1.5 rounded">
+                            <Icono size={15} /> {t(`nav.${clave}`)}
+                        </Link>
+                    ))}
+                </nav>
+                <Catalogo />
             </div>
         )
     }

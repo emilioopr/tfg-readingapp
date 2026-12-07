@@ -226,6 +226,9 @@ export default function Busqueda() {
         ? { id: 'libros', label: t('catalogo.libros'), Pagina: Catalogo }
         : { id: e.clave, label: t(`nav.${e.clave}`), Pagina: PAGINAS[e.clave] })
     const seccion = secciones.find(s => s.id === searchParams.get('ver')) ?? secciones[0]
+    // Las secciones ya abiertas se quedan montadas (solo se ocultan) para no recargarlas al volver a ellas
+    const [abiertas, setAbiertas] = useState(() => new Set([seccion.id]))
+    if (!abiertas.has(seccion.id)) setAbiertas(new Set(abiertas).add(seccion.id))
 
     if (!query) {
         return (
@@ -241,7 +244,9 @@ export default function Busqueda() {
                         </button>
                     ))}
                 </nav>
-                <seccion.Pagina />
+                {secciones.filter(s => abiertas.has(s.id) || s.id === seccion.id).map(({ id, Pagina }) => (
+                    <div key={id} hidden={id !== seccion.id}><Pagina /></div>
+                ))}
             </div>
         )
     }

@@ -191,10 +191,10 @@ export default function Inicio() {
             <section className="relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-6 sm:pb-12 mb-2 sm:mb-4">
 
                 <div className="relative flex items-center justify-between mb-4 sm:mb-8">
-                    <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>
+                    {!ES_APP && <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>}
                     {/* En la app no hay barra superior: la campana vive aquí */}
                     {ES_APP && (
-                        <div className="flex items-center gap-5">
+                        <div className="ml-auto flex items-center gap-5">
                         <RachaNavbar />
                         <Link to="/notificaciones" className="relative text-texto-sec active:opacity-60" aria-label={t('nav.notificaciones')}>
                             <Bell size={22} />

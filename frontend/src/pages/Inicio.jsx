@@ -6,7 +6,7 @@ import ActividadSeguidos from '../components/ActividadSeguidos'
 import { useRacha } from '../context/RachaContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import api from '../api/axios'
-import { CaretLeft, CaretRight, NotePencil, Check, X, Bell } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, NotePencil, Check, X, Bell, DotsThree } from '@phosphor-icons/react'
 import { ES_APP } from '../utils/plataforma'
 import Portada from '../components/Portada'
 import ProgresoLectura from '../components/ProgresoLectura'
@@ -39,6 +39,7 @@ export default function Inicio() {
     const [mostrarFinalizarModal, setMostrarFinalizarModal] = useState(false)
     const [mostrarAbandonarModal, setMostrarAbandonarModal] = useState(false)
     const [libroAAnotar, setLibroAAnotar] = useState(null)
+    const [menuLectura, setMenuLectura] = useState(false)
     const [librosPopulares, setLibrosPopulares] = useState([])
     const { racha, refrescarRacha } = useRacha()
     const { refrescar: refrescarNotificaciones, numNoLeidas } = useNotificaciones()
@@ -206,8 +207,33 @@ export default function Inicio() {
 
                 <div className="relative grid gap-6 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
                     <div className="min-w-0">
-                        <div className="flex items-center justify-between mb-3 sm:mb-6">
-                            <h2 className="etiqueta">{t('inicio.leyendoAhora')}</h2>
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="relative flex items-center gap-2">
+                                <h2 className="etiqueta">{t('inicio.leyendoAhora')}</h2>
+                                {/* En el móvil, Anotar / Terminado / Abandonar van en este menú en vez de bajo el botón */}
+                                {libroActual && (
+                                    <button onClick={() => setMenuLectura(v => !v)} aria-expanded={menuLectura} aria-label={t('comun.masOpciones')}
+                                            className="sm:hidden text-texto-sec active:opacity-60 -my-1 p-1">
+                                        <DotsThree size={22} weight="bold" />
+                                    </button>
+                                )}
+                                {menuLectura && libroActual && (
+                                    <>
+                                        <div className="fixed inset-0 z-40" onClick={() => setMenuLectura(false)} />
+                                        <div className="absolute left-0 top-8 z-50 bg-superficie border border-linea rounded w-56 py-1">
+                                            <Link to={`/libro/${libroActual.idlibro}/anotaciones`} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-texto">
+                                                <NotePencil size={16} className="text-texto-sec" /> {t('comun.anotar')}
+                                            </Link>
+                                            <button onClick={() => { setMenuLectura(false); setMostrarFinalizarModal(true) }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-texto">
+                                                <Check size={16} className="text-texto-sec" /> {t('inicio.terminado')}
+                                            </button>
+                                            <button onClick={() => { setMenuLectura(false); setMostrarAbandonarModal(true) }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-error">
+                                                <X size={16} /> {t('inicio.abandonar')}
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                             {leyendo.length > 1 && (
                                 <div className="flex items-center gap-3 text-texto-sec">
                                     <button onClick={() => { setLeyendoIndex(i => i === 0 ? leyendo.length - 1 : i - 1); setEditandoProgreso(false) }}
@@ -283,13 +309,13 @@ export default function Inicio() {
                                                     className="btn-acento w-full sm:w-auto">
                                                 {t('inicio.actualizarPagina')}
                                             </button>
-                                            <Link to={`/libro/${libroActual.idlibro}/anotaciones`} className="btn-texto">
+                                            <Link to={`/libro/${libroActual.idlibro}/anotaciones`} className="btn-texto max-sm:hidden">
                                                 <NotePencil size={16} /> {t('comun.anotar')}
                                             </Link>
-                                            <button onClick={() => setMostrarFinalizarModal(true)} className="btn-texto hover:text-exito">
+                                            <button onClick={() => setMostrarFinalizarModal(true)} className="btn-texto max-sm:hidden hover:text-exito">
                                                 <Check size={16} /> {t('inicio.terminado')}
                                             </button>
-                                            <button onClick={() => setMostrarAbandonarModal(true)} className="btn-texto hover:text-error">
+                                            <button onClick={() => setMostrarAbandonarModal(true)} className="btn-texto max-sm:hidden hover:text-error">
                                                 <X size={16} /> {t('inicio.abandonar')}
                                             </button>
                                         </div>

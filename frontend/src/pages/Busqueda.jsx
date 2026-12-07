@@ -232,11 +232,11 @@ export default function Busqueda() {
             // Sin búsqueda, debajo de la barra va todo lo de Explorar (catálogo, reseñas, citas y listas)
             <div>
                 <CajaBusqueda key="vacia" inicial="" className="max-w-3xl mb-4" />
-                <nav className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-8">
+                <nav className="flex gap-2 mb-8">
                     {secciones.map(({ id, label }) => (
                         <button key={id} onClick={() => setSearchParams(id === 'libros' ? {} : { ver: id }, { replace: true })}
                                 aria-pressed={id === seccion.id}
-                                className={`flex-shrink-0 border text-sm px-3 py-1.5 rounded ${id === seccion.id ? 'border-texto bg-texto text-fondo' : 'border-linea text-texto-sec hover:text-texto hover:border-texto-ter'}`}>
+                                className={`flex-1 min-w-0 truncate text-center border text-sm px-2 py-1.5 rounded ${id === seccion.id ? 'border-texto bg-texto text-fondo' : 'border-linea text-texto-sec hover:text-texto hover:border-texto-ter'}`}>
                             {label}
                         </button>
                     ))}

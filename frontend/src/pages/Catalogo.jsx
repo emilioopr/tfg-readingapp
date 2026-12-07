@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import LibroCard from '../components/LibroCard'
 import FilaLibros from '../components/FilaLibros'
-import api from '../api/axios'
+import { useDatos } from '../api/consultas'
 import Portada from '../components/Portada'
 import { formatoMedia } from '../utils/notas'
 import { nombreCategoria, nombreCategoriaSlug, tituloFila } from '../utils/categorias'
@@ -57,26 +56,10 @@ export default function Catalogo() {
     const query = searchParams.get('q') || ''
     const { t } = useTranslation()
 
-    const [catalogo, setCatalogo] = useState(null)
-    const [resultados, setResultados] = useState([])
-    const [cargando, setCargando] = useState(true)
-
-    useEffect(() => {
-        const cargar = async () => {
-            setCargando(true)
-            try {
-                if (query) {
-                    const res = await api.get(`/libros/buscar?titulo=${encodeURIComponent(query)}&size=24`)
-                    setResultados(res.data.content || res.data || [])
-                } else {
-                    const res = await api.get('/libros/catalogo')
-                    setCatalogo(res.data)
-                }
-            } catch (err) { console.error('Error:', err) }
-            finally { setCargando(false) }
-        }
-        cargar()
-    }, [query])
+    const { data: catalogo, isPending: cargandoCatalogo } = useDatos(query ? null : '/libros/catalogo')
+    const { data: resultados = [], isPending: cargandoResultados } = useDatos(
+        query ? `/libros/buscar?titulo=${encodeURIComponent(query)}&size=24` : null, { select: (d) => d?.content || d || [] })
+    const cargando = query ? cargandoResultados : cargandoCatalogo
 
     if (query) {
         return (

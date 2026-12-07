@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import TarjetaCita from '../components/TarjetaCita'
 import api from '../api/axios'
+import { useDatos, queryClient } from '../api/consultas'
 import Pestanas from '../components/Pestanas'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation, Trans } from 'react-i18next'
@@ -17,40 +18,20 @@ export default function Citas() {
     const { usuario } = useAuth()
     const [searchParams, setSearchParams] = useSearchParams()
     const orden = searchParams.get('orden') === 'recientes' ? 'recientes' : 'populares'
-    const [citas, setCitas] = useState([])
-    const [pagina, setPagina] = useState(0)
-    const [hayMas, setHayMas] = useState(false)
-    const [cargando, setCargando] = useState(true)
-    const [citaDelDia, setCitaDelDia] = useState(null)
-
-    useEffect(() => {
-        if (!usuario) return
-        const cargar = async () => {
-            setCargando(true)
-            try {
-                const res = await api.get(`/citas?orden=${orden}&page=0&size=${TAMANIO}`)
-                setCitas(res.data.citas || [])
-                setPagina(0)
-                setHayMas(res.data.hayMas)
-            } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.citas')) }
-            finally { setCargando(false) }
-        }
-        cargar()
-    }, [avisarCarga, orden, usuario, t])
-
-    useEffect(() => {
-        if (!usuario) return
-        api.get('/citas/del-dia')
-            .then(res => setCitaDelDia(res.data || null))
-            .catch(err => console.error('Error:', err))
-    }, [usuario])
+    const clave = `/citas?orden=${orden}&page=0&size=${TAMANIO}`
+    const { data: primera, isPending: cargando } = useDatos(usuario && clave, { error: t('errores.citas') })
+    const { data: citaDelDia = null } = useDatos(usuario && '/citas/del-dia')
+    // páginas pedidas con "cargar más" (se descartan al cambiar de orden)
+    const [mas, setMas] = useState({ orden, pagina: 0, citas: [], hayMas: null })
+    const masDeEste = mas.orden === orden ? mas : { orden, pagina: 0, citas: [], hayMas: null }
+    const citas = [...(primera?.citas || []), ...masDeEste.citas]
+    const hayMas = masDeEste.hayMas ?? !!primera?.hayMas
 
     const cargarMas = async () => {
         try {
-            const res = await api.get(`/citas?orden=${orden}&page=${pagina + 1}&size=${TAMANIO}`)
-            setCitas(prev => [...prev, ...(res.data.citas || [])])
-            setPagina(p => p + 1)
-            setHayMas(res.data.hayMas)
+            const pagina = masDeEste.pagina + 1
+            const res = await api.get(`/citas?orden=${orden}&page=${pagina}&size=${TAMANIO}`)
+            setMas({ orden, pagina, citas: [...masDeEste.citas, ...(res.data.citas || [])], hayMas: res.data.hayMas })
         } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.masCitas')) }
     }
 
@@ -58,9 +39,12 @@ export default function Citas() {
         try {
             if (cita.guardada) await api.delete(`/citas/${cita.idanotacion}/guardar`)
             else await api.post(`/citas/${cita.idanotacion}/guardar`)
-            setCitas(prev => prev.map(c => c.idanotacion === cita.idanotacion
+            // se marca al momento; la recarga de fondo lo confirma con el servidor
+            const cambiar = (c) => c.idanotacion === cita.idanotacion
                 ? { ...c, guardada: !c.guardada, vecesGuardada: Math.max((c.vecesGuardada || 0) + (c.guardada ? -1 : 1), 0) }
-                : c))
+                : c
+            queryClient.setQueryData([clave], (d) => d && { ...d, citas: (d.citas || []).map(cambiar) })
+            setMas(m => ({ ...m, citas: m.citas.map(cambiar) }))
         } catch (err) { avisar(err.response?.data?.mensaje || t('comun.errorGenerico')) }
     }
 

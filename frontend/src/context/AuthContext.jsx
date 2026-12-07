@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react'
+import { queryClient } from '../api/consultas'
 
 const AuthContext = createContext()
 
@@ -29,6 +30,7 @@ export function AuthProvider({ children }) {
     }
 
     const logout = () => {
+        queryClient.clear() // que la siguiente cuenta no vea datos de esta
         localStorage.removeItem('token')
         localStorage.removeItem('usuario')
         setUsuario(null)

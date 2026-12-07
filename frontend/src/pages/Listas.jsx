@@ -1,64 +1,36 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
+import { useQuery } from '@tanstack/react-query'
+import { useDatos } from '../api/consultas'
 import { Plus } from '@phosphor-icons/react'
 import ListaCard from '../components/ListaCard'
 import Pestanas from '../components/Pestanas'
-import { useAvisos } from '../context/AvisosContext'
 import { useTranslation } from 'react-i18next'
 
+const contenido = (d) => d?.content || d || []
+
 export default function Listas() {
-    const { avisarCarga } = useAvisos()
     const { t } = useTranslation()
     const { usuario } = useAuth()
-    const [publicas, setPublicas] = useState([])
-    const [misListas, setMisListas] = useState([])
-    const [listasAmigos, setListasAmigos] = useState([])
     const [tab, setTab] = useState('explorar')
-    const [loading, setLoading] = useState(true)
-
-    const cargarPublicas = useCallback(async () => {
-        try {
-            const res = await api.get('/listas/publicas')
-            const todas = res.data.content || res.data || []
-            setPublicas(todas.filter(l => !usuario || l.idusuario !== usuario.id))
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.listas')) }
-        finally { setLoading(false) }
-    }, [avisarCarga, usuario, t])
-
-    const cargarMisListas = useCallback(async () => {
-        try {
-            const res = await api.get(`/listas/usuario/${usuario.id}`)
-            setMisListas(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.listas')) }
-    }, [avisarCarga, usuario, t])
-
-    const cargarListasAmigos = useCallback(async () => {
-        try {
-            const res = await api.get(`/usuarios/${usuario.id}/seguidos`)
-            const seguidos = res.data || []
-            const todasListas = []
-            for (const seguido of seguidos) {
-                try {
-                    const resListas = await api.get(`/listas/usuario/${seguido.idusuario}`)
-                    const listas = (resListas.data.content || resListas.data || [])
-                        .filter(l => l.esPublica)
-                        .map(l => ({ ...l, nombreUsuario: seguido.nombre }))
-                    todasListas.push(...listas)
-                } catch { continue }
-            }
-            setListasAmigos(todasListas)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.listas')) }
-    }, [avisarCarga, usuario, t])
-
-    useEffect(() => {
-        cargarPublicas()
-        if (usuario) {
-            cargarMisListas()
-            cargarListasAmigos()
-        }
-    }, [cargarListasAmigos, cargarMisListas, cargarPublicas, usuario])
+    const { data: todasPublicas = [], isPending: loading } = useDatos('/listas/publicas', { error: t('errores.listas'), select: contenido })
+    const publicas = todasPublicas.filter(l => !usuario || l.idusuario !== usuario.id)
+    const { data: misListas = [] } = useDatos(usuario && `/listas/usuario/${usuario.id}`, { error: t('errores.listas'), select: contenido })
+    // listas públicas de la gente que sigues: una petición por cada seguido
+    const { data: listasAmigos = [] } = useQuery({
+        queryKey: ['listasAmigos', usuario?.id],
+        enabled: !!usuario,
+        queryFn: async () => {
+            const seguidos = (await api.get(`/usuarios/${usuario.id}/seguidos`, { sinCache: true })).data || []
+            const porSeguido = await Promise.all(seguidos.map(s =>
+                api.get(`/listas/usuario/${s.idusuario}`, { sinCache: true })
+                    .then(r => contenido(r.data).filter(l => l.esPublica).map(l => ({ ...l, nombreUsuario: s.nombre })))
+                    .catch(() => [])))
+            return porSeguido.flat()
+        },
+    })
 
     const tabs = [
         { key: 'explorar', label: t('listas.explorar') },

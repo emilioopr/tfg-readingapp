@@ -29,7 +29,7 @@ if (ES_APP) {
         if (config.method !== 'get') {
             try { return await peticion(config) } finally { cache.clear() }
         }
-        if ((config.responseType && config.responseType !== 'json') || SIN_CACHE.some(r => config.url?.includes(r))) {
+        if (config.sinCache || (config.responseType && config.responseType !== 'json') || SIN_CACHE.some(r => config.url?.includes(r))) {
             return peticion(config)
         }
         // la clave lleva el token: al cambiar de cuenta no se mezclan datos

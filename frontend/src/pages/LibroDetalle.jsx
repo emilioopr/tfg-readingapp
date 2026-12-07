@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import Estrellas from '../components/Estrellas'
 import ResenaCard from '../components/ResenaCard'
 import api from '../api/axios'
+import { useDatos } from '../api/consultas'
 import SpoilerOculto from '../components/SpoilerOculto'
 import PuntuarLibro from '../components/PuntuarLibro'
 import Portada from '../components/Portada'
@@ -37,14 +38,14 @@ function Filtros({ opciones, activo, onCambiar }) {
     )
 }
 
+const contenido = (d) => d?.content || d || []
+
 export default function LibroDetalle() {
-    const { avisar, confirmar, avisarCarga } = useAvisos()
+    const { avisar, confirmar } = useAvisos()
     const { t, i18n } = useTranslation()
     const { id } = useParams()
     const { usuario } = useAuth()
     const navigate = useNavigate()
-    const [libro, setLibro] = useState(null)
-    const [resenas, setResenas] = useState([])
     const [estadoLibro, setEstadoLibro] = useState(null)
     const [lecturaAntigua, setLecturaAntigua] = useState(false)
     const [miLectura, setMiLectura] = useState(null)
@@ -53,31 +54,26 @@ export default function LibroDetalle() {
     const [numFavoritos, setNumFavoritos] = useState(0)
     const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false)
     const [mostrarListas, setMostrarListas] = useState(false)
-    const [loading, setLoading] = useState(true)
-    const [anotacionesPublicas, setAnotacionesPublicas] = useState([])
     const [tabPrincipal, setTabPrincipal] = useState('resenas')
     const [subTabResenas, setSubTabResenas] = useState('todas')
     const [subTabAnotaciones, setSubTabAnotaciones] = useState('todas')
-    const [resenasLibro, setResenasLibro] = useState([])
-    const [seguidos, setSeguidos] = useState(new Set())
-    const [misResenas, setMisResenas] = useState([])
-    const [misAnotaciones, setMisAnotaciones] = useState([])
-    const [totalResenas, setTotalResenas] = useState(0)
-    const [puedeRecomendar, setPuedeRecomendar] = useState(false)
 
-    const cargarLibro = useCallback(async () => {
-        try { const res = await api.get(`/libros/${id}`); setLibro(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, t('libro.errorCargar')) }
-        finally { setLoading(false) }
-    }, [avisarCarga, id, t])
-
-    const cargarResenas = useCallback(async () => {
-        try {
-            const res = await api.get(`/resenas/libro/${id}?size=5`)
-            setResenas(res.data.content || res.data || [])
-            setTotalResenas(res.data.totalElements || res.data.length || 0)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('libro.errorResenas')) }
-    }, [avisarCarga, id, t])
+    const conSesion = (ruta) => usuario ? ruta : null
+    const { data: libro, isPending: loading, refetch: cargarLibro } = useDatos(`/libros/${id}`, { error: t('libro.errorCargar') })
+    const { data: pagResenas, refetch: cargarResenas } = useDatos(`/resenas/libro/${id}?size=5`, { error: t('libro.errorResenas') })
+    const resenas = contenido(pagResenas)
+    const totalResenas = pagResenas?.totalElements || pagResenas?.length || 0
+    const { data: anotacionesPublicas = [], refetch: cargarAnotaciones } = useDatos(`/anotaciones/libro/${id}/publicas`, { error: t('libro.errorAnotaciones'), select: contenido })
+    const { data: resenasLibro = [] } = useDatos(conSesion(`/resenas/libro/${id}?size=50`), { select: contenido })
+    const { data: todasMisResenas, refetch: cargarMisResenas } = useDatos(conSesion('/resenas/mias?size=200'), { select: contenido })
+    const misResenas = (todasMisResenas || []).filter(r => r.idlibro === parseInt(id))
+    const { data: misAnotaciones = [], refetch: cargarMisAnotaciones } = useDatos(conSesion(`/anotaciones/usuario/${usuario?.id}/libro/${id}`))
+    const { data: seguidosLista } = useDatos(conSesion(`/usuarios/${usuario?.id}/seguidos`))
+    const { data: seguidoresLista } = useDatos(conSesion(`/usuarios/${usuario?.id}/seguidores`))
+    const idsSeguidos = (seguidosLista || []).map(u => u.idusuario)
+    const seguidos = new Set(idsSeguidos)
+    const meSiguen = new Set((seguidoresLista || []).map(u => u.idusuario))
+    const puedeRecomendar = idsSeguidos.some(i => meSiguen.has(i))
 
     const cargarEstado = useCallback(async () => {
         if (!usuario) return
@@ -101,64 +97,10 @@ export default function LibroDetalle() {
         } catch (err) { console.error('Error:', err) }
     }, [id, usuario])
 
-    const cargarAnotaciones = useCallback(async () => {
-        try {
-            const res = await api.get(`/anotaciones/libro/${id}/publicas`)
-            setAnotacionesPublicas(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('libro.errorAnotaciones')) }
-    }, [avisarCarga, id, t])
-
-    const cargarResenasLibro = useCallback(async () => {
-        if (!usuario) return
-        try {
-            const res = await api.get(`/resenas/libro/${id}?size=50`)
-            setResenasLibro(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err) }
-    }, [id, usuario])
-
-    const cargarMisResenas = useCallback(async () => {
-        if (!usuario) return
-        try {
-            const res = await api.get(`/resenas/mias?size=200`)
-            const todas = res.data.content || res.data || []
-            setMisResenas(todas.filter(r => r.idlibro === parseInt(id)))
-        } catch (err) { console.error('Error:', err) }
-    }, [id, usuario])
-
-    const cargarMisAnotaciones = useCallback(async () => {
-        if (!usuario) return
-        try {
-            const res = await api.get(`/anotaciones/usuario/${usuario.id}/libro/${id}`)
-            setMisAnotaciones(res.data || [])
-        } catch (err) { console.error('Error:', err) }
-    }, [id, usuario])
-
-    const cargarSeguidos = useCallback(async () => {
-        if (!usuario) return
-        try {
-            const [seguidosRes, seguidoresRes] = await Promise.all([
-                api.get(`/usuarios/${usuario.id}/seguidos`),
-                api.get(`/usuarios/${usuario.id}/seguidores`),
-            ])
-            const ids = (seguidosRes.data || []).map(u => u.idusuario)
-            const meSiguen = new Set((seguidoresRes.data || []).map(u => u.idusuario))
-            setSeguidos(new Set(ids))
-            setPuedeRecomendar(ids.some(i => meSiguen.has(i)))
-        } catch (err) { console.error('Error:', err) }
-    }, [usuario])
-
-    useEffect(() => { cargarSeguidos() }, [cargarSeguidos])
-
     useEffect(() => {
-        cargarLibro()
-        cargarResenas()
         cargarEstado()
         cargarFavoritos()
-        cargarAnotaciones()
-        cargarResenasLibro()
-        cargarMisResenas()
-        cargarMisAnotaciones()
-    }, [cargarAnotaciones, cargarEstado, cargarFavoritos, cargarLibro, cargarMisAnotaciones, cargarMisResenas, cargarResenas, cargarResenasLibro, id, usuario])
+    }, [cargarEstado, cargarFavoritos])
 
     const toggleFavorito = async () => {
         try {

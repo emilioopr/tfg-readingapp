@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import ResenaCard from '../components/ResenaCard'
 import ListaCard from '../components/ListaCard'
 import api from '../api/axios'
+import { useDatos } from '../api/consultas'
 import SpoilerOculto from '../components/SpoilerOculto'
 import MuralCitas from '../components/MuralCitas'
 import Pestanas from '../components/Pestanas'
@@ -19,6 +20,10 @@ import { useAvisos } from '../context/AvisosContext'
 import i18next from '../i18n'
 import { useTranslation, Trans } from 'react-i18next'
 
+const porId = (d) => [...(d || [])].sort((a, b) => a.idlibro - b.idlibro)
+const recientesPrimero = (d) => [...(d?.content || d || [])].sort((a, b) => new Date(b.fechaCreacion) - new Date(a.fechaCreacion))
+const contenido = (d) => d?.content || d || []
+
 const formatoCorto = (n) => {
     if (n == null) return 0
     const corto = (valor, sufijo) =>
@@ -29,72 +34,34 @@ const formatoCorto = (n) => {
 }
 
 export default function Perfil() {
-    const { avisar, avisarCarga, confirmar } = useAvisos()
+    const { avisar, confirmar } = useAvisos()
     const { t, i18n } = useTranslation()
     const { id } = useParams()
     const { usuario } = useAuth()
     const perfilId = id ? parseInt(id) : usuario?.id
     const esMio = usuario && usuario.id === perfilId
 
-    const [perfil, setPerfil] = useState(null)
-    const [favoritos, setFavoritos] = useState([])
-    const [resenas, setResenas] = useState([])
-    const [anotaciones, setAnotaciones] = useState([])
     const [siguiendo, setSiguiendo] = useState(false)
     const [bloqueado, setBloqueado] = useState(false)
-    const [loading, setLoading] = useState(true)
-    const [listasPublicas, setListasPublicas] = useState([])
     const [searchParams, setSearchParams] = useSearchParams()
     const tab = searchParams.get('tab') || 'libros'
     const setTab = (k) => setSearchParams(k === 'libros' ? {} : { tab: k }, { replace: true })
-    const [leyendoLibros, setLeyendoLibros] = useState([])
-    const [leidosLibros, setLeidosLibros] = useState([])
-    const [pendientesLibros, setPendientesLibros] = useState([])
-    const [abandonadosLibros, setAbandonadosLibros] = useState([])
-    const [estadisticas, setEstadisticas] = useState(null)
-    const [racha, setRacha] = useState(null)
     const [leyendoIndex, setLeyendoIndex] = useState(0)
 
-    const cargarPerfil = useCallback(async () => {
-        try { const res = await api.get(`/usuarios/${perfilId}`); setPerfil(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorCargar')) }
-        finally { setLoading(false) }
-    }, [avisarCarga, perfilId, t])
-
-    const cargarFavoritos = useCallback(async () => {
-        try {
-            const res = await api.get(`/libros/favoritos/${perfilId}`)
-            const datos = res.data || []
-            datos.sort((a, b) => a.idlibro - b.idlibro)
-            setFavoritos(datos)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, perfilId, t])
-
-    const cargarResenas = useCallback(async () => {
-        try {
-            const endpoint = esMio
-                ? `/resenas/usuario/${perfilId}?size=20`
-                : `/resenas/usuario/${perfilId}/publicas?size=20`
-            const res = await api.get(endpoint)
-            const datos = res.data.content || res.data || []
-            datos.sort((a, b) => new Date(b.fechaCreacion) - new Date(a.fechaCreacion))
-            setResenas(datos)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, esMio, perfilId, t])
-
-    const cargarAnotaciones = useCallback(async () => {
-        try {
-            const res = await api.get(`/anotaciones/usuario/${perfilId}`)
-            setAnotaciones(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, perfilId, t])
-
-    const cargarListasPublicas = useCallback(async () => {
-        try {
-            const res = await api.get(`/listas/usuario/${perfilId}`)
-            setListasPublicas(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, perfilId, t])
+    const de = (ruta) => perfilId ? ruta : null
+    const parcial = { error: t('perfil.errorParcial') }
+    const { data: perfil, isPending: loading, refetch: cargarPerfil } = useDatos(de(`/usuarios/${perfilId}`), { error: t('perfil.errorCargar') })
+    const { data: favoritos = [], refetch: cargarFavoritos } = useDatos(de(`/libros/favoritos/${perfilId}`), { ...parcial, select: porId })
+    const { data: resenas = [] } = useDatos(de(esMio ? `/resenas/usuario/${perfilId}?size=20` : `/resenas/usuario/${perfilId}/publicas?size=20`), { ...parcial, select: recientesPrimero })
+    const { data: anotaciones = [] } = useDatos(de(`/anotaciones/usuario/${perfilId}`), { ...parcial, select: contenido })
+    const { data: listasPublicas = [] } = useDatos(de(`/listas/usuario/${perfilId}`), { ...parcial, select: contenido })
+    const balda = (estado) => de(`/seguimientos/usuario/${perfilId}/estado/${estado}`)
+    const { data: leyendoLibros = [] } = useDatos(balda('LEYENDO'), parcial)
+    const { data: leidosLibros = [] } = useDatos(balda('LEIDO'), parcial)
+    const { data: pendientesLibros = [] } = useDatos(balda('PENDIENTE'), parcial)
+    const { data: abandonadosLibros = [] } = useDatos(balda('ABANDONADO'), parcial)
+    const { data: estadisticas } = useDatos(de(`/usuarios/${perfilId}/perfil`), parcial)
+    const { data: racha } = useDatos(de(`/racha/usuario/${perfilId}`), parcial)
 
     useEffect(() => {
         if (!usuario || esMio || !perfilId) return
@@ -143,40 +110,10 @@ export default function Perfil() {
         } catch (err) { console.error('Error:', err) }
     }, [esMio, perfilId, usuario])
 
-    const cargarBalda = useCallback(async (estado, guardar) => {
-        try {
-            const res = await api.get(`/seguimientos/usuario/${perfilId}/estado/${estado}`)
-            guardar(res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, perfilId, t])
-
-    const cargarEstadisticas = useCallback(async () => {
-        try { const res = await api.get(`/usuarios/${perfilId}/perfil`); setEstadisticas(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, perfilId, t])
-
-    const cargarRacha = useCallback(async () => {
-        try { const res = await api.get(`/racha/usuario/${perfilId}`); setRacha(res.data) }
-        catch (err) { console.error('Error:', err); avisarCarga(err, t('perfil.errorParcial')) }
-    }, [avisarCarga, perfilId, t])
-
     useEffect(() => {
-        if (perfilId) {
-            cargarPerfil()
-            cargarEstadisticas()
-            cargarRacha()
-            setLeyendoIndex(0)
-            cargarFavoritos()
-            cargarResenas()
-            cargarAnotaciones()
-            cargarBalda('LEYENDO', setLeyendoLibros)
-            cargarBalda('LEIDO', setLeidosLibros)
-            cargarBalda('PENDIENTE', setPendientesLibros)
-            cargarBalda('ABANDONADO', setAbandonadosLibros)
-            cargarListasPublicas()
-            comprobarSiguiendo()
-        }
-    }, [cargarAnotaciones, cargarBalda, cargarEstadisticas, cargarRacha, cargarFavoritos, cargarListasPublicas, cargarPerfil, cargarResenas, comprobarSiguiendo, perfilId])
+        setLeyendoIndex(0)
+        comprobarSiguiendo()
+    }, [comprobarSiguiendo, perfilId])
 
     if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
     if (!perfil) return <p className="font-serif text-xl text-texto-sec">{t('perfil.noExiste')}</p>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import FilaLibros from '../components/FilaLibros'
@@ -6,6 +6,7 @@ import ActividadSeguidos from '../components/ActividadSeguidos'
 import { useRacha } from '../context/RachaContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
 import api from '../api/axios'
+import { useDatos } from '../api/consultas'
 import { CaretLeft, CaretRight, NotePencil, Check, X, Bell, DotsThree } from '@phosphor-icons/react'
 import { ES_APP } from '../utils/plataforma'
 import Portada from '../components/Portada'
@@ -19,19 +20,18 @@ import { useTranslation } from 'react-i18next'
 
 // Preferencia de este dispositivo: apuntar el progreso en páginas o en porcentaje
 const leerEnPorcentaje = () => { try { return localStorage.getItem('progresoEnPorcentaje') === '1' } catch { return false } }
+const masRecientePrimero = (d) => [...(d || [])].sort((a, b) => b.idseguimiento - a.idseguimiento)
+const contenido = (d) => d?.content || d || []
+
 const guardarEnPorcentaje = (v) => { try { localStorage.setItem('progresoEnPorcentaje', v ? '1' : '0') } catch { /* sin almacenamiento */ } }
 
 export default function Inicio() {
-    const { avisar, confirmar, avisarCarga } = useAvisos()
+    const { avisar, confirmar } = useAvisos()
     const { usuario } = useAuth()
     const { t } = useTranslation()
     const navigate = useNavigate()
-    const [leyendo, setLeyendo] = useState([])
     const [leyendoIndex, setLeyendoIndex] = useState(0)
-    const [retosActivos, setRetosActivos] = useState([])
     const [retoIndex, setRetoIndex] = useState(0)
-    const [popularesAmigos, setPopularesAmigos] = useState([])
-    const [loading, setLoading] = useState(true)
     const [editandoProgreso, setEditandoProgreso] = useState(false)
     const [nuevaPagina, setNuevaPagina] = useState('')
     const [enPorcentaje, setEnPorcentaje] = useState(leerEnPorcentaje)
@@ -40,55 +40,21 @@ export default function Inicio() {
     const [mostrarAbandonarModal, setMostrarAbandonarModal] = useState(false)
     const [libroAAnotar, setLibroAAnotar] = useState(null)
     const [menuLectura, setMenuLectura] = useState(false)
-    const [librosPopulares, setLibrosPopulares] = useState([])
     const { racha, refrescarRacha } = useRacha()
     const { refrescar: refrescarNotificaciones, numNoLeidas } = useNotificaciones()
+
+    const { data: leyendo = [], isPending: loading, refetch: cargarLeyendo } = useDatos(
+        usuario && `/seguimientos/usuario/${usuario.id}/estado/LEYENDO`, { error: t('inicio.errorLeyendo'), select: masRecientePrimero })
+    const { data: retosActivos = [], refetch: cargarRetos } = useDatos(
+        usuario && `/retos/usuario/${usuario.id}/activos?size=10`, { error: t('inicio.errorRetos'), select: contenido })
+    const { data: popularesAmigos = [] } = useDatos(usuario && `/libros/populares-amigos/${usuario.id}?size=12`, { select: contenido })
+    const { data: librosPopulares = [] } = useDatos('/libros/populares?size=12')
 
     useEffect(() => {
         if (retoIndex >= retosActivos.length) {
             setRetoIndex(0)
         }
     }, [retoIndex, retosActivos])
-
-    const cargarLeyendo = useCallback(async () => {
-        try {
-            const res = await api.get(`/seguimientos/usuario/${usuario.id}/estado/LEYENDO`)
-            const datos = res.data || []
-            datos.sort((a, b) => b.idseguimiento - a.idseguimiento)
-            setLeyendo(datos)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('inicio.errorLeyendo')) }
-        finally { setLoading(false) }
-    }, [avisarCarga, usuario, t])
-
-    const cargarRetos = useCallback(async () => {
-        try {
-            const res = await api.get(`/retos/usuario/${usuario.id}/activos?size=10`)
-            setRetosActivos(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('inicio.errorRetos')) }
-    }, [avisarCarga, usuario, t])
-
-    const cargarPopularesAmigos = useCallback(async () => {
-        try {
-            const res = await api.get(`/libros/populares-amigos/${usuario.id}?size=12`)
-            setPopularesAmigos(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err) }
-    }, [usuario])
-
-    const cargarLibrosPopulares = useCallback(async () => {
-        try {
-            const res = await api.get('/libros/populares?size=12')
-            setLibrosPopulares(res.data || [])
-        } catch (err) { console.error('Error:', err) }
-    }, [])
-
-    useEffect(() => {
-        if (usuario) {
-            cargarLeyendo()
-            cargarRetos()
-            cargarLibrosPopulares()
-            cargarPopularesAmigos()
-        }
-    }, [cargarLeyendo, cargarLibrosPopulares, cargarPopularesAmigos, cargarRetos, usuario])
 
     const actualizarProgreso = async () => {
         if (!nuevaPagina) return

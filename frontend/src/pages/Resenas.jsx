@@ -1,53 +1,34 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import ResenaCard from '../components/ResenaCard'
 import api from '../api/axios'
+import { useDatos } from '../api/consultas'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation } from 'react-i18next'
+
+const contenido = (d) => d?.content || d || []
 
 export default function Resenas() {
     const { avisarCarga } = useAvisos()
     const { t } = useTranslation()
     const { usuario } = useAuth()
-    const [resenasAmigos, setResenasAmigos] = useState([])
-    const [resenasPopulares, setResenasPopulares] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [paginaPopulares, setPaginaPopulares] = useState(0)
-    const [hayMasPopulares, setHayMasPopulares] = useState(true)
+    const { data: resenasAmigos = [], isPending: cargandoAmigos } = useDatos(
+        usuario && `/resenas/seguidos/${usuario.id}?size=20`, { error: t('errores.resenasAmigos'), select: contenido })
+    const { data: primeras = [] } = useDatos('/resenas/populares?size=20&page=0', { error: t('errores.resenasPopulares'), select: contenido })
+    const [mas, setMas] = useState({ pagina: 0, resenas: [], hayMas: null })
+    const resenasPopulares = [...primeras, ...mas.resenas]
+    const hayMasPopulares = mas.hayMas ?? primeras.length === 20
+    const loading = !!usuario && cargandoAmigos
     const [cargandoMas, setCargandoMas] = useState(false)
-
-    const cargarResenasAmigos = useCallback(async () => {
-        if (!usuario) { setLoading(false); return }
-        try {
-            const res = await api.get(`/resenas/seguidos/${usuario.id}?size=20`)
-            setResenasAmigos(res.data.content || res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.resenasAmigos')) }
-        finally { setLoading(false) }
-    }, [avisarCarga, usuario, t])
-
-    const cargarResenasPopulares = useCallback(async (pagina = 0, acumular = false) => {
-        try {
-            const res = await api.get(`/resenas/populares?size=20&page=${pagina}`)
-            const nuevas = res.data.content || res.data || []
-            if (acumular) {
-                setResenasPopulares(prev => [...prev, ...nuevas])
-            } else {
-                setResenasPopulares(nuevas)
-            }
-            setHayMasPopulares(nuevas.length === 20)
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.resenasPopulares')) }
-    }, [avisarCarga, t])
-
-    useEffect(() => {
-        cargarResenasAmigos()
-        cargarResenasPopulares()
-    }, [cargarResenasAmigos, cargarResenasPopulares, usuario])
 
     const cargarMasPopulares = async () => {
         setCargandoMas(true)
-        const siguiente = paginaPopulares + 1
-        setPaginaPopulares(siguiente)
-        await cargarResenasPopulares(siguiente, true)
+        try {
+            const siguiente = mas.pagina + 1
+            const res = await api.get(`/resenas/populares?size=20&page=${siguiente}`)
+            const nuevas = contenido(res.data)
+            setMas(m => ({ pagina: siguiente, resenas: [...m.resenas, ...nuevas], hayMas: nuevas.length === 20 }))
+        } catch (err) { avisarCarga(err, t('errores.resenasPopulares')) }
         setCargandoMas(false)
     }
 

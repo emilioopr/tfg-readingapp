@@ -1,10 +1,8 @@
-import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import LectoresSugeridos from './LectoresSugeridos'
 import { useAuth } from '../context/AuthContext'
-import api from '../api/axios'
+import { useDatos } from '../api/consultas'
 import Portada from './Portada'
-import { useAvisos } from '../context/AvisosContext'
 import { Trans, useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 
@@ -69,17 +67,9 @@ export function FilaActividad({ e }) {
 const claveEvento = (e) => `${e.tipo}-${e.idusuario}-${e.idlibro ?? e.idreto}-${e.idresena ?? ''}-${e.fecha}`
 
 export default function ActividadSeguidos() {
-    const { avisarCarga } = useAvisos()
     const { usuario } = useAuth()
     const { t } = useTranslation()
-    const [datos, setDatos] = useState(null)
-
-    useEffect(() => {
-        if (!usuario) return
-        api.get(`/actividad/seguidos?page=0&size=${EN_INICIO}`)
-            .then(res => setDatos(res.data))
-            .catch(err => { console.error('Error:', err); avisarCarga(err, t('actividad.error')) })
-    }, [avisarCarga, usuario, t])
+    const { data: datos } = useDatos(usuario && `/actividad/seguidos?page=0&size=${EN_INICIO}`, { error: t('actividad.error') })
 
     if (!datos) return null
     const eventos = datos.eventos || []

@@ -209,14 +209,14 @@ export default function Inicio() {
                     <div className="min-w-0">
                         <div className="flex items-center justify-between mb-6">
                             <div className="relative flex items-center gap-2">
-                                <h2 className="etiqueta">{t('inicio.leyendoAhora')}</h2>
                                 {/* En el móvil, Anotar / Terminado / Abandonar van en este menú en vez de bajo el botón */}
                                 {libroActual && (
                                     <button onClick={() => setMenuLectura(v => !v)} aria-expanded={menuLectura} aria-label={t('comun.masOpciones')}
-                                            className="sm:hidden text-texto-sec active:opacity-60 -my-1 p-1">
+                                            className="sm:hidden text-texto-sec active:opacity-60 -my-1 py-1 pr-1">
                                         <DotsThree size={22} weight="bold" />
                                     </button>
                                 )}
+                                <h2 className="etiqueta">{t('inicio.leyendoAhora')}</h2>
                                 {menuLectura && libroActual && (
                                     <>
                                         <div className="fixed inset-0 z-40" onClick={() => setMenuLectura(false)} />

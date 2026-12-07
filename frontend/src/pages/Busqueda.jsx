@@ -8,6 +8,9 @@ import { useAvisos } from '../context/AvisosContext'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import Catalogo from './Catalogo'
+import Resenas from './Resenas'
+import Citas from './Citas'
+import Listas from './Listas'
 import { EXPLORAR } from '../utils/navegacion'
 
 const SIZE = 24
@@ -50,7 +53,7 @@ const MAX_TANDAS_GOOGLE = 5
 export default function Busqueda() {
     const { avisar, avisarCarga } = useAvisos()
     const { t } = useTranslation()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const query = searchParams.get('q') || ''
     const { usuario } = useAuth()
     const navigate = useNavigate()
@@ -217,20 +220,28 @@ export default function Busqueda() {
         ...(usuario ? [{ key: 'usuarios', label: t('busqueda.usuarios') }] : []),
     ]
 
+    // Secciones de Explorar que se eligen bajo la barra cuando no hay búsqueda (?ver=)
+    const PAGINAS = { catalogo: Catalogo, resenas: Resenas, citas: Citas, listas: Listas }
+    const secciones = EXPLORAR.filter(e => usuario || e.publica).map(e => e.clave === 'catalogo'
+        ? { id: 'libros', label: t('catalogo.libros'), Pagina: Catalogo }
+        : { id: e.clave, label: t(`nav.${e.clave}`), Pagina: PAGINAS[e.clave] })
+    const seccion = secciones.find(s => s.id === searchParams.get('ver')) ?? secciones[0]
+
     if (!query) {
         return (
             // Sin búsqueda, debajo de la barra va todo lo de Explorar (catálogo, reseñas, citas y listas)
             <div>
                 <CajaBusqueda key="vacia" inicial="" className="max-w-3xl mb-4" />
                 <nav className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-8">
-                    {EXPLORAR.filter(e => e.ruta !== '/catalogo' && (usuario || e.publica)).map(({ ruta, clave, icono: Icono }) => (
-                        <Link key={ruta} to={ruta}
-                              className="flex-shrink-0 flex items-center gap-1.5 border border-linea hover:border-texto-ter hover:text-texto text-texto-sec text-sm px-3 py-1.5 rounded">
-                            <Icono size={15} /> {t(`nav.${clave}`)}
-                        </Link>
+                    {secciones.map(({ id, label }) => (
+                        <button key={id} onClick={() => setSearchParams(id === 'libros' ? {} : { ver: id }, { replace: true })}
+                                aria-pressed={id === seccion.id}
+                                className={`flex-shrink-0 border text-sm px-3 py-1.5 rounded ${id === seccion.id ? 'border-texto bg-texto text-fondo' : 'border-linea text-texto-sec hover:text-texto hover:border-texto-ter'}`}>
+                            {label}
+                        </button>
                     ))}
                 </nav>
-                <Catalogo />
+                <seccion.Pagina />
             </div>
         )
     }

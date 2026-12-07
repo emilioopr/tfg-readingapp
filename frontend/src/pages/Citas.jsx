@@ -88,7 +88,7 @@ export default function Citas() {
             )}
 
             <Pestanas pestanas={ORDENES.map(k => ({ key: k, label: t(`citas.${k}`) }))} activa={orden} className="mb-6"
-                      onCambiar={(k) => setSearchParams(k === 'populares' ? {} : { orden: k })} />
+                      onCambiar={(k) => setSearchParams(p => { const n = new URLSearchParams(p); if (k === 'populares') n.delete('orden'); else n.set('orden', k); return n })} />
 
             {cargando ? <p className="text-texto-sec">{t('comun.cargando')}</p> : citas.length === 0 ? (
                 <div className="py-6">

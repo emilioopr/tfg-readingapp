@@ -30,8 +30,13 @@ const normalizar = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLo
     .replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim()
 const tituloPrincipal = (t) => normalizar((t || '').split(/[:.(/]/)[0])
 const palabrasAutor = (a) => normalizar(a).split(' ').filter(p => p.length >= 4)
-const mismaObra = (a, b) => tituloPrincipal(a.titulo) === tituloPrincipal(b.titulo)
-    && palabrasAutor(a.nombreAutor).some(p => palabrasAutor(b.nombreAutor).includes(p))
+// Mismo autor si comparten 2 palabras del nombre (o la única del más corto): Brian y Frank Herbert no son el mismo
+const mismoAutor = (a, b) => {
+    const [pa, pb] = [palabrasAutor(a), palabrasAutor(b)]
+    const comunes = pa.filter(p => pb.includes(p)).length
+    return comunes > 0 && comunes >= Math.min(2, pa.length, pb.length)
+}
+const mismaObra = (a, b) => tituloPrincipal(a.titulo) === tituloPrincipal(b.titulo) && mismoAutor(a.nombreAutor, b.nombreAutor)
 
 function CajaBusqueda({ inicial, autoFocus, className = '' }) {
     const navigate = useNavigate()

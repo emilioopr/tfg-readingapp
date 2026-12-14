@@ -130,6 +130,15 @@ class RelevanciaBusquedaTest {
     }
 
     @Test
+    @DisplayName("Un libro con subtítulo de otro autor de la familia no es la misma obra (Dune)")
+    void dunePrecuelaNoEsLaMismaObra() {
+        assertThat(RelevanciaBusqueda.mismaObra("Dune", "Frank Herbert", "Dune: The Butlerian Jihad", "Brian Herbert")).isFalse();
+        assertThat(RelevanciaBusqueda.mismaObra("Dune", "Frank Herbert", "Dune (Spanish edition)", "Herbert Frank")).isTrue();
+        assertThat(RelevanciaBusqueda.puntuar("dune", libro("Dune", "Frank Herbert", null)))
+                .isGreaterThan(RelevanciaBusqueda.puntuar("dune", libro("Dune: The Butlerian Jihad", "Brian Herbert", null)));
+    }
+
+    @Test
     @DisplayName("Dos ediciones del mismo libro tienen la misma clave de obra")
     void mismaObra() {
         assertThat(RelevanciaBusqueda.mismaObra("Las ratas", "Miguel Delibes", "Las Ratas: edición escolar", "MIGUEL DELIBES")).isTrue();

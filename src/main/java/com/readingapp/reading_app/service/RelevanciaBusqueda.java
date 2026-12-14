@@ -27,7 +27,8 @@ public final class RelevanciaBusqueda {
         double puntos = 0;
 
         double porTitulo = 0;
-        if (tituloPrincipal.equals(q) || titulo.equals(q)) porTitulo = 100;
+        if (titulo.equals(q)) porTitulo = 100;
+        else if (tituloPrincipal.equals(q)) porTitulo = 90;
         else if (titulo.startsWith(q + " ") || tituloPrincipal.startsWith(q)) porTitulo = 60;
         else if (contieneFrase(titulo, q)) porTitulo = 40;
         else if (contieneTodas(titulo, q)) porTitulo = 20;
@@ -61,10 +62,16 @@ public final class RelevanciaBusqueda {
         return coincidencias >= 3 && titulosExactos < 3;
     }
 
+    /**
+     * Mismo título principal y mismo autor: comparten 2 palabras del nombre, o la única que tenga el más corto.
+     * Así Brian y Frank Herbert no son el mismo, pero "Antoine Saint Exupry" (errata) sí es Saint-Exupéry.
+     */
     public static boolean mismaObra(String titulo1, String autor1, String titulo2, String autor2) {
         if (!tituloPrincipal(titulo1).equals(tituloPrincipal(titulo2))) return false;
         Set<String> palabras1 = palabrasDelNombre(autor1);
-        return palabrasDelNombre(autor2).stream().anyMatch(palabras1::contains);
+        Set<String> palabras2 = palabrasDelNombre(autor2);
+        long comunes = palabras1.stream().filter(palabras2::contains).count();
+        return comunes > 0 && comunes >= Math.min(2, Math.min(palabras1.size(), palabras2.size()));
     }
 
     private static String tituloPrincipal(String titulo) {

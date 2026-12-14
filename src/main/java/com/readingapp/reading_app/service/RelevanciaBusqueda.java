@@ -49,11 +49,16 @@ public final class RelevanciaBusqueda {
         return puntos;
     }
 
-    public static boolean esBusquedaDeAutor(String consulta, List<String> autores) {
+    /**
+     * Es búsqueda de autor si al menos 3 resultados tienen un autor que coincide, salvo que haya varias ediciones
+     * con ese título exacto: "Dune" es el libro aunque existan autoras llamadas Dune.
+     */
+    public static boolean esBusquedaDeAutor(String consulta, List<String> autores, List<String> titulos) {
         String q = normalizar(consulta);
         long coincidencias = autores.stream().map(RelevanciaBusqueda::normalizar)
                 .filter(a -> contieneFrase(a, q) || contieneTodas(a, q)).count();
-        return coincidencias >= 3;
+        long titulosExactos = titulos.stream().filter(t -> tituloPrincipal(t).equals(q)).count();
+        return coincidencias >= 3 && titulosExactos < 3;
     }
 
     public static boolean mismaObra(String titulo1, String autor1, String titulo2, String autor2) {

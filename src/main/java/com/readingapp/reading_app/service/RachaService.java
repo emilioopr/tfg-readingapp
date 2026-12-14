@@ -28,17 +28,30 @@ public class RachaService {
     private final ActividadLecturaRepository actividadLecturaRepository;
     private final Clock clock;
 
+    /** Qué hacer con los días sin leer que se pueden salvar: el usuario decide si gasta protectores */
+    private enum Decision { PREGUNTAR, PROTEGER, RENUNCIAR }
+
     @Transactional
     public RachaDTO.Response actualizar(Long idusuario) {
-        return calcular(idusuario, true);
+        return calcular(idusuario, true, Decision.PREGUNTAR);
+    }
+
+    @Transactional
+    public RachaDTO.Response proteger(Long idusuario) {
+        return calcular(idusuario, true, Decision.PROTEGER);
+    }
+
+    @Transactional
+    public RachaDTO.Response renunciar(Long idusuario) {
+        return calcular(idusuario, true, Decision.RENUNCIAR);
     }
 
     @Transactional(readOnly = true)
     public RachaDTO.Response consultar(Long idusuario) {
-        return calcular(idusuario, false);
+        return calcular(idusuario, false, Decision.PREGUNTAR);
     }
 
-    private RachaDTO.Response calcular(Long idusuario, boolean guardar) {
+    private RachaDTO.Response calcular(Long idusuario, boolean guardar, Decision decision) {
         Usuario usuario = usuarioRepository.findById(idusuario)
                 .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
 
@@ -53,19 +66,30 @@ public class RachaService {
         cubiertos.addAll(protegidos);
         LocalDate ultimo = cubiertos.stream().filter(d -> d.isBefore(hoy)).max(LocalDate::compareTo).orElse(null);
 
+        LocalDate renuncia = usuario.getRachaRenuncia();
+        Integer diasSinLeer = null;
         if (ultimo != null && ultimo.isBefore(ayer)) {
             long huecos = ChronoUnit.DAYS.between(ultimo, ayer);
-            if (huecos <= protectores) {
-                for (LocalDate d = ultimo.plusDays(1); !d.isAfter(ayer); d = d.plusDays(1)) {
-                    protegidos.add(d);
-                    cubiertos.add(d);
+            boolean yaRenuncio = renuncia != null && !renuncia.isBefore(ultimo.plusDays(1));
+            if (huecos <= protectores && !yaRenuncio) {
+                switch (decision) {
+                    case PROTEGER -> {
+                        for (LocalDate d = ultimo.plusDays(1); !d.isAfter(ayer); d = d.plusDays(1)) {
+                            protegidos.add(d);
+                            cubiertos.add(d);
+                        }
+                        protectores -= (int) huecos;
+                    }
+                    case RENUNCIAR -> renuncia = ayer;
+                    case PREGUNTAR -> diasSinLeer = (int) huecos;
                 }
-                protectores -= (int) huecos;
             }
         }
 
         boolean hoyCompletado = actividad.contains(hoy);
-        LocalDate cursor = hoyCompletado ? hoy : ayer;
+        // En pausa (pendiente de decidir) la racha sigue siendo la de antes del hueco; leer hoy no empieza otra
+        LocalDate finRacha = diasSinLeer != null ? ultimo : hoyCompletado ? hoy : ayer;
+        LocalDate cursor = finRacha;
         int racha = 0;
         while (cubiertos.contains(cursor)) {
             racha++;
@@ -73,7 +97,6 @@ public class RachaService {
         }
 
         boolean nuevoProtector = false;
-        LocalDate finRacha = hoyCompletado ? hoy : ayer;
         LocalDate ultimoPremio = usuario.getFechaUltimoProtector();
         int hitosPendientes = 0;
         LocalDate ultimoHito = null;
@@ -96,6 +119,7 @@ public class RachaService {
             usuario.setDiasProtegidos(protegidos);
             usuario.setMejorRacha(mejor);
             usuario.setProtectoresRacha(protectores);
+            usuario.setRachaRenuncia(renuncia);
             usuarioRepository.save(usuario);
         }
 
@@ -114,6 +138,12 @@ public class RachaService {
                     .fecha(d.toString()).letra(LETRAS[i]).estado(estado).esHoy(d.equals(hoy)).build());
         }
 
+        List<String> protegidosRacha = new ArrayList<>();
+        for (int i = 0; i < racha; i++) {
+            LocalDate d = finRacha.minusDays(i);
+            if (!actividad.contains(d)) protegidosRacha.add(d.toString());
+        }
+
         return RachaDTO.Response.builder()
                 .racha(racha)
                 .hoyCompletado(hoyCompletado)
@@ -122,6 +152,9 @@ public class RachaService {
                 .nuevoProtector(nuevoProtector)
                 .insignias(HITOS.stream().filter(h -> mejor >= h).toList())
                 .semana(semana)
+                .diasSinLeer(diasSinLeer)
+                .finRacha(racha > 0 ? finRacha.toString() : null)
+                .diasProtegidos(protegidosRacha)
                 .build();
     }
 

@@ -14,6 +14,12 @@ public class RachaDTO {
         private Boolean nuevoProtector;
         private List<Integer> insignias;
         private List<DiaSemana> semana;
+        /** Días sin leer que se pueden salvar con protectores; mientras no se decida, la racha queda en pausa. Null si no hay nada que decidir */
+        private Integer diasSinLeer;
+        /** Último día que cuenta para la racha (null si la racha es 0) */
+        private String finRacha;
+        /** Días de la racha actual salvados con un protector */
+        private List<String> diasProtegidos;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder

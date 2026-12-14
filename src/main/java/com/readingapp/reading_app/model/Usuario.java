@@ -55,6 +55,9 @@ public class Usuario {
     @Column(name = "fecha_ultimo_protector")
     private LocalDate fechaUltimoProtector;
 
+    @Column(name = "racha_renuncia")
+    private LocalDate rachaRenuncia;
+
     @Column(name = "inicio_sesion_lectura")
     private LocalDateTime inicioSesionLectura;
 

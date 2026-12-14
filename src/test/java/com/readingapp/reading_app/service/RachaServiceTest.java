@@ -130,16 +130,66 @@ class RachaServiceTest {
     class Protectores {
 
         @Test
-        @DisplayName("Un protector cubre un día perdido y la racha continúa")
-        void protectorCubreUnDia() {
+        @DisplayName("Con un día perdido que se puede salvar, la racha queda en pausa y no se gasta nada")
+        void diaPerdidoQuedaEnPausa() {
             usuario.setProtectoresRacha(1);
             actividad(diasSeguidos(4, HOY.minusDays(2)));
 
             RachaDTO.Response res = rachaService.actualizar(ID_USUARIO);
 
+            assertThat(res.getDiasSinLeer()).isEqualTo(1);
+            assertThat(res.getRacha()).isEqualTo(4);
+            assertThat(res.getProtectores()).isEqualTo(1);
+            assertThat(usuario.getDiasProtegidos()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Leer hoy con la racha en pausa no empieza una racha nueva")
+        void leerHoyEnPausa() {
+            usuario.setProtectoresRacha(1);
+            Set<LocalDate> dias = diasSeguidos(3, HOY.minusDays(2));
+            dias.add(HOY);
+            actividad(dias);
+
+            RachaDTO.Response res = rachaService.actualizar(ID_USUARIO);
+
+            assertThat(res.getDiasSinLeer()).isEqualTo(1);
+            assertThat(res.getRacha()).isEqualTo(3);
+            assertThat(res.getHoyCompletado()).isTrue();
+        }
+
+        @Test
+        @DisplayName("Usar el protector cubre el día perdido y la racha continúa")
+        void protectorCubreUnDia() {
+            usuario.setProtectoresRacha(1);
+            actividad(diasSeguidos(4, HOY.minusDays(2)));
+
+            RachaDTO.Response res = rachaService.proteger(ID_USUARIO);
+
+            assertThat(res.getDiasSinLeer()).isNull();
             assertThat(res.getRacha()).isEqualTo(5);
             assertThat(res.getProtectores()).isZero();
             assertThat(usuario.getDiasProtegidos()).contains(HOY.minusDays(1));
+            assertThat(res.getDiasProtegidos()).containsExactly(HOY.minusDays(1).toString());
+            assertThat(res.getFinRacha()).isEqualTo(HOY.minusDays(1).toString());
+        }
+
+        @Test
+        @DisplayName("Dejar ir la racha conserva los protectores y no vuelve a preguntar")
+        void renunciar() {
+            usuario.setProtectoresRacha(1);
+            actividad(diasSeguidos(4, HOY.minusDays(2)));
+
+            RachaDTO.Response res = rachaService.renunciar(ID_USUARIO);
+
+            assertThat(res.getRacha()).isZero();
+            assertThat(res.getProtectores()).isEqualTo(1);
+            assertThat(res.getDiasSinLeer()).isNull();
+            assertThat(usuario.getRachaRenuncia()).isEqualTo(HOY.minusDays(1));
+
+            RachaDTO.Response despues = rachaService.actualizar(ID_USUARIO);
+            assertThat(despues.getDiasSinLeer()).isNull();
+            assertThat(despues.getRacha()).isZero();
         }
 
         @Test
@@ -261,14 +311,14 @@ class RachaServiceTest {
     class Consultar {
 
         @Test
-        @DisplayName("Muestra la misma racha que vería el usuario, simulando el protector")
-        void simulaProtector() {
+        @DisplayName("Una racha en pausa muestra los días que lleva")
+        void rachaEnPausa() {
             usuario.setProtectoresRacha(1);
             actividad(diasSeguidos(4, HOY.minusDays(2)));
 
             RachaDTO.Response res = rachaService.consultar(ID_USUARIO);
 
-            assertThat(res.getRacha()).isEqualTo(5);
+            assertThat(res.getRacha()).isEqualTo(4);
         }
 
         @Test
@@ -371,7 +421,7 @@ class RachaServiceTest {
             usuario.setProtectoresRacha(1);
             actividad(diasSeguidos(3, HOY.minusDays(2)));
 
-            var semana = rachaService.actualizar(ID_USUARIO).getSemana();
+            var semana = rachaService.proteger(ID_USUARIO).getSemana();
 
             assertThat(semana.get(1).getEstado()).isEqualTo("PROTEGIDO");
         }

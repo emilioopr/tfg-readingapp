@@ -23,4 +23,14 @@ public class RachaController {
     public ResponseEntity<RachaDTO.Response> actualizar() {
         return ResponseEntity.ok(rachaService.actualizar(SecurityUtils.getUsuarioAutenticadoId()));
     }
+
+    @PostMapping("/proteger")
+    public ResponseEntity<RachaDTO.Response> proteger() {
+        return ResponseEntity.ok(rachaService.proteger(SecurityUtils.getUsuarioAutenticadoId()));
+    }
+
+    @PostMapping("/renunciar")
+    public ResponseEntity<RachaDTO.Response> renunciar() {
+        return ResponseEntity.ok(rachaService.renunciar(SecurityUtils.getUsuarioAutenticadoId()));
+    }
 }

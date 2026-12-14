@@ -79,7 +79,7 @@ class RelevanciaBusquedaTest {
                 libro("Los santos inocentes", "Miguel Delibes", 50),
                 libro("Cinco horas con Mario", "Miguel Delibes", 20));
         boolean deAutor = RelevanciaBusqueda.esBusquedaDeAutor("miguel delibes",
-                candidatos.stream().map(Candidato::autor).toList());
+                candidatos.stream().map(Candidato::autor).toList(), candidatos.stream().map(Candidato::titulo).toList());
 
         List<String> orden = candidatos.stream()
                 .sorted(Comparator.comparingDouble((Candidato c) -> RelevanciaBusqueda.puntuar("miguel delibes", c, deAutor)).reversed())
@@ -104,7 +104,29 @@ class RelevanciaBusquedaTest {
     @DisplayName("Una búsqueda de título no se confunde con una de autor")
     void noEsBusquedaDeAutor() {
         assertThat(RelevanciaBusqueda.esBusquedaDeAutor("las ratas",
-                List.of("Miguel Delibes", "José Bianco", "James Herbert"))).isFalse();
+                List.of("Miguel Delibes", "José Bianco", "James Herbert"), List.of("Las ratas", "Las ratas", "Las ratas"))).isFalse();
+    }
+
+    @Test
+    @DisplayName("Un libro famoso va primero aunque haya autores con ese nombre (Dune)")
+    void tituloFamosoAntesQueAutoresConEseNombre() {
+        List<Candidato> candidatos = List.of(
+                libro("Cele 999 de la Auschwitz", "Heather Dune Macadam", null),
+                libro("999", "Heather Dune Macadam", null),
+                libro("Rise To The Top", "DJ Dune", null),
+                libro("Web of Light", "Kyra Dune", null),
+                libro("Dune", "Frank Herbert", 3),
+                libro("Dune (Las crónicas de Dune 1)", "Frank Herbert", null),
+                libro("Dune", "Frank Herbert", 1));
+        boolean deAutor = RelevanciaBusqueda.esBusquedaDeAutor("dune",
+                candidatos.stream().map(Candidato::autor).toList(), candidatos.stream().map(Candidato::titulo).toList());
+
+        String primero = candidatos.stream()
+                .max(Comparator.comparingDouble((Candidato c) -> RelevanciaBusqueda.puntuar("dune", c, deAutor)))
+                .orElseThrow().autor();
+
+        assertThat(deAutor).isFalse();
+        assertThat(primero).isEqualTo("Frank Herbert");
     }
 
     @Test

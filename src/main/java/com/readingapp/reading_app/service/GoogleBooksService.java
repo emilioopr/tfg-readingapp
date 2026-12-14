@@ -506,7 +506,8 @@ public class GoogleBooksService {
         }
 
         boolean busquedaDeAutor = RelevanciaBusqueda.esBusquedaDeAutor(query,
-                validos.stream().map(v -> v.libro().getNombreAutor()).toList());
+                validos.stream().map(v -> v.libro().getNombreAutor()).toList(),
+                validos.stream().map(v -> v.libro().getTitulo()).toList());
 
         List<Puntuado> puntuados = new ArrayList<>();
         for (Valido v : validos) {

@@ -4,6 +4,7 @@ import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import Portada from './Portada'
 import { formatoMedia } from '../utils/notas'
 import { useTranslation } from 'react-i18next'
+import { ES_APP } from '../utils/plataforma'
 
 export function PortadaLibro({ libro, className = 'w-36' }) {
     return (
@@ -22,7 +23,23 @@ export function PortadaLibro({ libro, className = 'w-36' }) {
 
 const claseFlecha = 'w-8 h-8 rounded-full border border-linea flex items-center justify-center text-texto-sec hover:text-texto hover:border-texto-ter disabled:opacity-30 disabled:pointer-events-none'
 
-export default function FilaLibros({ titulo, libros, verTodo }) {
+// Filas de la app al estilo de las plataformas de vídeo: título grande, de borde a borde y la última portada asomando
+export function FilaApp({ titulo, libros, verTodo }) {
+    const { t } = useTranslation()
+    return (
+        <section className="mb-8">
+            <div className="flex items-baseline justify-between gap-4 mb-3">
+                <h2 className="text-base font-semibold text-texto">{titulo}</h2>
+                {verTodo && <Link to={verTodo} className="text-xs text-texto-sec active:text-acento">{t('comun.verTodo')}</Link>}
+            </div>
+            <div className="-mx-4 px-4 scroll-px-4 flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pb-1">
+                {libros.map((libro) => <PortadaLibro key={libro.idlibro} libro={libro} className="w-[29%]" />)}
+            </div>
+        </section>
+    )
+}
+
+function FilaLibrosWeb({ titulo, libros, verTodo }) {
     const { t } = useTranslation()
     const scrollRef = useRef(null)
     const [puedeIzquierda, setPuedeIzquierda] = useState(false)
@@ -68,4 +85,8 @@ export default function FilaLibros({ titulo, libros, verTodo }) {
             </div>
         </section>
     )
+}
+
+export default function FilaLibros(props) {
+    return ES_APP ? <FilaApp {...props} /> : <FilaLibrosWeb {...props} />
 }

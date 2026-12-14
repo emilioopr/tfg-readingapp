@@ -170,7 +170,7 @@
         "unidadProgreso": "Log in pages or percentage"
     },
     "progreso": {
-        "pag": "p.",
+        "pag": "page",
         "aria": "Page {{pagina}}",
         "ariaTotal": "Page {{pagina}} of {{total}}"
     },
@@ -188,7 +188,14 @@
         "mejor": "Best streak:",
         "protectores": "Streak protectors",
         "deDos": "{{n}} of 2",
-        "explicacion": "You earn a protector for every 7 days in a row (2 max). If you miss a day, one is used automatically so you keep your streak.",
+        "explicacion": "You earn a protector for every 7 days in a row (2 max). If you miss a day, we'll ask whether you want to spend it to keep your streak.",
+        "salvarTitulo": "Save your {{n}}-{{dias}} streak?",
+        "salvarTexto_one": "You didn't read yesterday. You can spend a protector so your streak doesn't break (you have {{p}}).",
+        "salvarTexto_other": "You haven't read for {{count}} days. You can spend {{count}} protectors so your streak doesn't break (you have {{p}}).",
+        "usarProtector_one": "Use protector",
+        "usarProtector_other": "Use {{count}} protectors",
+        "dejarIr": "Let it go",
+        "enPausa": "Paused: decide whether to use a protector",
         "hito": "{{n}} {{dias}} in a row. That's a habit now.",
         "sigues": "Still on a streak. Well done.",
         "nuevoProtector": "You've earned a streak protector.",
@@ -972,11 +979,15 @@
     },
     "calendario": {
         "etiqueta": "Your reading calendar",
-        "mes": "Month",
-        "anio": "Year",
-        "sinActividad": "No activity",
-        "conLectura": "Reading day (the cover of what you read)",
-        "hoy": "Today"
+        "mesAnterior": "Previous month",
+        "mesSiguiente": "Next month",
+        "diasLeyendo": "reading days",
+        "libros": "books",
+        "terminados": "finished",
+        "elDia": "{{mes}} {{dia}}",
+        "nadaEseDia": "No reading logged that day.",
+        "loTerminaste": "You finished it",
+        "enRacha": "counts towards your streak"
     },
     "errores": {
         "buscarAutores": "Couldn't search authors.",
@@ -1061,17 +1072,30 @@
         "spoilers": "· Spoilers",
         "eliminar": "Delete note"
     },
+    "nuevoClub": {
+        "paso": "Step {{n}} of 2",
+        "detalles": "Details",
+        "primerLibroSub": "Optional: you can pick it later from the club.",
+        "privacidad": "Privacy",
+        "hacerPublico": "Public club",
+        "publicoSub": "Anyone can find it and join.",
+        "privadoSub": "People can only join with the invite link.",
+        "continuar": "Continue to invites",
+        "invitar": "Invite people",
+        "compartir": "Share your club",
+        "compartirSub": "Anyone who opens this link can join {{nombre}}.",
+        "compartirVia": "Share via…",
+        "copiar": "Copy invite link",
+        "adminTitulo": "You're in charge",
+        "adminSub": "As the admin, you choose the book you read, and you can edit the club and remove members.",
+        "terminar": "Go to the club"
+    },
     "clubs": {
-        "administras": " · You're an admin",
         "leyendo": "Reading <libro>{{titulo}}</libro>",
         "sinLibro": "No book chosen yet",
         "errorCrear": "Couldn't create the club",
         "nuevo": "New club",
-        "quien": "Who can join?",
-        "publico": "Anyone (public)",
-        "privado": "Invite only (private)",
         "primerLibro": "First book",
-        "primerLibroOpcional": "(optional, you can pick it later)",
         "terminarAntes": "Finish it by",
         "creando": "Creating…",
         "crear": "Create club",
@@ -1080,7 +1104,11 @@
         "tuyos": "Your clubs",
         "sinClubs": "You're not in any club yet. Join one or create your own.",
         "descubrir": "Discover",
-        "sinPublicos": "No more public clubs for now."
+        "sinPublicos": "No more public clubs for now.",
+        "privadoCorto": "Private",
+        "admin": "Admin",
+        "conLibro": "Reading something now",
+        "eligiendo": "Choosing their next book"
     },
     "resenasPag": {
         "titulo": "Reviews",

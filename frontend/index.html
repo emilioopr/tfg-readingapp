@@ -19,6 +19,12 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- Pantalla de arranque de la app móvil: logo y nombre sobre negro. En la web no se muestra; nativo.js la quita -->
+    <div id="splash" style="position:fixed;inset:0;z-index:100;background:#000;display:none;align-items:center;justify-content:center;gap:12px;transition:opacity .3s">
+      <img src="/favicon.svg" alt="" width="44" height="44" />
+      <span style="color:#EEF0F3;font:700 32px/1 'Geist Variable',system-ui,sans-serif;letter-spacing:-0.02em">Bookmark</span>
+    </div>
+    <script>if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.getElementById('splash').style.display = 'flex'</script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

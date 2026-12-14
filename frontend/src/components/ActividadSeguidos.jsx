@@ -5,6 +5,7 @@ import { useDatos } from '../api/consultas'
 import Portada from './Portada'
 import { Trans, useTranslation } from 'react-i18next'
 import i18n from '../i18n'
+import { ES_APP } from '../utils/plataforma'
 
 const EN_INICIO = 5
 
@@ -35,7 +36,7 @@ function Descripcion({ e }) {
         <>
             <Trans i18nKey={`actividad.${e.tipo}`} values={{ titulo: e.tituloLibro, reto: e.tituloReto }}
                    components={{
-                       libro: <Link to={`/libro/${e.idlibro}`} className="font-serif italic text-texto hover:text-acento" />,
+                       libro: <Link to={`/libro/${e.idlibro}`} className={ES_APP ? "font-medium text-texto active:text-acento" : "font-serif italic text-texto hover:text-acento"} />,
                        enlace: <Link to={`/resena/${e.idresena}`} className="hover:text-acento transition-colors underline decoration-linea underline-offset-2" />,
                        reto: <Link to="/retos" className="text-texto hover:text-acento" />,
                    }} />

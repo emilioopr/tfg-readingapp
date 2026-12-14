@@ -3,7 +3,7 @@ import api from '../api/axios'
 import Portada from './Portada'
 import { useTranslation } from 'react-i18next'
 
-export default function BuscadorLibro({ onElegir, elegido }) {
+export default function BuscadorLibro({ onElegir, elegido, claseCampo = 'campo' }) {
     const [texto, setTexto] = useState('')
     const { t } = useTranslation()
     const [resultados, setResultados] = useState([])
@@ -35,7 +35,7 @@ export default function BuscadorLibro({ onElegir, elegido }) {
     return (
         <div>
             <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={t('buscadorLibro.placeholder')}
-                   aria-label={t('buscadorLibro.aria')} className="campo" />
+                   aria-label={t('buscadorLibro.aria')} className={claseCampo} />
             {texto.trim().length >= 2 && (
                 <ul className="border border-linea rounded mt-1 max-h-72 overflow-y-auto">
                     {resultados.length === 0 ? (

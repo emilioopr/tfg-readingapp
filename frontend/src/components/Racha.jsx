@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { ShieldCheck, Fire } from '@phosphor-icons/react'
 import { useRacha } from '../context/RachaContext.jsx'
+import Dialogo from './Dialogo'
 import { useTranslation } from 'react-i18next'
 
 const HITOS = [7, 30, 100, 365]
@@ -77,6 +78,58 @@ export function RachaNavbar() {
                 </div>
             </div>
         </div>
+    )
+}
+
+// Racha en la app, encima del calendario: número grande, días de esta semana, mejor racha y protectores
+export function TarjetaRacha() {
+    const { racha } = useRacha() || {}
+    const { t, i18n } = useTranslation()
+    if (!racha) return null
+    const n = racha.racha
+    return (
+        <section className="rounded-2xl bg-superficie p-4 mb-6" aria-label={t('racha.aria', { count: n })}>
+            <div className="flex items-center gap-3">
+                <IconoRacha activa={n > 0} size={34} />
+                <span className={`text-4xl font-semibold leading-none tabular-nums ${n > 0 ? 'text-acento' : 'text-texto-ter'}`}>{n}</span>
+                <div className="min-w-0">
+                    <p className="font-semibold text-texto leading-tight">{n === 0 ? t('racha.empieza') : diasSeguidos(n, t, i18n.language)}</p>
+                    <p className="text-xs text-texto-sec mt-0.5">{racha.diasSinLeer ? t('racha.enPausa') : racha.hoyCompletado ? t('inicio.hoyLeido') : t('inicio.leeHoy')}</p>
+                </div>
+            </div>
+            {racha.semana?.length > 0 && <div className="mt-4"><SemanaRacha semana={racha.semana} /></div>}
+            <div className="flex justify-between text-xs text-texto-sec mt-4 pt-3 border-t border-linea">
+                <span>{t('racha.mejor')} <span className="text-texto">{racha.mejorRacha}</span></span>
+                <span className="flex items-center gap-1" title={t('racha.protectores')}>
+                    <ShieldCheck size={14} className="text-acento" /> {t('racha.protectores')}: {t('racha.deDos', { n: racha.protectores })}
+                </span>
+            </div>
+        </section>
+    )
+}
+
+// Si dejaste de leer algún día y tienes protectores, se pregunta si gastarlos o dejar ir la racha
+export function DialogoProtector() {
+    const { racha, decidir } = useRacha() || {}
+    const { t } = useTranslation()
+    const [aplazado, setAplazado] = useState(false)
+    const [enviando, setEnviando] = useState(false)
+    if (!racha?.diasSinLeer || aplazado) return null
+    const huecos = racha.diasSinLeer
+    const elegir = async (accion) => {
+        setEnviando(true)
+        try { await decidir(accion) } finally { setEnviando(false) }
+    }
+    return (
+        <Dialogo titulo={t('racha.salvarTitulo', { n: racha.racha, dias: t('racha.dias', { count: racha.racha }) })} onCerrar={() => setAplazado(true)}
+                 acciones={<>
+                     <button onClick={() => elegir('renunciar')} disabled={enviando} className="btn-texto px-2">{t('racha.dejarIr')}</button>
+                     <button onClick={() => elegir('proteger')} disabled={enviando} className="btn-acento inline-flex items-center gap-1.5">
+                         <ShieldCheck size={16} weight="fill" /> {t('racha.usarProtector', { count: huecos })}
+                     </button>
+                 </>}>
+            {t('racha.salvarTexto', { count: huecos, p: racha.protectores })}
+        </Dialogo>
     )
 }
 

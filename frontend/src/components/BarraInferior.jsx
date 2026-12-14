@@ -1,11 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { House, MagnifyingGlass, UsersThree, User } from '@phosphor-icons/react'
+import { House, CalendarBlank, MagnifyingGlass, UsersThree, User } from '@phosphor-icons/react'
 import { useAuth } from '../context/AuthContext'
 import { useTranslation } from 'react-i18next'
 import { EXPLORAR } from '../utils/navegacion'
 
 const PESTANAS = [
     { ruta: '/', clave: 'inicio', icono: House, exacta: true },
+    { ruta: '/calendario', clave: 'calendario', icono: CalendarBlank },
     // Buscar incluye todo lo de Explorar: sin texto muestra el catálogo bajo la barra
     { ruta: '/buscar', clave: 'buscar', icono: MagnifyingGlass, tambien: EXPLORAR.map(e => e.ruta) },
     { ruta: '/clubs', clave: 'clubs', icono: UsersThree },
@@ -24,7 +25,7 @@ export default function BarraInferior() {
     return (
         <nav aria-label={t('nav.principal')}
              className="barra-inferior lg:hidden fixed bottom-0 inset-x-0 z-40 bg-fondo/95 backdrop-blur border-t border-linea pb-[env(safe-area-inset-bottom)]">
-            <ul className="grid grid-cols-4">
+            <ul className="grid grid-cols-5">
                 {PESTANAS.map((p) => {
                     const on = activa(p)
                     const Icono = p.icono

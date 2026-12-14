@@ -48,10 +48,10 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response && error.response.status === 401) {
-            const sinToken = !localStorage.getItem('token')
+            const habiaSesion = localStorage.getItem('token') || localStorage.getItem('usuario')
             const esRutaPublica = error.config.url?.includes('/auth/')
 
-            if (!esRutaPublica && !sinToken) {
+            if (!esRutaPublica && habiaSesion) {
                 localStorage.removeItem('token')
                 localStorage.removeItem('usuario')
                 window.location.href = '/login'

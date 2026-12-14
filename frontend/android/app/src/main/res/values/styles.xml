@@ -18,7 +18,10 @@
     </style>
 
 
+    <!-- Arranque nativo en negro: enseguida lo sustituye el de la web (index.html), con logo y nombre -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/fondoApp</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:background">@color/fondoApp</item>
     </style>
 </resources>

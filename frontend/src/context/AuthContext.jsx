@@ -6,7 +6,8 @@ const AuthContext = createContext()
 export function AuthProvider({ children }) {
     const [usuario, setUsuario] = useState(() => {
         const saved = localStorage.getItem('usuario')
-        return saved ? JSON.parse(saved) : null
+        // sin token la sesión no vale: no dar por conectado a nadie solo por tener sus datos guardados
+        return saved && localStorage.getItem('token') ? JSON.parse(saved) : null
     })
 
     const login = (datos) => {

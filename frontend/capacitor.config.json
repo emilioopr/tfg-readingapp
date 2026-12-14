@@ -3,11 +3,11 @@
   "appName": "Bookmark",
   "webDir": "dist",
   "android": {
-    "backgroundColor": "#0F1114"
+    "backgroundColor": "#000000"
   },
   "plugins": {
     "SplashScreen": {
-      "backgroundColor": "#0F1114",
+      "backgroundColor": "#000000",
       "launchShowDuration": 0,
       "launchAutoHide": true
     },

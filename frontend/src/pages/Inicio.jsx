@@ -1,5 +1,9 @@
-import { useState, useEffect } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import Resenas from './Resenas'
+import Listas from './Listas'
+import Citas from './Citas'
+import Retos from './Retos'
 import { useAuth } from '../context/AuthContext'
 import FilaLibros from '../components/FilaLibros'
 import ActividadSeguidos from '../components/ActividadSeguidos'
@@ -12,7 +16,7 @@ import { ES_APP } from '../utils/plataforma'
 import Portada from '../components/Portada'
 import ProgresoLectura from '../components/ProgresoLectura'
 import Dialogo from '../components/Dialogo'
-import { SemanaRacha, RachaNavbar } from '../components/Racha'
+import { SemanaRacha } from '../components/Racha'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoProgreso } from '../utils/retos'
 import { paginaDesdePorcentaje, porcentajeDe } from '../utils/progreso'
@@ -25,10 +29,14 @@ const contenido = (d) => d?.content || d || []
 
 const guardarEnPorcentaje = (v) => { try { localStorage.setItem('progresoEnPorcentaje', v ? '1' : '0') } catch { /* sin almacenamiento */ } }
 
+const PESTANAS = [['libros', 'busqueda.libros'], ['resenas', 'nav.resenas'], ['listas', 'nav.listas'], ['citas', 'nav.citas'], ['retos', 'nav.retos']]
+
 export default function Inicio() {
     const { avisar, confirmar } = useAvisos()
     const { usuario } = useAuth()
     const { t } = useTranslation()
+    const [params, setParams] = useSearchParams()
+    const pestana = ES_APP && PESTANAS.some(([id]) => id === params.get('ver')) ? params.get('ver') : 'libros'
     const navigate = useNavigate()
     const [leyendoIndex, setLeyendoIndex] = useState(0)
     const [retoIndex, setRetoIndex] = useState(0)
@@ -40,6 +48,7 @@ export default function Inicio() {
     const [mostrarAbandonarModal, setMostrarAbandonarModal] = useState(false)
     const [libroAAnotar, setLibroAAnotar] = useState(null)
     const [menuLectura, setMenuLectura] = useState(false)
+    const pistaPortadas = useRef(null)
     const { racha, refrescarRacha } = useRacha()
     const { refrescar: refrescarNotificaciones, numNoLeidas } = useNotificaciones()
 
@@ -55,6 +64,17 @@ export default function Inicio() {
             setRetoIndex(0)
         }
     }, [retoIndex, retosActivos])
+
+    // Mantiene el carrusel de portadas de la app en el libro elegido (puntos, o vuelta al primero tras guardar)
+    useEffect(() => {
+        const el = pistaPortadas.current
+        if (el && Math.round(el.scrollLeft / el.clientWidth) !== leyendoIndex) el.scrollTo({ left: leyendoIndex * el.clientWidth, behavior: 'smooth' })
+    }, [leyendoIndex])
+
+    const alDeslizarPortadas = (e) => {
+        const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth)
+        if (i !== leyendoIndex && leyendo[i]) { setLeyendoIndex(i); setEditandoProgreso(false) }
+    }
 
     const actualizarProgreso = async () => {
         if (!nuevaPagina) return
@@ -155,20 +175,18 @@ export default function Inicio() {
 
     return (
         <div>
-            <section className="relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-6 sm:pb-12 mb-2 sm:mb-4">
-
+            <section className={`relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 sm:pt-2 pb-6 sm:pb-12 mb-2 sm:mb-4 ${ES_APP ? '-mt-6 pt-4' : 'pt-1'}`}>
                 <div className="relative flex items-center justify-between mb-4 sm:mb-8">
                     {!ES_APP && <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>}
                     {/* En la app no hay barra superior: la campana vive aquí */}
                     {ES_APP && (
                         <>
-                        {/* Logo y nombre centrados, como cabecera de la app */}
-                        <span className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-texto pointer-events-none">
+                        {/* Logo y nombre a la izquierda, como cabecera de la app */}
+                        <span className="flex items-center gap-2 text-texto pointer-events-none">
                             <img src="/favicon.svg" alt="" className="w-6 h-6" />
-                            <span className="font-serif text-xl leading-none tracking-tight">Bookmark</span>
+                            <span className="font-serif font-bold text-xl leading-none tracking-tight">Bookmark</span>
                         </span>
                         <div className="ml-auto flex items-center gap-5">
-                        <RachaNavbar />
                         <Link to="/notificaciones" className="relative text-texto-sec active:opacity-60" aria-label={t('nav.notificaciones')}>
                             <Bell size={22} />
                             {numNoLeidas > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-acento rounded-full border-2 border-fondo" />}
@@ -178,12 +196,28 @@ export default function Inicio() {
                     )}
                 </div>
 
-                <div className="relative grid gap-6 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
+                {/* En la app, pestañas de contenido bajo la cabecera, como Series / Películas en las apps de vídeo */}
+                {ES_APP && (
+                    <nav className="relative flex justify-between mb-5" aria-label={t('nav.inicio')}>
+                        {PESTANAS.map(([id, clave]) => (
+                            <button key={id} onClick={() => setParams(id === 'libros' ? {} : { ver: id }, { replace: true })} aria-current={pestana === id}
+                                    className={`text-[15px] font-semibold whitespace-nowrap transition-colors ${pestana === id ? 'text-texto' : 'text-texto-ter'}`}>
+                                {/* el subrayado mide lo que la palabra, no toda la celda */}
+                                <span className="relative inline-block pb-2">
+                                    {t(clave)}
+                                    {pestana === id && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-texto" />}
+                                </span>
+                            </button>
+                        ))}
+                    </nav>
+                )}
+
+                {pestana === 'libros' && <div className="relative grid gap-6 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
                     <div className="min-w-0">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="etiqueta">{t('inicio.leyendoAhora')}</h2>
                             <div className="relative flex items-center gap-4 text-texto-sec">
-                                {leyendo.length > 1 && (
+                                {!ES_APP && leyendo.length > 1 && (
                                     <div className="flex items-center gap-3">
                                         <button onClick={() => { setLeyendoIndex(i => i === 0 ? leyendo.length - 1 : i - 1); setEditandoProgreso(false) }}
                                                 className="hover:text-texto" aria-label={t('inicio.libroAnterior')}>
@@ -230,19 +264,43 @@ export default function Inicio() {
                             </div>
                         ) : (
                             <div className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-4 sm:gap-10">
-                                <Link to={`/libro/${libroActual.idlibro}`} className="group flex-shrink-0 sm:self-start">
-                                    <Portada src={libroActual.portadaLibro} titulo={libroActual.tituloLibro} autor={libroActual.nombreAutor}
-                                             id={libroActual.idlibro} className="w-36 sm:w-52" />
-                                </Link>
+                                {ES_APP ? (
+                                    <div className="w-full">
+                                        {/* Se desliza entre los libros que estás leyendo, como el carrusel destacado de las apps de vídeo */}
+                                        <div ref={pistaPortadas} onScroll={alDeslizarPortadas}
+                                             className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                                            {leyendo.map(l => (
+                                                <Link key={l.idlibro} to={`/libro/${l.idlibro}`} className="w-full flex-shrink-0 snap-center snap-always flex justify-center py-2">
+                                                    <Portada src={l.portadaLibro} titulo={l.tituloLibro} autor={l.nombreAutor} id={l.idlibro}
+                                                             className="w-44 shadow-2xl shadow-black/60" elevar={false} />
+                                                </Link>
+                                            ))}
+                                        </div>
+                                        {leyendo.length > 1 && (
+                                            <div className="flex justify-center gap-2 mt-3">
+                                                {leyendo.map((l, i) => (
+                                                    <button key={l.idlibro} onClick={() => { setLeyendoIndex(i); setEditandoProgreso(false) }}
+                                                            aria-label={t('comun.nDeTotal', { n: i + 1, total: leyendo.length })} aria-current={i === leyendoIndex}
+                                                            className={`h-1.5 rounded-full transition-all ${i === leyendoIndex ? 'w-5 bg-texto' : 'w-1.5 bg-texto-ter'}`} />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <Link to={`/libro/${libroActual.idlibro}`} className="group flex-shrink-0 sm:self-start">
+                                        <Portada src={libroActual.portadaLibro} titulo={libroActual.tituloLibro} autor={libroActual.nombreAutor}
+                                                 id={libroActual.idlibro} className="w-36 sm:w-52" />
+                                    </Link>
+                                )}
 
                                 <div className="w-full flex-1 min-w-0 flex flex-col">
                                     <Link to={`/libro/${libroActual.idlibro}`}
-                                          className="font-serif text-lg sm:text-5xl leading-snug sm:leading-[1.05] tracking-tight text-texto hover:text-acento">
+                                          className={`font-serif ${ES_APP ? 'text-2xl font-bold' : 'text-lg'} sm:text-5xl leading-snug sm:leading-[1.05] tracking-tight text-texto hover:text-acento`}>
                                         {libroActual.tituloLibro}
                                     </Link>
                                     {libroActual.nombreAutor && <p className="text-texto-sec text-sm sm:text-base mt-0.5 sm:mt-3">{libroActual.nombreAutor}</p>}
 
-                                    <div className="mt-3 sm:mt-8 max-w-xl">
+                                    <div className={`mt-3 sm:mt-8 ${ES_APP ? 'w-72 max-w-full mx-auto' : 'max-w-xl'}`}>
                                         <ProgresoLectura pagina={libroActual.numPagina} total={libroActual.totalPaginas}
                                                          porcentaje={libroActual.porcentaje} enPorcentaje={usaPorcentaje(libroActual)} />
                                     </div>
@@ -279,7 +337,7 @@ export default function Inicio() {
                                     ) : (
                                         <div className="mt-4 sm:mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 sm:gap-x-6 gap-y-3">
                                             <button onClick={() => { setEditandoProgreso(true); setNuevaPagina(valorInicial(libroActual, enPorcentaje)) }}
-                                                    className="btn-acento w-full sm:w-auto">
+                                                    className={ES_APP ? "btn border border-linea bg-fondo text-texto-sec active:bg-texto/10 w-72 max-w-full" : "btn-acento w-full sm:w-auto"}>
                                                 {t('inicio.actualizarPagina')}
                                             </button>
                                             <Link to={`/libro/${libroActual.idlibro}/anotaciones`} className="btn-texto max-sm:hidden">
@@ -299,7 +357,7 @@ export default function Inicio() {
                     </div>
 
                     <aside className={`${ES_APP ? '' : 'grid grid-cols-2 gap-4'} border-t border-linea pt-4 sm:border-0 sm:pt-0 sm:block sm:space-y-10 lg:border-l lg:border-linea lg:pl-8`}>
-                        {/* En la app la racha ya está arriba, junto a la campana */}
+                        {/* En la app la racha está en el calendario */}
                         {racha && !ES_APP && (
                             <div>
                                 <h2 className="etiqueta mb-2 sm:mb-3">{t('inicio.racha')}</h2>
@@ -352,14 +410,21 @@ export default function Inicio() {
                         </div>
 
                     </aside>
-                </div>
+                </div>}
             </section>
 
-            {librosPopulares.length > 0 && <FilaLibros titulo={t('inicio.populares')} libros={librosPopulares} verTodo="/catalogo" />}
+            {pestana === 'resenas' ? <div className="[&_h1]:hidden"><Resenas /></div>
+            : pestana === 'listas' ? <div className="[&_h1]:hidden"><Listas /></div>
+            : pestana === 'citas' ? <div className="[&_h1]:hidden"><Citas /></div>
+            : pestana === 'retos' ? <div className="[&_h1]:hidden"><Retos /></div>
+            : (
+                <>
+                    {librosPopulares.length > 0 && <FilaLibros titulo={t('inicio.populares')} libros={librosPopulares} verTodo="/catalogo" />}
+                    {popularesAmigos.length > 0 && <FilaLibros titulo={t('inicio.popularesAmigos')} libros={popularesAmigos} />}
+                </>
+            )}
 
-            {popularesAmigos.length > 0 && <FilaLibros titulo={t('inicio.popularesAmigos')} libros={popularesAmigos} />}
-
-            <ActividadSeguidos />
+            {pestana === 'libros' && <ActividadSeguidos />}
 
             {mostrarFinalizarModal && (
                 <Dialogo titulo={t('inicio.terminadoTitulo')} onCerrar={() => setMostrarFinalizarModal(false)}

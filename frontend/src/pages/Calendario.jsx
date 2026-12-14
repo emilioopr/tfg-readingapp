@@ -1,174 +1,163 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CaretLeft, CaretRight, ShieldCheck } from '@phosphor-icons/react'
 import { useAuth } from '../context/AuthContext'
-import api from '../api/axios'
-import { mejorarPortada } from '../utils/portadas'
-import PortadaGenerada from '../components/PortadaGenerada'
-import { useAvisos } from '../context/AvisosContext'
+import { useRacha } from '../context/RachaContext'
+import { useDatos } from '../api/consultas'
+import Portada from '../components/Portada'
+import { TarjetaRacha } from '../components/Racha'
 import { useTranslation } from 'react-i18next'
+import { ES_APP } from '../utils/plataforma'
+
+const claveDia = (a, m, d) => `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+
+// Un libro por día: lo que avanzaste (páginas > 0) o terminaste ese día
+// Días que cuentan para la racha actual: los `racha` días que acaban en finRacha
+function diasDeRacha(racha) {
+    const dias = new Set()
+    if (!racha?.racha) return dias
+    // Sin finRacha (servidor anterior a la pausa de racha), acaba hoy si ya has leído y si no ayer
+    const hoy = new Date()
+    const fin = racha.finRacha ? new Date(racha.finRacha + 'T00:00:00') : new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (racha.hoyCompletado ? 0 : 1))
+    for (let i = 0; i < racha.racha; i++) {
+        const d = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() - i)
+        dias.add(claveDia(d.getFullYear(), d.getMonth(), d.getDate()))
+    }
+    return dias
+}
+
+function librosPorDia(seguimientos) {
+    const dias = {}
+    for (const s of seguimientos) {
+        if (!((s.estado === 'LEYENDO' && s.numPagina > 0) || (s.estado === 'LEIDO' && !s.lecturaAntigua))) continue
+        const lista = (dias[s.fecha] ??= [])
+        if (!lista.some(l => l.idlibro === s.idlibro)) lista.push(s)
+    }
+    return dias
+}
 
 export default function Calendario() {
-    const { avisarCarga } = useAvisos()
     const { t, i18n } = useTranslation()
     const { usuario } = useAuth()
-    const [mes, setMes] = useState(new Date().getMonth())
-    const [anio, setAnio] = useState(new Date().getFullYear())
-    const [seguimientos, setSeguimientos] = useState([])
-    const [loading, setLoading] = useState(true)
+    const hoy = new Date()
+    const [{ anio, mes }, setVista] = useState({ anio: hoy.getFullYear(), mes: hoy.getMonth() })
+    const [elegido, setElegido] = useState(hoy.getDate())
+    const { racha } = useRacha() || {}
+    const enRacha = diasDeRacha(racha)
+    const protegidos = new Set(racha?.diasProtegidos)
 
-    const cargarSeguimientos = useCallback(async () => {
-        try {
-            const res = await api.get(`/seguimientos/usuario/${usuario.id}`)
-            setSeguimientos(res.data || [])
-        } catch (err) { console.error('Error:', err); avisarCarga(err, t('errores.calendario')) }
-        finally { setLoading(false) }
-    }, [avisarCarga, usuario, t])
+    const { data: dias = {}, isPending } = useDatos(usuario && `/seguimientos/usuario/${usuario.id}`,
+        { error: t('errores.calendario'), select: librosPorDia })
 
-    useEffect(() => {
-        if (usuario) cargarSeguimientos()
-    }, [cargarSeguimientos, usuario])
+    const esMesActual = anio === hoy.getFullYear() && mes === hoy.getMonth()
+    const cambiarMes = (paso) => {
+        const d = new Date(anio, mes + paso, 1)
+        setVista({ anio: d.getFullYear(), mes: d.getMonth() })
+        setElegido(null)
+    }
 
     const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1)
-    const meses = Array.from({ length: 12 }, (_, i) => mayuscula(new Date(2000, i, 1).toLocaleDateString(i18n.language, { month: 'long' })))
+    const nombreMes = mayuscula(new Date(anio, mes, 1).toLocaleDateString(i18n.language, { month: 'long' }))
     // 3 de enero de 2000 fue lunes
-    const diasSemana = Array.from({ length: 7 }, (_, i) => mayuscula(new Date(2000, 0, 3 + i).toLocaleDateString(i18n.language, { weekday: 'short' })))
-
+    const diasSemana = Array.from({ length: 7 }, (_, i) => new Date(2000, 0, 3 + i).toLocaleDateString(i18n.language, { weekday: 'narrow' }))
     const diasEnMes = new Date(anio, mes + 1, 0).getDate()
+    const hueco = (new Date(anio, mes, 1).getDay() + 6) % 7
 
-    const getOffset = () => {
-        let d = new Date(anio, mes, 1).getDay()
-        return d === 0 ? 6 : d - 1
-    }
+    const delMes = Array.from({ length: diasEnMes }, (_, i) => dias[claveDia(anio, mes, i + 1)] || [])
+    const diasConLectura = delMes.filter(l => l.length).length
+    const librosDistintos = new Set(delMes.flat().map(l => l.idlibro)).size
+    const terminados = new Set(delMes.flat().filter(l => l.estado === 'LEIDO').map(l => l.idlibro)).size
+    const librosElegido = elegido ? delMes[elegido - 1] : []
 
-    const getLibrosDelDia = (dia) => {
-        const fecha = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
-        const segsDelDia = seguimientos.filter(s => s.fecha === fecha && (
-            (s.estado === 'LEYENDO' && s.numPagina > 0) || (s.estado === 'LEIDO' && !s.lecturaAntigua)))
-        const vistos = new Set()
-        return segsDelDia.filter(s => {
-            if (vistos.has(s.idlibro)) return false
-            vistos.add(s.idlibro)
-            return true
-        })
-    }
-
-    const aniosDisponibles = []
-    for (let a = 2024; a <= new Date().getFullYear(); a++) aniosDisponibles.push(a)
-
-    if (loading) return <p className="text-texto-sec">{t('comun.cargando')}</p>
+    if (isPending) return <p className="text-texto-sec">{t('comun.cargando')}</p>
 
     return (
-        <div className="max-w-6xl mx-auto">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-                <div>
-                    <p className="etiqueta mb-2">{t('calendario.etiqueta')}</p>
-                    <h1 className="font-serif text-4xl sm:text-5xl leading-none text-texto">{meses[mes]} <span className="text-texto-ter">{anio}</span></h1>
-                </div>
-                <div className="flex items-center gap-3">
-                    <select value={mes} onChange={(e) => setMes(parseInt(e.target.value))}
-                            className="campo w-auto" aria-label={t('calendario.mes')}>
-                        {meses.map((nombre, i) => (
-                            <option key={i} value={i}>{nombre}</option>
-                        ))}
-                    </select>
-                    <select value={anio} onChange={(e) => setAnio(parseInt(e.target.value))}
-                            className="campo w-auto" aria-label={t('calendario.anio')}>
-                        {aniosDisponibles.map((a) => (
-                            <option key={a} value={a}>{a}</option>
-                        ))}
-                    </select>
+        <div className="max-w-3xl mx-auto">
+            {!ES_APP && <p className="etiqueta mb-2">{t('calendario.etiqueta')}</p>}
+            {/* En la app la racha vive aquí (en la web está en la barra de arriba) */}
+            {ES_APP && <TarjetaRacha />}
+            <div className={`flex items-center justify-between gap-4 ${ES_APP ? 'mb-5' : 'mb-6'}`}>
+                <h1 className={`font-serif leading-none text-texto ${ES_APP ? 'text-2xl' : 'text-4xl'}`}>{nombreMes} <span className="text-texto-sec font-semibold">{anio}</span></h1>
+                <div className="flex gap-2">
+                    <button onClick={() => cambiarMes(-1)} aria-label={t('calendario.mesAnterior')}
+                            className="w-8 h-8 rounded-full border border-linea flex items-center justify-center text-texto-sec active:bg-texto/10">
+                        <CaretLeft size={16} />
+                    </button>
+                    <button onClick={() => cambiarMes(1)} disabled={esMesActual} aria-label={t('calendario.mesSiguiente')}
+                            className="w-8 h-8 rounded-full border border-linea flex items-center justify-center text-texto-sec active:bg-texto/10 disabled:opacity-30">
+                        <CaretRight size={16} />
+                    </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-3 mb-2">
-                {diasSemana.map((d) => (
-                    <div key={d} className="text-center text-xs text-texto-sec font-medium py-1">{d}</div>
+            {/* Resumen del mes */}
+            <dl className="grid grid-cols-3 border-y border-linea mb-6">
+                {[[diasConLectura, t('calendario.diasLeyendo')], [librosDistintos, t('calendario.libros')], [terminados, t('calendario.terminados')]].map(([n, texto], i) => (
+                    <div key={texto} className={`py-3 text-center ${i ? 'border-l border-linea' : ''}`}>
+                        <dd className="font-serif text-2xl font-semibold leading-none text-texto tabular-nums">{n}</dd>
+                        <dt className="text-xs text-texto-sec mt-1.5">{texto}</dt>
+                    </div>
                 ))}
+            </dl>
+
+            <div className="grid grid-cols-7 gap-1.5 mb-1.5">
+                {diasSemana.map((d, i) => <div key={i} className="text-center text-[11px] text-texto-ter font-medium">{d}</div>)}
             </div>
 
-            <div className="grid grid-cols-7 gap-3">
-                {Array.from({ length: getOffset() }, (_, i) => (
-                    <div key={`pad-${i}`} className="aspect-square" />
-                ))}
-
-                {Array.from({ length: diasEnMes }, (_, i) => i + 1).map((dia) => {
-                    const libros = getLibrosDelDia(dia)
-                    const hoy = new Date()
-                    const esHoy = hoy.getFullYear() === anio && hoy.getMonth() === mes && hoy.getDate() === dia
-
+            <div className="grid grid-cols-7 gap-1.5">
+                {Array.from({ length: hueco }, (_, i) => <div key={`h${i}`} />)}
+                {delMes.map((libros, i) => {
+                    const dia = i + 1
+                    const esHoy = esMesActual && dia === hoy.getDate()
+                    const futuro = esMesActual && dia > hoy.getDate()
+                    const portada = libros[0]
+                    const clave = claveDia(anio, mes, dia)
+                    const protegido = protegidos.has(clave)
                     return (
-                        <div key={dia} className={`aspect-square rounded-[2px] overflow-hidden relative group ${esHoy ? 'ring-1 ring-acento ring-offset-2 ring-offset-fondo' : ''}`}>
-                            {libros.length > 0 ? (
-                                <div className="w-full h-full relative">
-                                    {libros.length === 1 ? (
-                                        <Link to={`/libro/${libros[0].idlibro}`} className="block w-full h-full">
-                                            {libros[0].portadaLibro ? (
-                                                <img src={mejorarPortada(libros[0].portadaLibro)} alt={libros[0].tituloLibro}
-                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
-                                            ) : (
-                                                <PortadaGenerada id={libros[0].idlibro} titulo={libros[0].tituloLibro} className="w-full h-full rounded-none" />
-                                            )}
-                                        </Link>
-                                    ) : (
-                                        <div className={`w-full h-full grid ${
-                                            libros.length === 2 ? 'grid-cols-2' :
-                                                libros.length === 3 ? 'grid-cols-2 grid-rows-2' :
-                                                    'grid-cols-2 grid-rows-2'
-                                        } gap-0.5`}>
-                                            {libros.slice(0, 4).map((libro, idx) => (
-                                                <Link key={libro.idlibro} to={`/libro/${libro.idlibro}`}
-                                                      className={`overflow-hidden ${libros.length === 3 && idx === 2 ? 'col-span-2' : ''}`}>
-                                                    {libro.portadaLibro ? (
-                                                        <img src={mejorarPortada(libro.portadaLibro)} alt={libro.tituloLibro}
-                                                             className="w-full h-full object-cover hover:scale-105 transition-transform duration-200" />
-                                                    ) : (
-                                                        <PortadaGenerada id={libro.idlibro} titulo={libro.tituloLibro} className="w-full h-full rounded-none" />
-                                                    )}
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    <div className="absolute top-1 left-1 bg-fondo/80 text-texto text-[11px] tabular-nums px-1.5 py-0.5 rounded-[2px]">
-                                        {dia}
-                                    </div>
-
-                                    {libros.length > 4 && (
-                                        <div className="absolute bottom-1 right-1 bg-fondo/80 text-texto text-[11px] px-1.5 py-0.5 rounded-[2px]">
-                                            +{libros.length - 4}
-                                        </div>
-                                    )}
-
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-fondo/90 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        {libros.slice(0, 3).map((libro) => (
-                                            <p key={libro.idlibro} className="text-texto text-xs truncate">{libro.tituloLibro}</p>
-                                        ))}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="w-full h-full flex items-start justify-start p-1.5 border border-linea/70">
-                                    <span className={`text-[11px] tabular-nums ${esHoy ? 'text-acento' : 'text-texto-ter'}`}>{dia}</span>
-                                </div>
+                        <button key={dia} onClick={() => setElegido(dia)} disabled={futuro} aria-pressed={elegido === dia}
+                                aria-label={`${dia} ${nombreMes}${enRacha.has(clave) ? ` (${t('calendario.enRacha')})` : ''}${libros.length ? `: ${libros.map(l => l.tituloLibro).join(', ')}` : ''}`}
+                                className={`relative aspect-[2/3] rounded-md overflow-hidden transition-transform active:scale-95
+                                    ${portada ? '' : 'bg-superficie/60'} ${futuro ? 'opacity-30' : ''}
+                                    ${enRacha.has(clave) ? 'ring-2 ring-acento' : ''}
+                                    ${elegido === dia ? 'outline-2 outline-texto outline-offset-2' : ''}`}>
+                            {protegido && !portada && <ShieldCheck size={20} weight="fill" className="absolute inset-0 m-auto text-acento" />}
+                            {portada && <Portada src={portada.portadaLibro} titulo={portada.tituloLibro} id={portada.idlibro} className="w-full" elevar={false} />}
+                            {portada && <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />}
+                            <span className={`absolute left-1 bottom-0.5 text-[11px] font-semibold tabular-nums ${portada ? 'text-white' : esHoy ? 'text-texto' : 'text-texto-ter'}`}>{dia}</span>
+                            {libros.length > 1 && (
+                                <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-black/70 text-white text-[10px] leading-4 tabular-nums">{libros.length}</span>
                             )}
-                        </div>
+                        </button>
                     )
                 })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-xs text-texto-sec">
-                <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border border-linea rounded-[2px]" />
-                    <span>{t('calendario.sinActividad')}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <div className="w-3 h-4 bg-acento/70 rounded-[1px]" />
-                    <span>{t('calendario.conLectura')}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-[2px] ring-1 ring-acento" />
-                    <span>{t('calendario.hoy')}</span>
-                </div>
-            </div>
+            {/* Lo leído el día elegido */}
+            {elegido && (
+                <section className="mt-8">
+                    <h2 className="etiqueta mb-3">{t('calendario.elDia', { dia: elegido, mes: nombreMes })}</h2>
+                    {librosElegido.length === 0 ? (
+                        <p className="text-sm text-texto-sec">{t('calendario.nadaEseDia')}</p>
+                    ) : (
+                        <ul className="divide-y divide-linea">
+                            {librosElegido.map(l => (
+                                <li key={l.idlibro}>
+                                    <Link to={`/libro/${l.idlibro}`} className="flex items-center gap-4 py-3 active:opacity-60">
+                                        <Portada src={l.portadaLibro} titulo={l.tituloLibro} autor={l.nombreAutor} id={l.idlibro} className="w-12" elevar={false} />
+                                        <div className="min-w-0">
+                                            <p className="font-semibold text-texto truncate">{l.tituloLibro}</p>
+                                            {l.nombreAutor && <p className="text-sm text-texto-sec truncate">{l.nombreAutor}</p>}
+                                            <p className={`text-xs mt-1 ${l.estado === 'LEIDO' ? 'text-acento' : 'text-texto-ter'}`}>
+                                                {l.estado === 'LEIDO' ? t('calendario.loTerminaste') : `${t('progreso.pag')} ${l.numPagina}${l.totalPaginas ? ` / ${l.totalPaginas}` : ''}`}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            )}
         </div>
     )
 }

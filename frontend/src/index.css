@@ -37,8 +37,27 @@ body {
 /* Dentro de la app móvil: sin el resaltado azul al tocar, sin el menú de mantener pulsado en enlaces
    e imágenes, sin seleccionar texto de los controles y sin el rebote al llegar al final */
 html.app {
+    /* prueba: negro puro en la app, como las apps de vídeo */
+    --color-fondo: #000;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
+}
+/* Estilo de la app (como las apps de vídeo): títulos de sección grandes y en negrita en vez de etiquetas en mayúsculas,
+   títulos de página en negrita y sin cursivas (Geist no tiene cursiva: el navegador la inclina y queda mal) */
+html.app h2.etiqueta {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--color-texto);
+}
+html.app h1 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+html.app .italic {
+    font-style: normal;
 }
 html.app :is(a, button, nav, img, label) {
     -webkit-touch-callout: none;
@@ -59,6 +78,10 @@ html.app.teclado .barra-inferior {
 :focus-visible {
     outline: 2px solid var(--color-acento);
     outline-offset: 2px;
+}
+/* Los campos de solo línea marcan el foco aclarando la línea, sin recuadro */
+.campo-linea:focus-visible {
+    outline: none;
 }
 
 ::-webkit-scrollbar {
@@ -96,6 +119,10 @@ html.app.teclado .barra-inferior {
     @apply inline-flex items-center gap-1.5 text-sm text-texto-sec hover:text-texto;
 }
 
+/* Campo solo con la línea de abajo, para las pantallas de entrar y registrarse */
+@utility campo-linea {
+    @apply w-full bg-transparent border-0 border-b border-linea px-0 py-2.5 text-base text-texto placeholder-texto-ter focus:border-texto focus:outline-none;
+}
 @utility campo {
     @apply w-full bg-superficie border border-linea rounded px-3 py-2 text-sm text-texto placeholder-texto-ter focus:border-acento focus:outline-none;
 }

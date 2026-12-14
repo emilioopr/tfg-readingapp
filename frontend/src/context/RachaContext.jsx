@@ -40,8 +40,15 @@ export function RachaProvider({ children }) {
         }
     }
 
+    // accion: 'proteger' (gasta protectores y salva la racha) o 'renunciar' (la deja ir)
+    const decidir = async (accion) => {
+        const res = await api.post(`/racha/${accion}`)
+        rachaRef.current = res.data
+        setRacha(res.data)
+    }
+
     return (
-        <RachaContext.Provider value={{ racha, refrescarRacha, celebracion, cerrarCelebracion }}>
+        <RachaContext.Provider value={{ racha, refrescarRacha, celebracion, cerrarCelebracion, decidir }}>
             {children}
         </RachaContext.Provider>
     )

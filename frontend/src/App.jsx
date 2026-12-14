@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ES_APP } from './utils/plataforma'
 import { AuthProvider } from './context/AuthContext'
 import MainLayout from './layouts/MainLayout'
 import { RachaProvider } from './context/RachaContext'
@@ -17,6 +18,7 @@ const Privacidad = lazy(() => import('./pages/Privacidad'))
 const Bienvenida = lazy(() => import('./pages/Bienvenida'))
 const Clubs = lazy(() => import('./pages/Clubs'))
 const ClubDetalle = lazy(() => import('./pages/ClubDetalle'))
+const NuevoClub = lazy(() => import('./pages/NuevoClub'))
 const InvitacionClub = lazy(() => import('./pages/InvitacionClub'))
 const Terminos = lazy(() => import('./pages/Terminos'))
 const AvisoLegal = lazy(() => import('./pages/AvisoLegal'))
@@ -62,7 +64,8 @@ function App() {
             <AvisosProvider>
                 <BrowserRouter>
                     <Routes>
-                        <Route path="/landing" element={<Suspense fallback={<Cargando pantalla />}><Landing/></Suspense>}/>
+                        {/* En la app no hay portada: de la pantalla de arranque se pasa directo a iniciar sesión */}
+                        <Route path="/landing" element={ES_APP ? <Navigate to="/login" replace /> : <Suspense fallback={<Cargando pantalla />}><Landing/></Suspense>}/>
                         <Route element={<MainLayout/>}>
                             <Route path="/login" element={<Login/>}/>
                             <Route path="/registro" element={<Registro/>}/>
@@ -72,6 +75,7 @@ function App() {
                             <Route path="/privacidad" element={<Privacidad/>}/>
                             <Route path="/bienvenida" element={<Bienvenida/>}/>
                             <Route path="/clubs" element={<Clubs/>}/>
+                            <Route path="/clubs/nuevo" element={<NuevoClub/>}/>
                             <Route path="/clubs/:id" element={<ClubDetalle/>}/>
                             <Route path="/clubs/invitacion/:codigo" element={<InvitacionClub/>}/>
                             <Route path="/terminos" element={<Terminos/>}/>

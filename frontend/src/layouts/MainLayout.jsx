@@ -4,7 +4,7 @@ import { ES_APP } from '../utils/plataforma'
 import { useTranslation } from 'react-i18next'
 import Navbar from '../components/Navbar'
 import ToastNotificaciones from '../components/ToastNotificaciones'
-import { RachaCelebracion } from '../components/Racha'
+import { RachaCelebracion, DialogoProtector } from '../components/Racha'
 import Cargando from '../components/Cargando'
 import BarraInferior from '../components/BarraInferior'
 import AvisoVerificacion from '../components/AvisoVerificacion'
@@ -21,10 +21,13 @@ export default function MainLayout() {
         if (tipoNavegacion !== 'POP') window.scrollTo(0, 0)
     }, [pathname, tipoNavegacion])
 
+    // Pasos de creación a pantalla completa, sin la barra inferior
+    const pantallaCompleta = pathname === '/clubs/nuevo'
+
     return (
         <div className="min-h-screen bg-fondo text-texto">
             {/* En la app la navegación va en la barra inferior; lo demás está en /mas (desde el perfil) */}
-            {!(ES_APP && usuario) && <Navbar />}
+            {!ES_APP && <Navbar />}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
                 <AvisoVerificacion />
                 <Suspense fallback={<Cargando />}>
@@ -33,7 +36,7 @@ export default function MainLayout() {
             </main>
             {/* En la app no hay pie de página: los enlaces legales están en Ajustes */}
             {ES_APP ? (
-                usuario && <div className="h-20 lg:hidden" />
+                usuario && !pantallaCompleta && <div className="h-20 lg:hidden" />
             ) : (
                 <footer className={`max-w-7xl mx-auto px-4 sm:px-6 py-8 ${usuario ? 'pb-24 lg:pb-8' : ''}`}>
                     <nav className="border-t border-linea pt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-texto-ter">
@@ -43,9 +46,10 @@ export default function MainLayout() {
                     </nav>
                 </footer>
             )}
-            <BarraInferior />
+            {!pantallaCompleta && <BarraInferior />}
             <ToastNotificaciones />
             <RachaCelebracion />
+            <DialogoProtector />
         </div>
     )
 }

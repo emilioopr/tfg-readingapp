@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router-dom'
 import {
     Bell, ChatsCircle, Users, Books, Timer, Star, Heart, Quotes, ListBullets, Trophy,
-    CalendarBlank, ShieldCheck, GearSix, SignOut, CaretRight,
+    ShieldCheck, GearSix, SignOut, CaretRight,
 } from '@phosphor-icons/react'
 import { useAuth } from '../context/AuthContext'
 import { useNotificaciones } from '../context/NotificacionesContext'
@@ -25,7 +25,6 @@ const GRUPOS = [
         { ruta: '/citas', clave: 'citas', icono: Quotes },
         { ruta: '/listas', clave: 'listas', icono: ListBullets },
         { ruta: '/retos', clave: 'retos', icono: Trophy },
-        { ruta: '/calendario', clave: 'calendario', icono: CalendarBlank },
     ],
 ]
 

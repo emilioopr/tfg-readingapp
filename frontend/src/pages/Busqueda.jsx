@@ -12,6 +12,7 @@ import Resenas from './Resenas'
 import Citas from './Citas'
 import Listas from './Listas'
 import { EXPLORAR } from '../utils/navegacion'
+import { ES_APP } from '../utils/plataforma'
 
 const SIZE = 24
 
@@ -222,7 +223,8 @@ export default function Busqueda() {
 
     // Secciones de Explorar que se eligen bajo la barra cuando no hay búsqueda (?ver=)
     const PAGINAS = { catalogo: Catalogo, resenas: Resenas, citas: Citas, listas: Listas }
-    const secciones = EXPLORAR.filter(e => usuario || e.publica).map(e => e.clave === 'catalogo'
+    // En la app, reseñas, citas y listas están en las pestañas del inicio: aquí solo queda el catálogo
+    const secciones = EXPLORAR.filter(e => (usuario || e.publica) && (!ES_APP || e.clave === 'catalogo')).map(e => e.clave === 'catalogo'
         ? { id: 'libros', label: t('catalogo.libros'), Pagina: Catalogo }
         : { id: e.clave, label: t(`nav.${e.clave}`), Pagina: PAGINAS[e.clave] })
     const seccion = secciones.find(s => s.id === searchParams.get('ver')) ?? secciones[0]
@@ -235,7 +237,7 @@ export default function Busqueda() {
             // Sin búsqueda, debajo de la barra va todo lo de Explorar (catálogo, reseñas, citas y listas)
             <div>
                 <CajaBusqueda key="vacia" inicial="" className="max-w-3xl mb-4" />
-                <nav className="flex gap-2 mb-8">
+                {secciones.length > 1 && <nav className="flex gap-2 mb-8">
                     {secciones.map(({ id, label }) => (
                         <button key={id} onClick={() => setSearchParams(id === 'libros' ? {} : { ver: id }, { replace: true })}
                                 aria-pressed={id === seccion.id}
@@ -243,7 +245,7 @@ export default function Busqueda() {
                             {label}
                         </button>
                     ))}
-                </nav>
+                </nav>}
                 {secciones.filter(s => abiertas.has(s.id) || s.id === seccion.id).map(({ id, Pagina }) => (
                     <div key={id} hidden={id !== seccion.id}><Pagina /></div>
                 ))}

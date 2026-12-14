@@ -24,6 +24,10 @@ if (ES_APP) {
         window.location.href = pathname + search
     })
 
+    // Quita la pantalla de arranque (index.html) tras un momento, con un fundido
+    const splash = document.getElementById('splash')
+    if (splash) setTimeout(() => { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 300) }, 900)
+
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
-    StatusBar.setBackgroundColor({ color: '#0F1114' }).catch(() => {})
+    StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {})
 }

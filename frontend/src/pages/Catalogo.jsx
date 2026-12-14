@@ -6,9 +6,31 @@ import Portada from '../components/Portada'
 import { formatoMedia } from '../utils/notas'
 import { nombreCategoria, nombreCategoriaSlug, tituloFila } from '../utils/categorias'
 import { useTranslation } from 'react-i18next'
+import { ES_APP } from '../utils/plataforma'
+
+// En la app, centrado como el libro que estás leyendo en el inicio
+function DestacadoApp({ libro }) {
+    const { t } = useTranslation()
+    return (
+        <section className="text-center mb-10">
+            <p className="etiqueta mb-4">{t('catalogo.recomendadoHoy')}</p>
+            <Link to={`/libro/${libro.idlibro}`} className="inline-block">
+                <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} className="w-40 shadow-2xl" />
+            </Link>
+            <h2 className="text-2xl font-bold leading-tight tracking-tight text-texto mt-5">{libro.titulo}</h2>
+            <p className="text-sm text-texto-sec mt-1">
+                {[libro.nombreAutor, libro.anioPublicacion, libro.categoria && nombreCategoria(libro.categoria)].filter(Boolean).join(' · ')}
+                {libro.notaMedia != null && <span className="text-texto tabular-nums"> · ★ {formatoMedia(libro.notaMedia)}</span>}
+            </p>
+            {libro.sinopsis && <p className="text-sm text-texto-sec leading-relaxed mt-4 line-clamp-3 text-left">{libro.sinopsis}</p>}
+            <Link to={`/libro/${libro.idlibro}`} className="btn-acento w-72 max-w-full mt-5">{t('catalogo.verLibro')}</Link>
+        </section>
+    )
+}
 
 function Destacado({ libro }) {
     const { t } = useTranslation()
+    if (ES_APP) return <DestacadoApp libro={libro} />
     return (
         <section className="flex flex-col sm:flex-row gap-6 sm:gap-10 items-start mb-12">
             <Link to={`/libro/${libro.idlibro}`} className="group flex-shrink-0">
@@ -85,10 +107,10 @@ export default function Catalogo() {
             {catalogo.destacado && <Destacado libro={catalogo.destacado} />}
 
             {catalogo.categorias?.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-10">
+                <div className={`flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mb-10 ${ES_APP ? '-mx-4 px-4' : ''}`}>
                     {catalogo.categorias.map((c) => (
                         <Link key={c.slug} to={`/catalogo/categoria/${c.slug}`}
-                              className="flex-shrink-0 border border-linea hover:border-texto-ter hover:text-texto text-texto-sec text-sm px-3 py-1.5 rounded">
+                              className={`flex-shrink-0 border border-linea hover:border-texto-ter hover:text-texto text-texto-sec text-sm px-3 py-1.5 ${ES_APP ? 'rounded-full -mx-0' : 'rounded'}`}>
                             {nombreCategoriaSlug(c.slug, c.nombre)}
                         </Link>
                     ))}

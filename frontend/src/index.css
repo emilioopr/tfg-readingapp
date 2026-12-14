@@ -44,6 +44,32 @@ html.app {
 }
 /* Estilo de la app (como las apps de vídeo): títulos de sección grandes y en negrita en vez de etiquetas en mayúsculas,
    títulos de página en negrita y sin cursivas (Geist no tiene cursiva: el navegador la inclina y queda mal) */
+/* Rediseño de la app (estilo del inicio): etiquetas sin mayúsculas, botones en píldora blanca y textos vacíos a tamaño normal */
+html.app .etiqueta {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+}
+html.app .btn-acento {
+    background-image: none;
+    background-color: var(--color-texto);
+    color: var(--color-fondo);
+}
+html.app :is(.btn-acento, .btn-primario, .btn-secundario) {
+    border-radius: 9999px;
+    padding-inline: 1.25rem;
+    font-weight: 600;
+}
+html.app h2.font-serif {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 600;
+}
+html.app p.font-serif.text-texto-sec {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
 html.app h2.etiqueta {
     font-size: 1rem;
     line-height: 1.4;

@@ -22,6 +22,7 @@ import { formatoMedia } from '../utils/notas'
 import { fraseRitmo, nivelRitmo } from '../utils/ritmo'
 import { useAvisos } from '../context/AvisosContext'
 import { nombreEtiqueta } from '../utils/etiquetas'
+import { ES_APP } from '../utils/plataforma'
 import { useTranslation } from 'react-i18next'
 
 function Filtros({ opciones, activo, onCambiar }) {
@@ -172,8 +173,9 @@ export default function LibroDetalle() {
                         )}
                     </div>
 
-                    <div className="min-w-0">
-                        <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.02] tracking-tight text-texto">{libro.titulo}</h1>
+                    {/* En la app, centrado como el libro que lees en el inicio */}
+                    <div className={`min-w-0 ${ES_APP ? 'text-center' : ''}`}>
+                        <h1 className={`font-serif leading-[1.05] tracking-tight text-texto ${ES_APP ? 'text-3xl' : 'text-4xl sm:text-5xl lg:text-[3.5rem]'}`}>{libro.titulo}</h1>
                         <Link to={`/autor/${libro.idautor}`} className="inline-block text-lg text-texto-sec hover:text-acento mt-3">
                             {libro.nombreAutor}
                         </Link>
@@ -181,7 +183,7 @@ export default function LibroDetalle() {
                             <Link to={`/libro/${id}/editar`} className="block text-texto-ter hover:text-acento text-sm mt-1">{t('libro.editar')}</Link>
                         )}
 
-                        <div className="flex items-end gap-4 mt-8">
+                        <div className={`flex items-end gap-4 ${ES_APP ? 'justify-center mt-6' : 'mt-8'}`}>
                             {notaMedia != null ? (
                                 <>
                                     <span className="font-serif text-6xl leading-none text-texto">{formatoMedia(notaMedia)}</span>
@@ -198,7 +200,7 @@ export default function LibroDetalle() {
                         </div>
 
                         {usuario && (
-                            <div className="flex flex-wrap items-center gap-3 mt-8">
+                            <div className={`flex flex-wrap items-center gap-3 ${ES_APP ? 'justify-center mt-6' : 'mt-8'}`}>
                                 {estadoLibro === 'LEYENDO' ? (
                                     <button onClick={() => navigate('/')} className="btn-acento">{t('libro.actualizarProgreso')}</button>
                                 ) : (
@@ -251,7 +253,7 @@ export default function LibroDetalle() {
 
                         {libro.sinopsis && (
                             <TextoDesplegable texto={libro.sinopsis} lineas={7}
-                                              className="font-serif text-[17px] leading-[1.7] text-texto/90 max-w-[65ch] mt-10" />
+                                              className={`font-serif leading-[1.7] text-texto/90 max-w-[65ch] ${ES_APP ? 'text-[15px] text-left mt-8' : 'text-[17px] mt-10'}`} />
                         )}
                     </div>
 

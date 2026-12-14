@@ -5,6 +5,7 @@ import { useNotificaciones } from '../context/NotificacionesContext'
 import api from '../api/axios'
 import { Play, Pause, ArrowCounterClockwise, Check } from '@phosphor-icons/react'
 import { useAvisos } from '../context/AvisosContext'
+import { ES_APP } from '../utils/plataforma'
 import { useTranslation } from 'react-i18next'
 
 export default function Timer() {
@@ -181,7 +182,7 @@ export default function Timer() {
         return 0
     }
 
-    const opcion = (activa) => `btn flex-1 ${activa ? 'bg-texto text-fondo' : 'border border-linea text-texto-sec hover:text-texto'}`
+    const opcion = (activa) => `btn flex-1 ${ES_APP ? 'rounded-full' : ''} ${activa ? 'bg-texto text-fondo' : 'border border-linea text-texto-sec hover:text-texto'}`
 
     return (
         <div className="max-w-xl mx-auto">

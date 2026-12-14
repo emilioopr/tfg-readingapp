@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api from '../api/axios'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoMedia } from '../utils/notas'
+import { ES_APP } from '../utils/plataforma'
 import { useTranslation } from 'react-i18next'
 
 export function Estrellas5({ valor, activas, onElegir, tamano = 'text-3xl' }) {
@@ -113,7 +114,7 @@ export default function PuntuarLibro({ idlibro, estado, lecturaAntigua, miResena
 
     return (
         <div className="w-52 mt-4 text-center">
-            <p className="text-xs uppercase tracking-wide text-texto-sec mb-1.5">{titulo}</p>
+            <p className={`text-xs text-texto-sec mb-1.5 ${ES_APP ? 'font-semibold' : 'uppercase tracking-wide'}`}>{titulo}</p>
             <Estrellas5 valor={nota} activas={!leyendo && !guardando} onElegir={elegir} />
             {nota != null && <p className="font-serif text-texto text-lg mt-1">{formatoMedia(nota)}</p>}
             <div className="text-xs text-texto-sec mt-1.5">{detalle}</div>

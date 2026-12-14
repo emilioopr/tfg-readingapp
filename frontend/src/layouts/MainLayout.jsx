@@ -22,7 +22,7 @@ export default function MainLayout() {
     }, [pathname, tipoNavegacion])
 
     // Pasos de creación a pantalla completa, sin la barra inferior
-    const pantallaCompleta = pathname === '/clubs/nuevo'
+    const pantallaCompleta = ['/clubs/nuevo', '/crear-reto', '/crear-lista'].includes(pathname) || /^\/libro\/\d+\/resena$/.test(pathname)
 
     return (
         <div className="min-h-screen bg-fondo text-texto">

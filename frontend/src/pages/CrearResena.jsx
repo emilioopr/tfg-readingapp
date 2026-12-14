@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
-import { Lightning, X } from '@phosphor-icons/react'
+import { Lightning, CaretLeft } from '@phosphor-icons/react'
+import { TarjetaInterruptor } from '../components/Formulario'
 import Portada from '../components/Portada'
 import { fraseRitmo } from '../utils/ritmo'
 import { formatoMedia } from '../utils/notas'
@@ -121,12 +122,12 @@ export default function CrearResena() {
             if (activa >= estrella) fill = 'full'
             else if (activa >= estrella - 0.5) fill = 'half'
             return (
-                <span key={estrella} className="relative cursor-pointer text-3xl select-none" onMouseLeave={() => { if (!bloqueadoEstrellas) setHoverPuntuacion(0) }}>
+                <span key={estrella} className="relative inline-block cursor-pointer select-none" onMouseLeave={() => { if (!bloqueadoEstrellas) setHoverPuntuacion(0) }}>
           <span className="absolute inset-0 w-1/2 overflow-hidden z-10" onClick={() => handleClickEstrella(estrella, true)} onMouseEnter={() => handleHoverEstrella(estrella, true)} />
           <span className="absolute inset-0 left-1/2 w-1/2 z-10" onClick={() => handleClickEstrella(estrella, false)} onMouseEnter={() => handleHoverEstrella(estrella, false)} />
-                    {fill === 'full' && <span className="text-acento">★</span>}
-                    {fill === 'half' && <span className="relative"><span className="text-texto-ter">★</span><span className="absolute inset-0 overflow-hidden w-1/2 text-acento">★</span></span>}
-                    {fill === 'empty' && <span className="text-texto-ter">★</span>}
+                    {/* Estrella gris de base y encima la blanca recortada al 0, 50 o 100 % */}
+                    <span className="text-texto-ter">★</span>
+                    <span aria-hidden className={`absolute inset-y-0 left-0 overflow-hidden text-texto ${fill === 'full' ? 'w-full' : fill === 'half' ? 'w-1/2' : 'w-0'}`}>★</span>
         </span>
             )
         })
@@ -142,73 +143,74 @@ export default function CrearResena() {
             <button key={r} type="button" onClick={() => handleClickRayo(r)} onMouseEnter={() => handleHoverRayo(r)}
                     onMouseLeave={() => { if (!bloqueadoRitmo) setHoverRitmo(0) }}
                     aria-label={t('crearResena.ritmoAria', { r, frase: fraseRitmo(r).toLowerCase() })} aria-pressed={ritmo === r}
-                    className={`select-none px-1 py-1 rounded text-acento transition-opacity ${activo >= r ? 'opacity-100' : 'opacity-35'}`}>
+                    className={`select-none px-1 py-1 rounded transition-colors ${activo >= r ? 'text-texto' : 'text-texto-ter'}`}>
                 <Lightning size={26} weight={activo >= r ? 'fill' : 'light'} />
             </button>
         ))
     }
 
+    const claseChip = (activa) => `rounded-full border px-3.5 py-1.5 text-sm ${activa ? 'border-texto bg-texto text-fondo font-semibold' : 'border-linea text-texto-sec active:text-texto hover:text-texto'}`
+
     return (
-        <div className="max-w-3xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
-                <h1 className="font-serif text-4xl leading-none text-texto">{esEdicion ? t('crearResena.editar') : t('crearResena.escribir')}</h1>
-                <button onClick={() => navigate(-1)} className="text-texto-sec hover:text-texto" aria-label={t('comun.cerrar')}><X size={22} /></button>
+        <form onSubmit={handleSubmit} className="max-w-md mx-auto min-h-[calc(100dvh-8rem)] flex flex-col">
+            <div className="h-10 mb-6 flex items-center">
+                <button type="button" onClick={() => navigate(-1)} aria-label={t('comun.cerrar')}
+                        className="-ml-2 p-2 text-texto active:opacity-60"><CaretLeft size={24} /></button>
             </div>
-            <div className="flex gap-6">
-                {libro && (
-                    <div className="flex-shrink-0 hidden sm:block">
-                        <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} elevar={false} className="w-36" />
+            <h1 className="font-serif font-bold text-4xl leading-tight tracking-tight text-texto mb-6">{esEdicion ? t('crearResena.editar') : t('crearResena.escribir')}</h1>
+
+            {libro && (
+                <div className="flex items-center gap-4 mb-8">
+                    <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} elevar={false} className="w-20 shrink-0" />
+                    <div className="min-w-0">
+                        <p className="text-xl font-semibold text-texto leading-snug line-clamp-3">{libro.titulo}</p>
+                        <p className="text-texto-sec truncate mt-0.5">{libro.nombreAutor}</p>
                     </div>
-                )}
-                <div className="flex-1">
-                    {libro && <div className="mb-6"><h2 className="font-serif text-2xl leading-tight text-texto">{libro.titulo}</h2><p className="text-texto-sec text-sm mt-1">{libro.nombreAutor}</p></div>}
-                    {error && <p className="text-error text-sm mb-4">{error}</p>}
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div>
-                            <label className="etiqueta block mb-2">{t('crearResena.puntuacion')}</label>
-                            <div className="flex items-center gap-1">
-                                <div role="slider" tabIndex={0} aria-label="Puntuación" aria-valuemin={0.5} aria-valuemax={5} aria-valuenow={puntuacion || undefined}
-                                     aria-valuetext={puntuacion ? t('puntuar.deCinco', { nota: formatoMedia(puntuacion) }) : t('crearResena.sinPuntuar')}
-                                     onKeyDown={teclaEstrellas} className="flex items-center gap-1 rounded">{renderEstrellas()}</div>{puntuacion > 0 && <span className="ml-3 font-serif text-2xl text-texto">{formatoMedia(puntuacion)}</span>}</div>
-                        </div>
-                        <div>
-                            <label className="etiqueta block mb-2">{t('libro.ritmo')}</label>
-                            <div className="flex items-center gap-1">{renderRayos()}{ritmo > 0 && <span className="ml-3 text-texto-sec text-sm">{fraseRitmo(ritmo)}</span>}</div>
-                        </div>
-                        <div>
-                            <label className="etiqueta block mb-2">{t('libro.ambiente')}</label>
-                            <div className="flex flex-wrap gap-2">
-                                {ETIQUETAS.map((et) => (
-                                    <button key={et} type="button" onClick={() => toggleEtiqueta(et)}
-                                            aria-pressed={etiquetas.includes(et)}
-                                            className={`text-xs px-2.5 py-1 rounded ${etiquetas.includes(et) ? 'bg-texto text-fondo' : 'border border-linea text-texto-sec hover:text-texto'}`}>{nombreEtiqueta(et)}</button>
-                                ))}
-                            </div>
-                        </div>
-                        <div>
-                            <label className="etiqueta block mb-2">{t('crearResena.tuResena')}</label>
-                            <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={5}
-                                      className="campo font-serif text-[17px] leading-[1.65]" placeholder={t('puntuar.queTalSi')} />
-                        </div>
-                        <div className="flex flex-wrap gap-6">
-                            <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={esPublica} onChange={(e) => setEsPublica(e.target.checked)} className="accent-acento" />{t('crearResena.publica')}</label>
-                            <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={tieneSpoiler} onChange={(e) => setTieneSpoiler(e.target.checked)} className="accent-acento" />{t('crearResena.spoilers')}</label>
-                            {!esEdicion && (
-                                <label className="flex items-center gap-2 text-texto-sec text-sm cursor-pointer"><input type="checkbox" checked={leidoPreviamente} onChange={(e) => setLeidoPreviamente(e.target.checked)} className="accent-acento" />{t('crearResena.relectura')}</label>
-                            )}
-                        </div>
-                        <button type="submit" disabled={enviando} className="w-full btn-acento">
-                            {enviando ? t('comun.guardando') : esEdicion ? t('crearResena.guardarCambios') : t('crearResena.publicar')}
-                        </button>
-                        {!esEdicion && (
-                            <button type="button" onClick={soloPuntuar} disabled={enviando}
-                                    className="w-full -mt-3 btn-secundario">
-                                {t('crearResena.soloPuntuar')}
-                            </button>
-                        )}
-                    </form>
                 </div>
+            )}
+
+            <h2 className="text-lg font-semibold text-texto mb-2">{t('crearResena.puntuacion')}</h2>
+            <div className="flex items-center gap-1">
+                <div role="slider" tabIndex={0} aria-label={t('crearResena.puntuacion')} aria-valuemin={0.5} aria-valuemax={5} aria-valuenow={puntuacion || undefined}
+                     aria-valuetext={puntuacion ? t('puntuar.deCinco', { nota: formatoMedia(puntuacion) }) : t('crearResena.sinPuntuar')}
+                     onKeyDown={teclaEstrellas} className="flex items-center gap-1.5 rounded text-[2.5rem] leading-none">{renderEstrellas()}</div>
+                {puntuacion > 0 && <span className="ml-3 text-2xl font-bold text-texto tabular-nums">{formatoMedia(puntuacion)}</span>}
             </div>
-        </div>
+
+            <h2 className="text-lg font-semibold text-texto mt-8 mb-2">{t('libro.ritmo')}</h2>
+            <div className="flex items-center gap-1">{renderRayos()}{ritmo > 0 && <span className="ml-3 text-texto-sec text-sm">{fraseRitmo(ritmo)}</span>}</div>
+
+            <h2 className="text-lg font-semibold text-texto mt-8 mb-3">{t('libro.ambiente')}</h2>
+            <div className="flex flex-wrap gap-2">
+                {ETIQUETAS.map((et) => (
+                    <button key={et} type="button" onClick={() => toggleEtiqueta(et)} aria-pressed={etiquetas.includes(et)}
+                            className={claseChip(etiquetas.includes(et))}>{nombreEtiqueta(et)}</button>
+                ))}
+            </div>
+
+            <h2 className="text-lg font-semibold text-texto mt-8 mb-1">{t('crearResena.tuResena')} <span className="text-sm font-normal text-texto-ter">{t('comun.opcional')}</span></h2>
+            <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} aria-label={t('crearResena.tuResena')}
+                      className="campo-linea resize-none leading-relaxed" placeholder={t('puntuar.queTalSi')} />
+
+            <div className="space-y-2.5 mt-8">
+                <TarjetaInterruptor titulo={t('crearResena.publica')} activo={esPublica} onCambiar={setEsPublica}
+                                    texto={esPublica ? t('crearResena.publicaSub') : t('crearResena.privadaSub')} />
+                <TarjetaInterruptor titulo={t('crearResena.spoilers')} activo={tieneSpoiler} onCambiar={setTieneSpoiler} texto={t('crearResena.spoilersSub')} />
+                {!esEdicion && <TarjetaInterruptor titulo={t('crearResena.relectura')} activo={leidoPreviamente} onCambiar={setLeidoPreviamente} />}
+            </div>
+
+            {error && <p className="text-error text-sm mt-4">{error}</p>}
+            <div className="mt-auto pt-10 space-y-2">
+                <button type="submit" disabled={enviando} className="btn-primario w-full rounded-full py-3.5 text-base font-semibold disabled:opacity-40">
+                    {enviando ? t('comun.guardando') : esEdicion ? t('crearResena.guardarCambios') : t('crearResena.publicar')}
+                </button>
+                {!esEdicion && (
+                    <button type="button" onClick={soloPuntuar} disabled={enviando}
+                            className="w-full py-3 text-sm font-semibold text-texto-sec active:text-texto hover:text-texto disabled:opacity-40">
+                        {t('crearResena.soloPuntuar')}
+                    </button>
+                )}
+            </div>
+        </form>
     )
 }

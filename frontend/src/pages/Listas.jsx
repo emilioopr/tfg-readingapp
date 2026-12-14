@@ -8,10 +8,12 @@ import { Plus } from '@phosphor-icons/react'
 import ListaCard from '../components/ListaCard'
 import Pestanas from '../components/Pestanas'
 import { useTranslation } from 'react-i18next'
+import { ES_APP } from '../utils/plataforma'
 
 const contenido = (d) => d?.content || d || []
 
-export default function Listas() {
+// enInicio: va como pestaña del inicio, sin su cabecera (el título ya está en la barra de pestañas)
+export default function Listas({ enInicio = false }) {
     const { t } = useTranslation()
     const { usuario } = useAuth()
     const [tab, setTab] = useState('explorar')
@@ -42,14 +44,22 @@ export default function Listas() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
+            {!enInicio && <div className="flex items-center justify-between mb-6">
                 <h1 className="font-serif text-4xl leading-none text-texto">{t('listas.titulo')}</h1>
-                {usuario && (
+                {usuario && !ES_APP && (
                     <Link to="/crear-lista" className="btn-acento">
                         <Plus size={14} /> {t('listas.nueva')}
                     </Link>
                 )}
-            </div>
+            </div>}
+
+            {/* En la app, nueva lista es un botón flotante abajo a la derecha, sobre la barra inferior */}
+            {usuario && ES_APP && (
+                <Link to="/crear-lista"
+                      className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 inline-flex items-center gap-2 rounded-full bg-texto text-fondo font-semibold px-5 py-3 shadow-xl shadow-black/60 active:scale-95 transition-transform">
+                    <Plus size={18} weight="bold" /> {t('listas.nueva')}
+                </Link>
+            )}
 
             {tabs.length > 1 && (
                 <Pestanas pestanas={tabs} activa={tab} onCambiar={setTab} className="mb-8" />

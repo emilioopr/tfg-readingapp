@@ -6,15 +6,12 @@ import { useAvisos } from '../context/AvisosContext'
 import api from '../api/axios'
 import BuscadorLibro from '../components/BuscadorLibro'
 import BotonCompartir from '../components/BotonCompartir'
+import { Contador, TarjetaInterruptor } from '../components/Formulario'
 import { URL_PUBLICA } from '../utils/plataforma'
 import { useTranslation } from 'react-i18next'
 
 const BOTON = 'btn-primario w-full rounded-full py-3.5 text-base font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40'
 const TARJETA = 'w-full flex items-center justify-between gap-4 rounded-2xl bg-superficie px-5 py-4 font-semibold text-texto active:opacity-70'
-
-function Contador({ n, max }) {
-    return <p className="text-right text-xs text-texto-ter mt-1 tabular-nums"><span className="text-texto-sec">{n}</span>/{max}</p>
-}
 
 // Crear un club en dos pasos: los datos del club y, ya creado, el enlace para invitar a gente
 export default function NuevoClub() {
@@ -86,15 +83,8 @@ export default function NuevoClub() {
                     )}
 
                     <h2 className="text-lg font-semibold text-texto mt-8 mb-3">{t('nuevoClub.privacidad')}</h2>
-                    <label className="flex items-center justify-between gap-4 rounded-2xl bg-superficie p-5 cursor-pointer">
-                        <span>
-                            <span className="block text-texto">{t('nuevoClub.hacerPublico')}</span>
-                            <span className="block text-sm text-texto-sec mt-1">{esPublico ? t('nuevoClub.publicoSub') : t('nuevoClub.privadoSub')}</span>
-                        </span>
-                        <input type="checkbox" role="switch" checked={esPublico} onChange={(e) => setEsPublico(e.target.checked)} className="sr-only peer" />
-                        <span aria-hidden className="relative shrink-0 w-12 h-7 rounded-full bg-superficie-alta peer-checked:bg-texto transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-acento
-                                     after:absolute after:top-1 after:left-1 after:w-5 after:h-5 after:rounded-full after:bg-texto-sec after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-fondo" />
-                    </label>
+                    <TarjetaInterruptor titulo={t('nuevoClub.hacerPublico')} activo={esPublico} onCambiar={setEsPublico}
+                                        texto={esPublico ? t('nuevoClub.publicoSub') : t('nuevoClub.privadoSub')} />
 
                     {error && <p className="text-error text-sm mt-4">{error}</p>}
                     <div className="mt-auto pt-10">

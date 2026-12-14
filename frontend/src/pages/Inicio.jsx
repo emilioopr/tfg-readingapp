@@ -175,7 +175,7 @@ export default function Inicio() {
 
     return (
         <div>
-            <section className={`relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 sm:pt-2 pb-6 sm:pb-12 mb-2 sm:mb-4 ${ES_APP ? '-mt-6 pt-4' : 'pt-1'}`}>
+            <section className={`relative isolate -mx-4 sm:-mx-6 px-4 sm:px-6 sm:pt-2 ${pestana === 'libros' ? 'pb-6 sm:pb-12 mb-2 sm:mb-4' : ''} ${ES_APP ? '-mt-6 pt-4' : 'pt-1'}`}>
                 <div className="relative flex items-center justify-between mb-4 sm:mb-8">
                     {!ES_APP && <p className="text-sm text-texto-sec">{t('inicio.hola', { nombre: usuario.nombre })}</p>}
                     {/* En la app no hay barra superior: la campana vive aquí */}
@@ -414,9 +414,9 @@ export default function Inicio() {
             </section>
 
             {pestana === 'resenas' ? <div className="[&_h1]:hidden"><Resenas /></div>
-            : pestana === 'listas' ? <div className="[&_h1]:hidden"><Listas /></div>
+            : pestana === 'listas' ? <Listas enInicio />
             : pestana === 'citas' ? <div className="[&_h1]:hidden"><Citas /></div>
-            : pestana === 'retos' ? <div className="[&_h1]:hidden"><Retos /></div>
+            : pestana === 'retos' ? <Retos enInicio />
             : (
                 <>
                     {librosPopulares.length > 0 && <FilaLibros titulo={t('inicio.populares')} libros={librosPopulares} verTodo="/catalogo" />}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { Check } from '@phosphor-icons/react'
+import { Check, Plus } from '@phosphor-icons/react'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import Pestanas from '../components/Pestanas'
@@ -8,6 +8,7 @@ import { Sello } from '../components/Racha'
 import { useAvisos } from '../context/AvisosContext'
 import { formatoProgreso } from '../utils/retos'
 import { useTranslation } from 'react-i18next'
+import { ES_APP } from '../utils/plataforma'
 
 
 function BarraProgreso({ porcentaje = 0 }) {
@@ -122,7 +123,8 @@ function TarjetaExplorar({ reto, onUnirse }) {
     )
 }
 
-export default function Retos() {
+// enInicio: va como pestaña del inicio, sin su cabecera (el título ya está en la barra de pestañas)
+export default function Retos({ enInicio = false }) {
     const { avisar, confirmar, avisarCarga } = useAvisos()
     const { t, i18n } = useTranslation()
     const { usuario } = useAuth()
@@ -195,10 +197,18 @@ export default function Retos() {
 
     return (
         <div className="max-w-3xl mx-auto">
-            <div className="flex items-end justify-between gap-4 mb-6">
+            {!enInicio && <div className="flex items-end justify-between gap-4 mb-6">
                 <h1 className="font-serif text-4xl leading-none text-texto">{t('retos.titulo')}</h1>
-                <Link to="/crear-reto" className="btn-acento">{t('retos.nuevo')}</Link>
-            </div>
+                {!ES_APP && <Link to="/crear-reto" className="btn-acento">{t('retos.nuevo')}</Link>}
+            </div>}
+
+            {/* En la app, nuevo reto es un botón flotante abajo a la derecha, sobre la barra inferior */}
+            {ES_APP && (
+                <Link to="/crear-reto"
+                      className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 inline-flex items-center gap-2 rounded-full bg-texto text-fondo font-semibold px-5 py-3 shadow-xl shadow-black/60 active:scale-95 transition-transform">
+                    <Plus size={18} weight="bold" /> {t('retos.nuevo')}
+                </Link>
+            )}
 
             <Pestanas pestanas={tabs} activa={tab} onCambiar={setTab} className="mb-4" />
 

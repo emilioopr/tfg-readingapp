@@ -943,6 +943,9 @@
         "sinPuntuar": "Sin puntuar",
         "tuResena": "Tu reseña",
         "publica": "Pública",
+        "publicaSub": "La verán otros lectores en la ficha del libro.",
+        "privadaSub": "Solo la ves tú.",
+        "spoilersSub": "El texto queda oculto hasta que alguien decida verlo.",
         "spoilers": "Spoilers",
         "relectura": "Relectura",
         "guardarCambios": "Guardar cambios",
@@ -968,7 +971,17 @@
         "modalidad": "Modalidad",
         "meta": "Meta ({{unidad}})",
         "metaPlaceholder": "Ej: 5",
-        "fechaLimite": "Fecha límite"
+        "fechaLimite": "Fecha límite",
+        "nuevo": "Nuevo reto",
+        "queQuieres": "¿Qué quieres conseguir?",
+        "cuantos": "¿Cuál es tu meta?",
+        "menos": "Menos",
+        "mas": "Más",
+        "finMes": "Fin de mes",
+        "tresMeses": "En 3 meses",
+        "finAnio": "Fin de año",
+        "detalles": "Detalles",
+        "resumen": "{{meta}} {{unidad}} antes del {{fecha}}"
     },
     "resenaDetalle": {
         "yaNoEsta": "Esta reseña ya no está aquí.",
@@ -1049,8 +1062,11 @@
         "nombre": "Nombre",
         "nombrePlaceholder": "Ej: Favoritos de fantasía",
         "descripcion": "Descripción",
-        "descripcionPlaceholder": "Descripción opcional…",
         "publica": "Lista pública",
+        "descripcionPlaceholderNuevo": "De qué va esta lista, por qué la haces…",
+        "publicaSub": "Aparece en tu perfil y cualquiera puede verla.",
+        "privadaSub": "Solo la ves tú.",
+        "despuesLibros": "Después de crearla podrás añadirle libros.",
         "crear": "Crear lista"
     },
     "anotar": {

@@ -943,6 +943,9 @@
         "sinPuntuar": "Not rated",
         "tuResena": "Your review",
         "publica": "Public",
+        "publicaSub": "Other readers will see it on the book's page.",
+        "privadaSub": "Only you can see it.",
+        "spoilersSub": "The text stays hidden until someone chooses to see it.",
         "spoilers": "Spoilers",
         "relectura": "Reread",
         "guardarCambios": "Save changes",
@@ -968,7 +971,17 @@
         "modalidad": "Mode",
         "meta": "Goal ({{unidad}})",
         "metaPlaceholder": "E.g. 5",
-        "fechaLimite": "Deadline"
+        "fechaLimite": "Deadline",
+        "nuevo": "New challenge",
+        "queQuieres": "What do you want to achieve?",
+        "cuantos": "What's your goal?",
+        "menos": "Less",
+        "mas": "More",
+        "finMes": "End of month",
+        "tresMeses": "In 3 months",
+        "finAnio": "End of year",
+        "detalles": "Details",
+        "resumen": "{{meta}} {{unidad}} by {{fecha}}"
     },
     "resenaDetalle": {
         "yaNoEsta": "This review isn't here any more.",
@@ -1049,8 +1062,11 @@
         "nombre": "Name",
         "nombrePlaceholder": "E.g. Fantasy favourites",
         "descripcion": "Description",
-        "descripcionPlaceholder": "Optional description…",
         "publica": "Public list",
+        "descripcionPlaceholderNuevo": "What this list is about, why you're making it…",
+        "publicaSub": "It shows on your profile and anyone can see it.",
+        "privadaSub": "Only you can see it.",
+        "despuesLibros": "Once it's created you can add books to it.",
         "crear": "Create list"
     },
     "anotar": {

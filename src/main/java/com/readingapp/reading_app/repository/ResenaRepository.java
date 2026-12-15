@@ -19,6 +19,7 @@ public interface ResenaRepository extends JpaRepository<Resena, Long> {
     Page<Resena> findByEsPublicaTrue(Pageable pageable);
     Optional<Resena> findByUsuarioIdusuarioAndLibroIdlibro(Long idusuario, Long idlibro);
     long countByUsuarioIdusuarioAndLibroIdlibro(Long idusuario, Long idlibro);
+    Optional<Resena> findFirstByUsuarioIdusuarioAndLibroIdlibroAndEsPublicaTrueOrderByFechaCreacionDesc(Long idusuario, Long idlibro);
     long countByUsuarioIdusuario(Long idusuario);
     long countByUsuarioIdusuarioAndEsPublicaTrue(Long idusuario);
 

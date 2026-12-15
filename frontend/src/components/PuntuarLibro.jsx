@@ -37,7 +37,7 @@ export function Estrellas5({ valor, activas, onElegir, tamano = 'text-3xl' }) {
                         )}
                         <span className="text-texto-ter">★</span>
                         {fill !== 'empty' && (
-                            <span className={`absolute inset-0 overflow-hidden text-acento ${fill === 'half' ? 'w-1/2' : ''}`}>★</span>
+                            <span className={`absolute inset-0 overflow-hidden ${ES_APP ? 'text-texto' : 'text-acento'} ${fill === 'half' ? 'w-1/2' : ''}`}>★</span>
                         )}
                     </span>
                 )

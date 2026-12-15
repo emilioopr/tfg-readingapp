@@ -8,6 +8,7 @@ import BotonDenunciar from './BotonDenunciar'
 import BotonTarjeta from './BotonTarjeta'
 import { useAvisos } from '../context/AvisosContext'
 import { useTranslation, Trans } from 'react-i18next'
+import { ES_APP } from '../utils/plataforma'
 
 export default function TarjetaCita({ cita, esMia, onGuardar }) {
     const { avisar } = useAvisos()
@@ -27,7 +28,7 @@ export default function TarjetaCita({ cita, esMia, onGuardar }) {
     return (
         <article className="break-inside-avoid mb-10 pb-8 border-b border-linea">
             <SpoilerOculto activo={cita.tieneSpoiler && !esMia}>
-                <blockquote className="font-serif italic text-texto text-[1.4rem] leading-[1.6] whitespace-pre-line">
+                <blockquote className={`font-serif italic text-texto whitespace-pre-line ${ES_APP ? 'text-[1.0625rem] leading-relaxed' : 'text-[1.4rem] leading-[1.6]'}`}>
                     {cita.texto}
                 </blockquote>
             </SpoilerOculto>

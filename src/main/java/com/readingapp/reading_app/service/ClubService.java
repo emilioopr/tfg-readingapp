@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
@@ -32,6 +33,8 @@ public class ClubService {
     private final UsuarioRepository usuarioRepository;
     private final LibroRepository libroRepository;
     private final SeguimientoRepository seguimientoRepository;
+    private final ResenaRepository resenaRepository;
+    private final ValoracionRepository valoracionRepository;
     private final NotificacionService notificacionService;
     private final SecureRandom aleatorio = new SecureRandom();
 
@@ -90,12 +93,20 @@ public class ClubService {
     public ClubDTO.SocialLibro socialDeLibro(Long idusuario, Long idlibro) {
         List<ClubDTO.AmigoLector> amigos = idusuario == null ? List.of()
                 : seguimientoRepository.findUltimosDeSeguidosParaLibro(idusuario, idlibro).stream()
-                .map(s -> ClubDTO.AmigoLector.builder()
-                        .idusuario(s.getUsuario().getIdusuario())
-                        .nombre(s.getUsuario().getNombre())
-                        .avatar(s.getUsuario().getAvatar())
-                        .estado(s.getEstado().name())
-                        .build())
+                .map(s -> {
+                    Long id = s.getUsuario().getIdusuario();
+                    Resena resena = resenaRepository.findFirstByUsuarioIdusuarioAndLibroIdlibroAndEsPublicaTrueOrderByFechaCreacionDesc(id, idlibro).orElse(null);
+                    BigDecimal nota = resena != null ? resena.getPuntuacion()
+                            : valoracionRepository.findByUsuarioIdusuarioAndLibroIdlibro(id, idlibro).map(Valoracion::getPuntuacion).orElse(null);
+                    return ClubDTO.AmigoLector.builder()
+                            .idusuario(id)
+                            .nombre(s.getUsuario().getNombre())
+                            .avatar(s.getUsuario().getAvatar())
+                            .estado(s.getEstado().name())
+                            .nota(nota)
+                            .idresena(resena != null ? resena.getIdresena() : null)
+                            .build();
+                })
                 .toList();
         List<ClubDTO.Resumen> clubs = lecturaRepository.findActualesDeLibro(idlibro).stream()
                 .map(LecturaClub::getClub)

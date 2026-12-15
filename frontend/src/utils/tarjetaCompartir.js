@@ -5,7 +5,7 @@ const ANCHO = 1080
 const ALTO = 1920
 const MARGEN = 96
 const FUENTE = '"Geist Variable", system-ui, sans-serif'
-const COLOR = { fondo: '#0F1114', superficie: '#1F232A', estrellaVacia: '#3A404A', texto: '#EEF0F3', sec: '#9AA1AC', ter: '#626A75', acento: '#5EE6C7' }
+const COLOR = { fondo: '#000000', superficie: '#1F232A', estrellaVacia: '#2A2F37', texto: '#EEF0F3', sec: '#9AA1AC', ter: '#626A75' }
 const AURORA = ['#3DDC97', '#4FD8E0', '#8B7CFF']
 
 function cargarImagen(src) {
@@ -117,7 +117,7 @@ function dibujarEstrellas(ctx, nota, y) {
         ctx.fillStyle = COLOR.estrellaVacia
         ctx.fill()
         ctx.clip()
-        ctx.fillStyle = COLOR.acento
+        ctx.fillStyle = COLOR.texto
         ctx.fillRect(x, y, tam * relleno, tam)
         ctx.restore()
         x += tam + hueco
@@ -142,7 +142,7 @@ export async function generarTarjeta({ tipo, idlibro, titulo, autor, texto, nota
     ctx.textBaseline = 'alphabetic'
 
     // Marca
-    ctx.font = `600 44px ${FUENTE}`
+    ctx.font = `700 44px ${FUENTE}`
     const anchoMarca = ctx.measureText('Bookmark').width
     const xMarca = (ANCHO - anchoMarca - (icono ? 64 : 0)) / 2
     if (icono) ctx.drawImage(icono, xMarca, 96, 48, 48)
@@ -180,7 +180,7 @@ function dibujarContenido(ctx, { tipo, titulo, autor, texto, nota, etiqueta }, y
     ctx.textAlign = 'center'
     const anchoTexto = ANCHO - MARGEN * 2
     if (tipo === 'cita') {
-        ctx.fillStyle = COLOR.acento
+        ctx.fillStyle = COLOR.texto
         ctx.font = `700 120px ${FUENTE}`
         ctx.fillText('“', ANCHO / 2, y + 90)
         y += 120
@@ -194,11 +194,9 @@ function dibujarContenido(ctx, { tipo, titulo, autor, texto, nota, etiqueta }, y
     }
     {
         if (etiqueta) {
-            ctx.fillStyle = COLOR.acento
-            ctx.font = `600 34px ${FUENTE}`
-            ctx.letterSpacing = '6px'
-            ctx.fillText(etiqueta.toUpperCase(), ANCHO / 2, y)
-            ctx.letterSpacing = '0px'
+            ctx.fillStyle = COLOR.sec
+            ctx.font = `600 36px ${FUENTE}`
+            ctx.fillText(etiqueta, ANCHO / 2, y)
             y += 50
         }
         ctx.fillStyle = COLOR.texto

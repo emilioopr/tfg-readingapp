@@ -1,4 +1,9 @@
-export default function Estrellas({ puntuacion }) {
+import { ES_APP } from '../utils/plataforma'
+
+// En la app las estrellas van en blanco
+const COLOR = ES_APP ? 'text-texto' : 'text-acento'
+
+export default function Estrellas({ puntuacion, tamano = 'text-lg' }) {
     return (
         <span className="inline-flex items-center">
       {[1, 2, 3, 4, 5].map((estrella) => {
@@ -7,13 +12,13 @@ export default function Estrellas({ puntuacion }) {
           else if (puntuacion >= estrella - 0.5) fill = 'half'
 
           return (
-              <span key={estrella} className="text-lg leading-none" style={{ width: '1.2em', display: 'inline-block', position: 'relative' }}>
+              <span key={estrella} className={`${tamano} leading-none`} style={{ width: '1.2em', display: 'inline-block', position: 'relative' }}>
             <span className="text-linea" style={{ position: 'absolute', left: 0, top: 0 }}>★</span>
                   {fill === 'full' && (
-                      <span className="text-acento" style={{ position: 'absolute', left: 0, top: 0 }}>★</span>
+                      <span className={COLOR} style={{ position: 'absolute', left: 0, top: 0 }}>★</span>
                   )}
                   {fill === 'half' && (
-                      <span className="text-acento" style={{ position: 'absolute', left: 0, top: 0, overflow: 'hidden', width: '0.45em' }}>★</span>
+                      <span className={COLOR} style={{ position: 'absolute', left: 0, top: 0, overflow: 'hidden', width: '0.45em' }}>★</span>
                   )}
                   <span style={{ visibility: 'hidden' }}>★</span>
           </span>

@@ -13,8 +13,8 @@ import { Star, PaperPlaneTilt, ListPlus, Lightning, Check } from '@phosphor-icon
 import GuardarEnListaModal from '../components/GuardarEnListaModal'
 import EdicionesModal from '../components/EdicionesModal'
 import BotonCompartir from '../components/BotonCompartir'
-import BotonTarjeta from '../components/BotonTarjeta'
 import LibroEnComunidad from '../components/LibroEnComunidad'
+import AmigosDelLibro from '../components/AmigosDelLibro'
 import BotonDenunciar from '../components/BotonDenunciar'
 import Pestanas from '../components/Pestanas'
 import TextoDesplegable from '../components/TextoDesplegable'
@@ -40,6 +40,36 @@ function Filtros({ opciones, activo, onCambiar }) {
 }
 
 const contenido = (d) => d?.content || d || []
+
+// App: sinopsis recortada y, al desplegar, el resto con la ficha del libro debajo
+function SinopsisYFicha({ sinopsis, ficha }) {
+    const { t } = useTranslation()
+    const [abierto, setAbierto] = useState(false)
+    return (
+        <div className="text-left mt-8">
+            {sinopsis && (
+                <p className="font-serif text-[15px] leading-[1.7] text-texto/90 whitespace-pre-line"
+                   style={abierto ? undefined : { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 5, overflow: 'hidden' }}>{sinopsis}</p>
+            )}
+            {(abierto || !sinopsis) && ficha.length > 0 && (
+                <dl className={`grid grid-cols-2 gap-x-6 gap-y-3 text-sm ${sinopsis ? 'mt-6 pt-6 border-t border-linea' : ''}`}>
+                    {ficha.map(([nombre, valor]) => (
+                        <div key={nombre} className="min-w-0">
+                            <dt className="text-texto-ter text-xs">{nombre}</dt>
+                            <dd className="text-texto mt-0.5 break-words">{valor}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+            {sinopsis && (
+                <button onClick={() => setAbierto(!abierto)} aria-expanded={abierto}
+                        className="text-sm font-semibold text-texto-sec active:text-texto mt-3">
+                    {abierto ? t('comun.verMenos') : t('comun.verMas')}
+                </button>
+            )}
+        </div>
+    )
+}
 
 export default function LibroDetalle() {
     const { avisar, confirmar } = useAvisos()
@@ -167,7 +197,7 @@ export default function LibroDetalle() {
                     <div className="flex flex-col items-center md:items-start">
                         <Portada src={miLectura?.portadaLibro || libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro}
                                  elevar={false} className="w-44 md:w-full" />
-                        {usuario && (
+                        {usuario && !ES_APP && (
                             <PuntuarLibro idlibro={id} estado={estadoLibro} lecturaAntigua={lecturaAntigua} miResena={miResena}
                                           onCambio={() => { cargarLibro(); cargarEstado(); cargarMisResenas(); cargarResenas() }} />
                         )}
@@ -186,9 +216,9 @@ export default function LibroDetalle() {
                         <div className={`flex items-end gap-4 ${ES_APP ? 'justify-center mt-6' : 'mt-8'}`}>
                             {notaMedia != null ? (
                                 <>
-                                    <span className="font-serif text-6xl leading-none text-texto">{formatoMedia(notaMedia)}</span>
+                                    <span className={`font-serif leading-none text-texto ${ES_APP ? 'text-5xl' : 'text-6xl'}`}>{formatoMedia(notaMedia)}</span>
                                     <div className="pb-1">
-                                        <Estrellas puntuacion={notaMedia} />
+                                        <Estrellas puntuacion={notaMedia} tamano={ES_APP ? 'text-2xl' : undefined} />
                                         <p className="text-texto-sec text-xs mt-1">
                                             {t('libro.valoraciones', { count: libro.numValoraciones })}
                                         </p>
@@ -211,6 +241,9 @@ export default function LibroDetalle() {
                                 {!estadoLibro && (
                                     <button onClick={agregarAWishlist} className="btn-secundario">{t('libro.quieroLeer')}</button>
                                 )}
+                                {ES_APP && estadoLibro === 'LEIDO' && !miResena && (
+                                    <Link to={`/libro/${id}/resena`} className="btn-secundario">{t('puntuar.escribirResena')}</Link>
+                                )}
                                 {estadoLibro === 'PENDIENTE' && (
                                     <span className="text-texto-sec text-sm flex items-center gap-1.5"><Check size={14} /> {t('libro.enPila')}</span>
                                 )}
@@ -231,10 +264,6 @@ export default function LibroDetalle() {
                                         <ListPlus size={22} />
                                     </button>
                                     <BotonCompartir titulo={t('libro.compartirTitulo', { titulo: libro.titulo, autor: libro.nombreAutor })} />
-                                    {estadoLibro === 'LEIDO' && (
-                                        <BotonTarjeta archivo="bookmark-terminado.png"
-                                                      datos={{ tipo: 'terminado', etiqueta: t('tarjeta.terminado'), idlibro: parseInt(id), titulo: libro.titulo, autor: libro.nombreAutor, usuario: usuario?.nombre }} />
-                                    )}
                                 </span>
                             </div>
                         )}
@@ -251,13 +280,14 @@ export default function LibroDetalle() {
                             </p>
                         )}
 
-                        {libro.sinopsis && (
+                        {ES_APP && (libro.sinopsis || ficha.length > 0) && <SinopsisYFicha sinopsis={libro.sinopsis} ficha={ficha} />}
+                        {!ES_APP && libro.sinopsis && (
                             <TextoDesplegable texto={libro.sinopsis} lineas={7}
                                               className={`font-serif leading-[1.7] text-texto/90 max-w-[65ch] ${ES_APP ? 'text-[15px] text-left mt-8' : 'text-[17px] mt-10'}`} />
                         )}
                     </div>
 
-                    {ficha.length > 0 && (
+                    {!ES_APP && ficha.length > 0 && (
                         <aside className="md:col-start-2 lg:col-start-3 lg:border-l lg:border-linea lg:pl-8">
                             <h2 className="etiqueta mb-4">{t('libro.ficha')}</h2>
                             <dl className="space-y-3 text-sm">
@@ -274,7 +304,6 @@ export default function LibroDetalle() {
             </section>
 
             <div className="max-w-6xl mx-auto">
-                <LibroEnComunidad libro={libro} />
                 {libro.numValoraciones > 0 && (
                     <section className="border-t border-linea pt-8 mb-12">
                         <div className="flex flex-col items-center">
@@ -338,6 +367,8 @@ export default function LibroDetalle() {
                     </section>
                 )}
 
+                {usuario && <AmigosDelLibro idlibro={libro.idlibro} />}
+                <LibroEnComunidad libro={libro} />
                 <Pestanas activa={tabPrincipal} onCambiar={setTabPrincipal} className="mb-6"
                           pestanas={[{ key: 'resenas', label: t('comun.resenas') }, { key: 'anotaciones', label: t('comun.anotaciones') }]} />
 

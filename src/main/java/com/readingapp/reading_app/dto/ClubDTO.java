@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -91,6 +92,9 @@ public class ClubDTO {
         private String nombre;
         private String avatar;
         private String estado;
+        // Su nota del libro (de su reseña pública o de su valoración), o null si no lo ha puntuado
+        private BigDecimal nota;
+        private Long idresena;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder

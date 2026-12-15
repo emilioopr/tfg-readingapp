@@ -321,7 +321,11 @@
         "yMas": "and {{n}} more",
         "clubsLeyendo": "Clubs reading it",
         "estasDentro": " · You're a member",
-        "masDe": "More by {{autor}}"
+        "masDe": "More by {{autor}}",
+        "entreAmigos": "Among your friends",
+        "mediaAmigos_one": "★ {{nota}} · {{count}} rating",
+        "mediaAmigos_other": "★ {{nota}} average · {{count}} ratings",
+        "corto": {"LEIDO": "Read", "LEYENDO": "Reading", "PENDIENTE": "Want to read", "ABANDONADO": "Dropped"}
     },
     "moderacion": {
         "motivo": {
@@ -1253,7 +1257,8 @@
         "vistaPrevia": "Image preview",
         "generando": "Creating the image…",
         "resena": "My review",
-        "terminado": "Just finished"
+        "terminado": "Just finished",
+        "recienPublicada": "Review published. Share it?"
     },
     "logros": {
         "titulo": "Achievements",

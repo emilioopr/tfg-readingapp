@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Estrellas from '../components/Estrellas'
 import api from '../api/axios'
@@ -25,6 +25,8 @@ export default function ResenaDetalle() {
     const [loading, setLoading] = useState(true)
     const [eliminada, setEliminada] = useState(false)
     const navigate = useNavigate()
+    // Recién publicada desde Escribir reseña: se abre directamente la imagen para compartir
+    const recienPublicada = !!useLocation().state?.compartir
 
     const cargarResena = useCallback(async () => {
         try {
@@ -139,7 +141,14 @@ export default function ResenaDetalle() {
                     </div>
                 )}
 
-                <div className="flex items-center justify-between mt-10 pt-5 border-t border-linea text-sm">
+                {(resena.esPublica || usuario?.id === resena.idusuario) && (
+                    <BotonTarjeta conTexto className="btn-secundario w-full justify-center mt-10" tamIcono={18} archivo="bookmark-resena.png"
+                                  abrirAlInicio={recienPublicada} titulo={recienPublicada ? t('tarjeta.recienPublicada') : undefined}
+                                  datos={{ tipo: 'resena', etiqueta: t('tarjeta.resena'), idlibro: resena.idlibro, titulo: resena.tituloLibro,
+                                           nota: Number(resena.puntuacion) || 0, usuario: resena.nombreUsuario }} />
+                )}
+
+                <div className="flex items-center justify-between mt-6 pt-5 border-t border-linea text-sm">
                     <div className="flex items-center gap-4">
                         {usuario && resena.idusuario !== usuario.id ? (
                             <button onClick={toggleLike} aria-label={liked ? t('comun.quitarMeGusta') : t('comun.meGusta')}
@@ -155,11 +164,6 @@ export default function ResenaDetalle() {
                         )}
                         {resena.esPublica && (
                             <BotonCompartir titulo={`Reseña de ${resena.tituloLibro}`} conTexto className="text-texto-sec hover:text-texto" />
-                        )}
-                        {(resena.esPublica || usuario?.id === resena.idusuario) && (
-                            <BotonTarjeta conTexto className="text-texto-sec hover:text-texto" archivo="bookmark-resena.png"
-                                          datos={{ tipo: 'resena', etiqueta: t('tarjeta.resena'), idlibro: resena.idlibro, titulo: resena.tituloLibro,
-                                                   nota: Number(resena.puntuacion) || 0, texto: resena.texto, usuario: resena.nombreUsuario }} />
                         )}
                         <span className="text-xs text-texto-ter">{resena.esPublica ? t('comun.publica') : t('comun.privada')}</span>
                     </div>

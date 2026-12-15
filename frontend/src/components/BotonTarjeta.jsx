@@ -15,9 +15,9 @@ const aBase64 = (blob) => new Promise((resolve, reject) => {
 })
 
 /** Botón que genera una imagen vertical (historias de Instagram) y deja compartirla o descargarla. */
-export default function BotonTarjeta({ datos, archivo = 'bookmark.png', className = 'hover:text-texto', conTexto = false, tamIcono }) {
+export default function BotonTarjeta({ datos, archivo = 'bookmark.png', className = 'hover:text-texto', conTexto = false, tamIcono, abrirAlInicio = false, titulo }) {
     const { t } = useTranslation()
-    const [abierto, setAbierto] = useState(false)
+    const [abierto, setAbierto] = useState(abrirAlInicio)
     const [imagen, setImagen] = useState(null)
     const [error, setError] = useState(false)
 
@@ -62,7 +62,7 @@ export default function BotonTarjeta({ datos, archivo = 'bookmark.png', classNam
                 {conTexto && <span>{t('tarjeta.boton')}</span>}
             </button>
             {abierto && (
-                <Dialogo titulo={t('tarjeta.titulo')} onCerrar={() => setAbierto(false)}
+                <Dialogo titulo={titulo || t('tarjeta.titulo')} onCerrar={() => setAbierto(false)}
                          acciones={<>
                              <button onClick={() => setAbierto(false)} className="btn-texto px-2">{t('comun.cerrar')}</button>
                              {imagen && !ES_APP && <a href={imagen.url} download={archivo} className={puedeCompartir ? 'btn-texto px-2' : 'btn-acento'}>{t('tarjeta.descargar')}</a>}

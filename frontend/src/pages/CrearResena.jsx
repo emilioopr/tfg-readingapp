@@ -8,6 +8,7 @@ import { fraseRitmo } from '../utils/ritmo'
 import { formatoMedia } from '../utils/notas'
 import { ETIQUETAS, nombreEtiqueta } from '../utils/etiquetas'
 import { useAvisos } from '../context/AvisosContext'
+import { useAuth } from '../context/AuthContext'
 import { useTranslation } from 'react-i18next'
 
 export default function CrearResena() {
@@ -19,6 +20,8 @@ export default function CrearResena() {
     const esEdicion = !!idresena
     const navigate = useNavigate()
     const [libro, setLibro] = useState(null)
+    const { usuario } = useAuth()
+    const [lectura, setLectura] = useState(null)
     const [texto, setTexto] = useState('')
     const [puntuacion, setPuntuacion] = useState(0)
     const [hoverPuntuacion, setHoverPuntuacion] = useState(0)
@@ -65,6 +68,13 @@ export default function CrearResena() {
     }, [idlibro])
 
     useEffect(() => { cargarLibro() }, [cargarLibro, idlibro])
+    // Tu última lectura del libro, para enseñar la edición que leíste
+    useEffect(() => {
+        if (!usuario) return
+        api.get(`/seguimientos/usuario/${usuario.id}/libro/${idlibro}`).then(res => setLectura((res.data || []).at(-1) || null)).catch(() => {})
+    }, [usuario, idlibro])
+    const datosEdicion = lectura && [lectura.idExternoEdicion && lectura.editorialEdicion, lectura.idExternoEdicion && lectura.anioEdicion,
+        lectura.totalPaginas && t('comun.pags', { n: lectura.totalPaginas })].filter(Boolean).join(' · ')
     useEffect(() => { if (esEdicion) cargarResena(); else cargarValoracion() }, [cargarResena, cargarValoracion, esEdicion, idresena])
 
     const soloPuntuar = async () => {
@@ -91,8 +101,8 @@ export default function CrearResena() {
                 await api.put(`/resenas/${idresena}`, { texto, puntuacion, ritmo, etiquetas, esPublica, tieneSpoiler })
                 navigate(`/resena/${idresena}`)
             } else {
-                await api.post('/resenas', { texto, puntuacion, ritmo, etiquetas, esPublica, tieneSpoiler, leidopreviamente: leidoPreviamente, idlibro: parseInt(idlibro) })
-                navigate(`/libro/${idlibro}`)
+                const res = await api.post('/resenas', { texto, puntuacion, ritmo, etiquetas, esPublica, tieneSpoiler, leidopreviamente: leidoPreviamente, idlibro: parseInt(idlibro) })
+                navigate(`/resena/${res.data.idresena}`, { replace: true, state: { compartir: true } })
             }
         } catch (err) { setError(err.response?.data?.mensaje || (esEdicion ? t('crearResena.errorActualizar') : t('crearResena.errorCrear'))); setEnviando(false) }
     }
@@ -161,10 +171,11 @@ export default function CrearResena() {
 
             {libro && (
                 <div className="flex items-center gap-4 mb-8">
-                    <Portada src={libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} elevar={false} className="w-20 shrink-0" />
+                    <Portada src={lectura?.portadaLibro || libro.portada} titulo={libro.titulo} autor={libro.nombreAutor} id={libro.idlibro} elevar={false} className="w-20 shrink-0" />
                     <div className="min-w-0">
                         <p className="text-xl font-semibold text-texto leading-snug line-clamp-3">{libro.titulo}</p>
                         <p className="text-texto-sec truncate mt-0.5">{libro.nombreAutor}</p>
+                        {datosEdicion && <p className="text-sm text-texto-ter mt-1">{datosEdicion}</p>}
                     </div>
                 </div>
             )}

@@ -321,7 +321,11 @@
         "yMas": "y {{n}} más",
         "clubsLeyendo": "Clubs que lo están leyendo",
         "estasDentro": " · Estás dentro",
-        "masDe": "Más de {{autor}}"
+        "masDe": "Más de {{autor}}",
+        "entreAmigos": "Entre tus amigos",
+        "mediaAmigos_one": "★ {{nota}} · {{count}} nota",
+        "mediaAmigos_other": "★ {{nota}} de media · {{count}} notas",
+        "corto": {"LEIDO": "Leído", "LEYENDO": "Leyendo", "PENDIENTE": "Pendiente", "ABANDONADO": "Lo dejó"}
     },
     "moderacion": {
         "motivo": {
@@ -1253,7 +1257,8 @@
         "vistaPrevia": "Vista previa de la imagen",
         "generando": "Creando la imagen…",
         "resena": "Mi reseña",
-        "terminado": "He terminado"
+        "terminado": "He terminado",
+        "recienPublicada": "Reseña publicada. ¿La compartes?"
     },
     "logros": {
         "titulo": "Logros",

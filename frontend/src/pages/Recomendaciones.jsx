@@ -79,32 +79,37 @@ function Modal({ titulo, onClose, children }) {
     )
 }
 
+// Bocadillo de chat: el mensaje arriba y el libro recomendado dentro, como la vista previa de un enlace.
+// Los tuyos en blanco a la derecha y los suyos en gris a la izquierda, con el piquito en la esquina de abajo
 function Tarjeta({ m, esMio, estado, onQuieroLeer }) {
     const { t } = useTranslation()
+    const hora = new Date(m.fecha).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
     return (
-        <div className={`w-80 max-w-[88%] rounded p-3.5 border ${esMio ? 'bg-acento-suave/70 border-acento-suave' : 'bg-superficie border-linea'}`}>
-            <Link to={`/libro/${m.idlibro}`} className="group flex gap-3">
-                <Portada src={m.portadaLibro} titulo={m.tituloLibro} autor={m.nombreAutorLibro} id={m.idlibro} className="w-16 flex-shrink-0" />
-                <div className="min-w-0 py-0.5">
-                    <p className="etiqueta mb-1">{esMio ? t('recos.recomendaste') : t('recos.teRecomienda')}</p>
-                    <p className="font-serif text-lg text-texto leading-snug line-clamp-2 group-hover:text-acento">{m.tituloLibro}</p>
-                    {m.nombreAutorLibro && <p className="text-texto-sec text-xs mt-0.5 truncate">{m.nombreAutorLibro}</p>}
+        <div className={`relative w-72 max-w-[85%] rounded-[22px] p-2 pb-1.5
+            after:absolute after:bottom-0 after:w-4 after:h-4
+            ${esMio
+                ? 'bg-texto text-fondo rounded-br-md after:-right-1.5 after:bg-texto after:[clip-path:polygon(0_0,0_100%,100%_100%)]'
+                : 'bg-superficie-alta text-texto rounded-bl-md after:-left-1.5 after:bg-superficie-alta after:[clip-path:polygon(100%_0,0_100%,100%_100%)]'}`}>
+            {m.mensaje && <p className="px-2.5 pt-1 pb-2 text-[15px] leading-snug whitespace-pre-line">{m.mensaje}</p>}
+            <Link to={`/libro/${m.idlibro}`} className={`flex gap-3 rounded-2xl p-2 active:opacity-70 ${esMio ? 'bg-black/[0.07]' : 'bg-black/25'}`}>
+                <Portada src={m.portadaLibro} titulo={m.tituloLibro} autor={m.nombreAutorLibro} id={m.idlibro} elevar={false} className="w-12 shrink-0" />
+                <div className="min-w-0 self-center">
+                    <p className={`text-[11px] font-semibold ${esMio ? 'text-fondo/60' : 'text-texto-sec'}`}>{esMio ? t('recos.recomendaste') : t('recos.teRecomienda')}</p>
+                    <p className="font-semibold leading-snug line-clamp-2">{m.tituloLibro}</p>
+                    {m.nombreAutorLibro && <p className={`text-xs truncate ${esMio ? 'text-fondo/60' : 'text-texto-sec'}`}>{m.nombreAutorLibro}</p>}
                 </div>
             </Link>
-            {m.mensaje && <p className="font-serif text-texto/90 text-[15px] mt-3 leading-relaxed whitespace-pre-line">«{m.mensaje}»</p>}
-            <div className="flex items-center justify-between gap-3 mt-3">
+            <div className="flex items-center justify-between gap-3 px-1.5 pt-1.5">
                 {!esMio ? (
                     estado ? (
                         <span className="text-xs text-texto-sec flex items-center gap-1"><Check size={12} /> {t(`recos.estado.${estado}`)}</span>
                     ) : (
-                        <button onClick={onQuieroLeer} className="text-xs text-texto border border-linea hover:border-texto-ter rounded-full px-3 py-1 flex items-center gap-1">
-                            <Plus size={12} /> {t('recos.quieroLeerlo')}
+                        <button onClick={onQuieroLeer} className="text-xs font-semibold text-fondo bg-texto rounded-full px-3 py-1 flex items-center gap-1 active:opacity-70">
+                            <Plus size={12} weight="bold" /> {t('recos.quieroLeerlo')}
                         </button>
                     )
                 ) : <span />}
-                <span className="text-[11px] text-texto-ter">
-                    {new Date(m.fecha).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
-                </span>
+                <span className={`text-[11px] ${esMio ? 'text-fondo/50' : 'text-texto-ter'}`}>{hora}</span>
             </div>
         </div>
     )
@@ -287,7 +292,8 @@ export default function Recomendaciones() {
                                                     <span className="etiqueta text-texto-ter">{etiquetaDia(m.fecha)}</span>
                                                 </div>
                                             )}
-                                            <div className={`flex mb-3 ${esMio ? 'justify-end' : 'justify-start'}`}>
+                                            <div className={`flex items-end gap-2 mb-4 ${esMio ? 'justify-end' : 'justify-start'}`}>
+                                                {!esMio && <Avatar nombre={seleccionado.nombre} avatar={seleccionado.avatar} size="w-7 h-7 text-xs" />}
                                                 <Tarjeta m={m} esMio={esMio} estado={estados[m.idlibro]} onQuieroLeer={() => quieroLeer(m)} />
                                             </div>
                                         </div>
